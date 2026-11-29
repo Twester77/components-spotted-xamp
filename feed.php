@@ -53,7 +53,7 @@ include 'includes/barra-busca.php';
 <?php endif; ?>
 
 <script>
- // ==================== MOTOR DE LAYOUT UNIVERSAL (HÍBRIDO) ====================
+    // ==================== MOTOR DE LAYOUT UNIVERSAL (HÍBRIDO) ====================
     function recalcFeedLayout() {
         if (!document.body.classList.contains('modo-swipe-ativo')) return;
 
@@ -62,9 +62,9 @@ include 'includes/barra-busca.php';
         var isLandscape = vw > vh;
 
         var larguraDisponivel = Math.max(1, vw - 24);
-        var larguraAlvo = isLandscape
-            ? Math.min(vw * 0.82, 800)
-            : Math.min(vw * 0.68, 390);
+        var larguraAlvo = isLandscape ?
+            Math.min(vw * 0.82, 800) :
+            Math.min(vw * 0.68, 390);
         var larguraMinima = isLandscape ? 240 : 235;
         var cardWidth = Math.round(Math.min(larguraDisponivel, Math.max(larguraMinima, larguraAlvo)));
 
@@ -115,7 +115,7 @@ include 'includes/barra-busca.php';
         if (gaveta) {
             const isOpening = !gaveta.classList.contains('aberto');
             gaveta.classList.toggle('aberto');
-            
+
             if (isOpening) {
                 // 🔥 ECO-02: Remove inert e atualiza aria
                 gaveta.inert = false;
@@ -167,20 +167,28 @@ include 'includes/barra-busca.php';
         style.textContent = `
             .reactions-popup-overlay {
                 position: fixed;
-                top: 0; left: 0; width: 100%; height: 100%;
+                inset: 0; /* substitui top/left/width/height com mais segurança */
                 background: rgba(0, 0, 0, 0.35);
                 -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
-                z-index: 30000; display: none; align-items: flex-start; justify-content: center;
-                padding-top: 10%; padding-bottom: 8%; font-family: 'Inter', system-ui, sans-serif;
+                padding: 16px; 
+                z-index: 30000; display: none; justify-content: center;
+                justify-content: safe center;
+                 /* 🔥 SOLUÇÃO PARA LANDSCAPE E MOBILE: */
+                overflow-y: auto;
+                overscroll-behavior: contain; /* impede o feed de trás de rolar junto */
+                touch-action: pan-y;          /* garante rolagem vertical imediata */ 
+                font-family: 'Inter', system-ui, sans-serif;
             }
             .reactions-popup-overlay.active { display: flex; }
             .reactions-popup-card {
                 background: rgba(20, 20, 32, 0.95); border: 1px solid rgba(255, 188, 0, 0.3);
-                border-radius: 28px; padding: 20px 16px 18px 16px; max-width: 500px; width: 90%;
+                border-radius: 28px; padding: 20px 16px 18px 16px; max-width: 500px; width: 100%;
                 box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7); transform: scale(0.95) translateY(10px);
                 animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
                 -webkit-user-select:none; -moz-user-select:none;
-                user-select: none; position: relative;
+                user-select: none; /* 🔥 CENTRALIZA SEM CORTAR O TOPO NO SCROLL: */
+                margin: auto;
+                touch-action: manipulation; position: relative;
             }
             .reactions-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 10px; }
             .reaction-emoji {
@@ -210,7 +218,7 @@ include 'includes/barra-busca.php';
             @keyframes popIn { to { transform: scale(1) translateY(0); } }
             @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-100px) scale(1.3); } }
             @media (max-width: 360px) {
-                .reactions-popup-card { max-width: 280px; padding: 14px 10px 12px 10px; border-radius: 22px; }
+                .reactions-popup-card { max-width: 290px; padding: 14px 10px 12px 10px; border-radius: 22px; }
                 .reactions-grid { grid-template-columns: repeat(4, 1fr); grid-template-rows: auto auto; gap: 2px; max-width: 260px; margin: 0 auto 12px auto; }
                 .reaction-emoji { font-size: clamp(1rem, 4vw, 1.4rem); padding: 4px 1px; border-radius: 12px; }
                 .reactions-actions .action-btn { font-size: 0.75rem; padding: 5px 8px; margin-top:5px; }
@@ -654,7 +662,7 @@ include 'includes/barra-busca.php';
             if (mutation.attributeName === 'class') {
                 // 🔥 ECO-02: Sincroniza gaveta de filtros ao entrar/sair do modo swipe
                 syncFiltrosAcessibilidade();
-                
+
                 if (!document.body.classList.contains('modo-swipe-ativo')) {
                     if (typeof configurarPosts === 'function') configurarPosts();
                 }

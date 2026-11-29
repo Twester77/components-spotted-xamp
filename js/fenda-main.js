@@ -179,24 +179,24 @@ async function confirmarExclusao(idPost) {
         body: formData,
         headers: { 'X-Requested-With': 'XMLHttpRequest' }
     })
-    .then(async (response) => {
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok || data.status !== 'success') {
-            throw new Error(data.message || 'Erro ao excluir.');
-        }
-        if (typeof window.exibirToast === 'function') {
-            window.exibirToast('✅ Post excluído!', 'sucesso');
-        }
-        window.location.reload();
-    })
-    .catch(err => {
-        console.error('[EXCLUIR] Erro:', err);
-        if (typeof window.exibirToast === 'function') {
-            window.exibirToast('❌ ' + (err.message || 'Erro ao excluir.'), 'erro');
-        } else {
-            alert('Erro ao excluir: ' + err.message);
-        }
-    });
+        .then(async (response) => {
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || data.status !== 'success') {
+                throw new Error(data.message || 'Erro ao excluir.');
+            }
+            if (typeof window.exibirToast === 'function') {
+                window.exibirToast('✅ Post excluído!', 'sucesso');
+            }
+            window.location.reload();
+        })
+        .catch(err => {
+            console.error('[EXCLUIR] Erro:', err);
+            if (typeof window.exibirToast === 'function') {
+                window.exibirToast('❌ ' + (err.message || 'Erro ao excluir.'), 'erro');
+            } else {
+                alert('Erro ao excluir: ' + err.message);
+            }
+        });
 }
 
 function abrirDenuncia(idPost) {
@@ -564,6 +564,8 @@ function abrirModalPost() {
     }
     const modal = document.getElementById('modal-postar-fenda');
     if (modal) {
+        modal.inert = false;
+        modal.setAttribute('aria-hidden', 'false');
         modal.style.display = 'flex';
         document.body.classList.add('modal-aberto');
         document.body.style.overflow = 'hidden';
@@ -577,6 +579,8 @@ function fecharModalPost() {
     }
     const modal = document.getElementById('modal-postar-fenda');
     if (modal) {
+        modal.inert = true;
+        modal.setAttribute('aria-hidden', 'true');
         modal.style.display = 'none';
         document.body.classList.remove('modal-aberto');
         document.body.style.overflow = 'auto';
@@ -699,7 +703,7 @@ window.abrirGavetaControle = function () {
         }
     }
 
-    window.inicializarVideosGifFeed = function(root = document) {
+    window.inicializarVideosGifFeed = function (root = document) {
         if (!root || typeof root.querySelectorAll !== 'function') return;
 
         const videos = root.matches && root.matches('.feed-gif-video')
@@ -759,7 +763,7 @@ window.abrirGavetaControle = function () {
         });
     };
 
-    window.pausarVideosGifDoCard = function(card) {
+    window.pausarVideosGifDoCard = function (card) {
         if (!card || typeof card.querySelectorAll !== 'function') return;
         card.querySelectorAll('.feed-gif-video').forEach((video) => {
             const estado = videosInicializados.get(video);
@@ -769,7 +773,7 @@ window.abrirGavetaControle = function () {
         });
     };
 
-    window.retomarVideosGifDoCard = function(card) {
+    window.retomarVideosGifDoCard = function (card) {
         if (!card || !document.documentElement.contains(card)
             || typeof card.querySelectorAll !== 'function') return;
         card.querySelectorAll('.feed-gif-video').forEach((video) => {
@@ -780,7 +784,7 @@ window.abrirGavetaControle = function () {
         });
     };
 
-    window.suspenderVideosGifFeed = function(motivo) {
+    window.suspenderVideosGifFeed = function (motivo) {
         if (!motivo) return;
         videosAtivos.forEach((video) => {
             const estado = videosInicializados.get(video);
@@ -790,7 +794,7 @@ window.abrirGavetaControle = function () {
         });
     };
 
-    window.retomarVideosGifFeed = function(motivo) {
+    window.retomarVideosGifFeed = function (motivo) {
         if (!motivo) return;
         videosAtivos.forEach((video) => {
             const estado = videosInicializados.get(video);
@@ -1610,6 +1614,11 @@ window.excluirNotificacao = function (notifId, triggerEl) {
         });
 };
 
+// ✨ DJÊ – 2026-11-29 (auditoria a11y / isolamento de camadas):
+//    - Sincroniza inert e disabled no painel de ações das notificações na Central,
+//      impedindo foco fantasma em botões ocultos e permitindo abrir/fechar via
+//      teclado (focusin/focusout e Escape).
+
 function definirAcoesNotificacao(item, abertas) {
     if (!item) return;
 
@@ -1779,11 +1788,11 @@ window.toggleJanelaNotificacoes = function () {
 
     const box = document.getElementById('dropdown-notificacoes');
     const trigger = document.querySelector('.notificacao-trigger');
-    
+
     if (!box || !trigger) return;
 
     const isHidden = box.style.display === 'none' || box.style.display === '';
-    
+
     if (isHidden) {
         // 🔥 Usa o motor-notificacoes.php via notificacoes-rapidas.php (com timestamp para evitar cache)
         fetch('notificacoes-rapidas.php?t=' + Date.now())
@@ -1902,7 +1911,7 @@ window.addEventListener('click', function (event) {
     const clicouNaNotif = event.target.closest('.notificacao-wrapper') || event.target.closest('#btn-notificacoes');
     const clicouNoPost = event.target.closest('.post-content');
 
-       if (!clicouNoMenu && !clicouNaReacao && !clicouNoPost) {
+    if (!clicouNoMenu && !clicouNaReacao && !clicouNoPost) {
         document.querySelectorAll('.menu-item.dropdown').forEach(m => {
             m.classList.remove('active');
             // 🔥 ECO-05: Reseta aria-expanded do gatilho ao clicar fora
@@ -1966,27 +1975,27 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // 🔥 ECO-05 + ✨ DJÊ – 2026-11-27: expande/recolhe submenus via click, Enter ou Espaço em qualquer tela
-const dropdownLinks = document.querySelectorAll('.menu-item.dropdown > .menu-trigger');
-dropdownLinks.forEach(link => {
-    link.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
+    const dropdownLinks = document.querySelectorAll('.menu-item.dropdown > .menu-trigger');
+    dropdownLinks.forEach(link => {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
 
-        const pai = this.parentElement;
-        const estaAberto = pai.classList.contains('active');
+            const pai = this.parentElement;
+            const estaAberto = pai.classList.contains('active');
 
-        document.querySelectorAll('.menu-item.dropdown').forEach(m => {
-            m.classList.remove('active');
-            const t = m.querySelector('.menu-trigger');
-            if (t) t.setAttribute('aria-expanded', 'false');
+            document.querySelectorAll('.menu-item.dropdown').forEach(m => {
+                m.classList.remove('active');
+                const t = m.querySelector('.menu-trigger');
+                if (t) t.setAttribute('aria-expanded', 'false');
+            });
+
+            if (!estaAberto) {
+                pai.classList.add('active');
+                this.setAttribute('aria-expanded', 'true');
+            }
         });
-
-        if (!estaAberto) {
-            pai.classList.add('active');
-            this.setAttribute('aria-expanded', 'true');
-        }
     });
-});
 
     const btnMenuSidebar = document.getElementById('btn-menu-hamburguer');
     const btnFecharSidebar = document.getElementById('btn-fechar-menu');
@@ -2162,28 +2171,94 @@ function aplicarRotacao(elemento, graus) {
     elemento.classList.add('girar-' + graus);
 }
 
+// ✨ DJÊ – 2026-11-29 (auditoria a11y): aplica inert, aria-hidden, fechamento
+//    por Escape e devolução de foco ao gatilho no menu rápido Nexus.
 // 4. Toggle do Nexus (Entrada e Reset)
+let _nexusKeyHandler = null;
+let _nexusClickOutsideHandler = null;
+
+function _fecharNexus({ restaurarFoco = false } = {}) {
+    const nexus = document.getElementById('fenda-nexus');
+    if (!nexus || !nexus.classList.contains('aberto')) return;
+
+    const menu = document.getElementById('nexus-menu');
+    const trigger = document.getElementById('nexus-trigger') || nexus.querySelector('.nexus-trigger');
+
+    if (_nexusKeyHandler) {
+        document.removeEventListener('keydown', _nexusKeyHandler, true);
+        _nexusKeyHandler = null;
+    }
+    if (_nexusClickOutsideHandler) {
+        document.removeEventListener('click', _nexusClickOutsideHandler, true);
+        _nexusClickOutsideHandler = null;
+    }
+
+    if (restaurarFoco && trigger && typeof trigger.focus === 'function') {
+        trigger.focus();
+    }
+
+    nexus.classList.remove('aberto');
+    if (menu) {
+        menu.inert = true;
+        menu.setAttribute('aria-hidden', 'true');
+    }
+    if (trigger) {
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.setAttribute('aria-label', 'Abrir menu rápido');
+    }
+
+    if (typeof window.retomarVideosGifFeed === 'function') {
+        window.retomarVideosGifFeed('nexus-menu');
+    }
+
+    const ponteiro = document.getElementById('ponteiro-bussola');
+    aplicarRotacao(ponteiro, 0);
+    document.querySelectorAll('.nexus-item').forEach(item => item.classList.remove('active'));
+}
+
 function toggleNexus() {
     const nexus = document.getElementById('fenda-nexus');
     if (!nexus) return;
 
-    nexus.classList.toggle('aberto');
-    if (typeof window.suspenderVideosGifFeed === 'function'
-        && typeof window.retomarVideosGifFeed === 'function') {
-        if (nexus.classList.contains('aberto')) {
-            window.suspenderVideosGifFeed('nexus-menu');
-        } else {
-            window.retomarVideosGifFeed('nexus-menu');
-        }
+    if (nexus.classList.contains('aberto')) {
+        _fecharNexus({ restaurarFoco: false });
+        return;
     }
 
-    // Se fechou, resetamos a bússola para o Norte e limpamos os destaques
-    if (!nexus.classList.contains('aberto')) {
-        const ponteiro = document.getElementById('ponteiro-bussola');
-        aplicarRotacao(ponteiro, 0);
-        document.querySelectorAll('.nexus-item').forEach(item => item.classList.remove('active'));
+    const menu = document.getElementById('nexus-menu');
+    const trigger = document.getElementById('nexus-trigger') || nexus.querySelector('.nexus-trigger');
+
+    nexus.classList.add('aberto');
+    if (menu) {
+        menu.inert = false;
+        menu.setAttribute('aria-hidden', 'false');
     }
+    if (trigger) {
+        trigger.setAttribute('aria-expanded', 'true');
+        trigger.setAttribute('aria-label', 'Fechar menu rápido');
+    }
+
+    if (typeof window.suspenderVideosGifFeed === 'function') {
+        window.suspenderVideosGifFeed('nexus-menu');
+    }
+
+    _nexusKeyHandler = (e) => {
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            _fecharNexus({ restaurarFoco: true });
+        }
+    };
+    _nexusClickOutsideHandler = (e) => {
+        if (!nexus.contains(e.target)) {
+            _fecharNexus({ restaurarFoco: false });
+        }
+    };
+
+    document.addEventListener('keydown', _nexusKeyHandler, true);
+    document.addEventListener('click', _nexusClickOutsideHandler, true);
 }
+window.toggleNexus = toggleNexus;
 
 
 // ==================== MODAL DE CONFIRMAÇÃO (DIALOG NATIVO - GLOBAL) ====================
@@ -2396,6 +2471,11 @@ window.excluirComentario = async function (commentId, btnElement) {
 // ============================================================
 // 🖼️ LIGHTBOX MANAGER – MODAL UNIVERSAL PARA POSTS
 // ============================================================
+// ✨ DJÊ – 2026-11-29 (auditoria a11y / isolamento com translateL):
+//    - Adicionada trava de foco (Tab / Shift+Tab + focusin em captura), Escape e
+//      sincronização de inert/aria-hidden no modal universal de posts.
+//    - Cede prioridade para camadas superiores (#modal-lightbox-fenda,
+//      #dialog-confirmacao e .comentario-ellipsis-menu) e devolve o foco ao gatilho.
 
 const LightboxManager = {
     modalElement: null,
@@ -2441,10 +2521,12 @@ const LightboxManager = {
             this._removerTravaFoco();
         }
 
+        // Dentro de LightboxManager._ativarTravaFoco():
         const haCamadaSuperior = () => {
             const lightboxImagem = document.getElementById('modal-lightbox-fenda');
             const dialogConfirm = document.getElementById('dialog-confirmacao');
-            return Boolean(lightboxImagem || (dialogConfirm && dialogConfirm.open));
+            const menuComentario = document.querySelector('.comentario-ellipsis-menu');
+            return Boolean(lightboxImagem || (dialogConfirm && dialogConfirm.open) || menuComentario);
         };
 
         const keyHandler = (e) => {
@@ -2768,7 +2850,7 @@ const AnexosManager = {
 
         const ctx = this._getContexto();
         const grid = ctx.querySelector('#anexos-grid, .anexos-grid');
-        
+
         if (grid && grid.lastElementChild) {
             const ultimoItem = grid.lastElementChild;
             ultimoItem.style.boxSizing = 'border-box';
@@ -2812,7 +2894,7 @@ const AnexosManager = {
     renderizar() {
         const ctx = this._getContexto();
         const grid = ctx.querySelector('#anexos-grid, .anexos-grid');
-        
+
         if (!grid) return;
         if (this.anexos.length === 0) {
             grid.style.display = 'none';
@@ -2864,7 +2946,7 @@ const AnexosManager = {
         const campoTexto = ctx.querySelector('.textarea-chat');
         const btnEnviar = ctx.querySelector('.btn-enviar-chat');
         const btnGaveta = ctx.querySelector('.btn-attach-gaveta');
-        
+
         const temTexto = campoTexto && campoTexto.value.trim().length > 0;
         const temAnexo = this.anexos.length > 0;
         const atingiuLimite = this.anexos.length >= this.maxItems;
@@ -3043,6 +3125,12 @@ async function comprimirImagemClientSide(file, qualidade = 0.7, maxWidth = 1200,
     });
 }
 
+// ✨ DJÊ – 2026-11-29 (auditoria a11y / menu ⋯ e navegação por teclado):
+//    - Menu de opções dos comentários (.comentario-ellipsis-menu) com role="group",
+//      aria-expanded, Escape devolvendo foco ao gatilho, fechamento por focusout
+//      e bloqueio de long press dentro de #drawer-cmt-panel.
+//    - Miniatura do cabeçalho acessível via Enter/Espaço e cópia de texto com
+//      fallback execCommand('copy') para compatibilidade com iOS/WebKit legado.
 
 const HeaderManager = {
     containerId: 'header-actions',
@@ -3130,8 +3218,9 @@ const HeaderManager = {
         document.addEventListener('keydown', (event) => {
             if (event.key !== 'Escape' || !this._menuElement) return;
             event.preventDefault();
+            event.stopPropagation();
             this._fecharMenuComentario(true);
-        });
+        }, true);
 
         document.addEventListener('scroll', () => this._fecharMenuComentario(false), true);
         window.addEventListener('resize', () => this._fecharMenuComentario(false));
@@ -3494,12 +3583,19 @@ const HeaderManager = {
 
     _renderizarMiniatura() {
         if (!this.container) return;
+        const postIdSeguro = Number(this.postId) || 0;
+        const nomeSeguro = String(this.postNome || 'Usuário').replace(/"/g, '&quot;');
         this.container.innerHTML = `
-            <button class="header-action-btn btn-voltar-fixo" style="flex-shrink: 0;" onclick="window.location.href='feed.php'">
-                <i class="fas fa-arrow-left"></i> Ir pro Feed
+            <button type="button" class="header-action-btn btn-voltar-fixo" style="flex-shrink: 0;" onclick="window.location.href='feed.php'">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i> Ir pro Feed
             </button>
-            <div class="header-miniatura" onclick="window.abrirLightbox(${this.postId}, true); event.stopPropagation();">
-                <img src="${this.postAvatar}" class="miniatura-avatar" onerror="this.src='uploads/ui/default.webp'">
+            <div class="header-miniatura"
+                 role="button"
+                 tabindex="0"
+                 aria-label="Ver publicação completa de ${nomeSeguro}"
+                 onclick="window.abrirLightbox(${postIdSeguro}, true); event.stopPropagation();"
+                 onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); window.abrirLightbox(${postIdSeguro}, true); }">
+                <img src="${this.postAvatar}" class="miniatura-avatar" alt="" onerror="this.src='uploads/ui/default.webp'">
                 <div class="miniatura-info">
                     <span class="miniatura-nome">${this.postNome}</span>
                     <span class="miniatura-texto">${this.postTexto}</span>
@@ -3556,12 +3652,37 @@ const HeaderManager = {
             });
             this.container.appendChild(btnResponder);
 
-            const btnCopiar = this._criarBotao('Copiar', 'fa-copy', () => {
-                const texto = this.dados.element?.querySelector('.comentario-texto')?.textContent || '';
-                if (texto) {
-                    navigator.clipboard.writeText(texto).then(() => {
-                        if (typeof exibirToast === 'function') exibirToast('Texto copiado!');
-                    });
+            const btnCopiar = this._criarBotao('Copiar', 'fa-copy', async () => {
+                const texto = this.dados.element?.querySelector('.comentario-texto')?.textContent.trim() || '';
+                if (!texto) return;
+
+                let copiado = false;
+                if (navigator.clipboard?.writeText) {
+                    try {
+                        await navigator.clipboard.writeText(texto);
+                        copiado = true;
+                    } catch (_) {
+                        // Cai para o fallback compatível (iOS Safari / WebView antigo)
+                    }
+                }
+                if (!copiado) {
+                    const campo = document.createElement('textarea');
+                    campo.value = texto;
+                    campo.setAttribute('readonly', '');
+                    campo.style.position = 'fixed';
+                    campo.style.opacity = '0';
+                    document.body.appendChild(campo);
+                    campo.select();
+                    try {
+                        copiado = document.execCommand('copy');
+                    } catch (_) {
+                        copiado = false;
+                    } finally {
+                        campo.remove();
+                    }
+                }
+                if (copiado && typeof exibirToast === 'function') {
+                    exibirToast('Texto copiado!');
                 }
             });
             this.container.appendChild(btnCopiar);
@@ -3582,8 +3703,9 @@ const HeaderManager = {
 
     _criarBotao(texto, icone, onClick, classe = '') {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = `header-action-btn ${classe}`;
-        btn.innerHTML = `<i class="fas ${icone}"></i> ${texto}`;
+        btn.innerHTML = `<i class="fas ${icone}" aria-hidden="true"></i> ${texto}`;
         btn.addEventListener('click', onClick);
         return btn;
     }
@@ -3994,44 +4116,93 @@ function configurarValidacaoNomeUsername() {
 /* ============================================================
    🖼️ LIGHTBOX GLOBAL E UTILS (Fase 5 - Comentários em Cascata)
    ============================================================ */
+// ✨ DJÊ – 2026-11-29 (auditoria a11y / TalkBack): adiciona role="dialog",
+//    aria-modal="true", fechamento por Escape (sem vazar listener) e restauração
+//    de foco ao elemento gatilho no lightbox de foto ampliada.
 
 // 1. Cria o modal de imagem em tela cheia
-window.abrirLightboxManual = function(src) {
+let _fecharLightboxManualAtivo = null;
+
+window.abrirLightboxManual = function (src) {
     if (!src) return;
-    const modalExistente = document.getElementById('modal-lightbox-fenda');
-    if (modalExistente) modalExistente.remove();
-    
+    if (typeof _fecharLightboxManualAtivo === 'function') {
+        _fecharLightboxManualAtivo(false);
+    }
+
+    const triggerAnterior = document.activeElement;
+
     const modal = document.createElement('div');
     modal.id = 'modal-lightbox-fenda';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Visualização da imagem');
     modal.style.cssText = `position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.73); display:flex; justify-content:center; align-items:center; z-index:1000001; cursor:pointer; user-select:none; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); opacity:0; transition:opacity 0.2s ease;`;
-    
+
     const img = document.createElement('img');
     img.src = src;
+    img.alt = 'Imagem ampliada';
     img.style.cssText = `max-width:85%; max-height:90%; object-fit:contain; border-radius:12px; box-shadow:0 0 20px rgba(0,0,0,0.5);`;
-    
+
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.innerHTML = '✖';
+    btn.setAttribute('aria-label', 'Fechar imagem');
     btn.style.cssText = `position:absolute; top:20px; right:20px; background:none; border:none; color:white; font-size:2rem; cursor:pointer; z-index:100001; font-weight:bold; text-shadow:0 0 5px black;`;
-    
-    btn.onclick = () => { modal.style.opacity = '0'; setTimeout(() => modal.remove(), 200); };
-    
+
+    let fechado = false;
+    const fecharModal = (restaurarFoco = true) => {
+        if (fechado) return;
+        fechado = true;
+        document.removeEventListener('keydown', keyHandler, true);
+        if (_fecharLightboxManualAtivo === fecharModal) {
+            _fecharLightboxManualAtivo = null;
+        }
+        modal.style.opacity = '0';
+        setTimeout(() => {
+            modal.remove();
+            if (
+                restaurarFoco &&
+                triggerAnterior &&
+                triggerAnterior !== document.body &&
+                document.body.contains(triggerAnterior) &&
+                typeof triggerAnterior.focus === 'function'
+            ) {
+                triggerAnterior.focus();
+            }
+        }, 200);
+    };
+
+    const keyHandler = (e) => {
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            fecharModal(true);
+        }
+    };
+
+    _fecharLightboxManualAtivo = fecharModal;
+    document.addEventListener('keydown', keyHandler, true);
+
+    btn.onclick = () => fecharModal(true);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) fecharModal(true);
+    });
+
     modal.appendChild(img);
     modal.appendChild(btn);
     document.body.appendChild(modal);
-    
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) { modal.style.opacity = '0'; setTimeout(() => modal.remove(), 200); }
-    });
+
     modal.offsetHeight;
     modal.style.opacity = '1';
+    btn.focus();
 };
 
 // 2. Varre a página procurando por imagens de comentários
-window.initLightboxGlobal = function() {
+window.initLightboxGlobal = function () {
     const imagens = document.querySelectorAll('.comentario-img');
     imagens.forEach(img => {
         if (img._lightboxListener) return; // Evita duplicar listeners
-        img._lightboxListener = function(e) {
+        img._lightboxListener = function (e) {
             e.stopPropagation();
             const imgSrc = e.currentTarget.src;
             if (imgSrc) window.abrirLightboxManual(imgSrc);
@@ -4041,14 +4212,14 @@ window.initLightboxGlobal = function() {
 };
 
 // 3. Rola a tela até o comentário pai e destaca
-window.irParaMensagem = function(commentId) {
+window.irParaMensagem = function (commentId) {
     const el = document.getElementById('comentario-' + commentId);
     if (!el) return;
-    
+
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     el.style.transition = 'background-color 0.4s ease';
     el.style.backgroundColor = 'rgba(0, 255, 234, 0.25)';
-    
+
     setTimeout(() => {
         el.style.backgroundColor = '';
     }, 2000);
@@ -4059,7 +4230,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof window.initLightboxGlobal === 'function') {
         window.initLightboxGlobal();
     }
-    
+
     const lista = document.querySelector('.lista-comentarios-social') || document.body;
     if (lista) {
         const observer = new MutationObserver(() => {
@@ -4088,7 +4259,7 @@ window.deslogarUsuario = async function () {
 };
 
 // ==================== BUSCA GLOBAL COM DEBOUNCE ====================
-(function() {
+(function () {
     const inputBusca = document.getElementById('input-busca-global');
     const btnLimpar = document.getElementById('btn-limpar-busca');
     if (!inputBusca) return;
@@ -4118,7 +4289,7 @@ window.deslogarUsuario = async function () {
         // Pega o ID da comunidade se estivermos nela
         const urlParams = new URLSearchParams(window.location.search);
         const comunidadeId = urlParams.get('id') || '';
-        
+
         // 🔥 NOVO: Pega a categoria da URL ou do atributo data-categoria do input
         const categoriaUrl = urlParams.get('categoria') || '';
         const categoriaInput = inputBusca.dataset.categoria || '';
@@ -4160,14 +4331,14 @@ window.deslogarUsuario = async function () {
                     renderizarMensagemBusca(containerFeed, msg);
                 } else {
                     containerFeed.innerHTML = html;
-                    
+
                     if (typeof configurarPosts === 'function' && !document.body.classList.contains('modo-swipe-ativo')) {
                         configurarPosts();
                     }
                     if (typeof iniciarTodosCarrosseis === 'function') {
                         iniciarTodosCarrosseis();
                     }
-                    
+
                     // 🔥 1. Inicializa GIFs/Vídeos nos resultados da busca (Djê)
                     if (typeof window.inicializarVideosGifFeed === 'function') {
                         window.inicializarVideosGifFeed(containerFeed);
@@ -4190,11 +4361,11 @@ window.deslogarUsuario = async function () {
                 }
             });
     }
-    
+
     // Evento de digitar
-    inputBusca.addEventListener('input', function() {
+    inputBusca.addEventListener('input', function () {
         const termo = this.value.trim();
-        
+
         // Mostra/esconde botão de limpar
         if (btnLimpar) btnLimpar.style.display = termo.length > 0 ? 'block' : 'none';
 
@@ -4207,7 +4378,7 @@ window.deslogarUsuario = async function () {
 
     // Botão de limpar
     if (btnLimpar) {
-        btnLimpar.addEventListener('click', function() {
+        btnLimpar.addEventListener('click', function () {
             inputBusca.value = '';
             this.style.display = 'none';
             executarBusca(''); // Limpa a busca e recarrega o feed normal
@@ -4218,24 +4389,24 @@ window.deslogarUsuario = async function () {
 
 // ==================== BALÃO DE FEEDBACK GLOBAL (Fase 5) ====================
 // Centralizado aqui para ser acessível por qualquer script, incluindo o Drawer.
-window.exibirBalao = function(mensagem, tipo, elementoRef, duracao = 2500) {
+window.exibirBalao = function (mensagem, tipo, elementoRef, duracao = 2500) {
     try {
         const balaoAntigo = document.querySelector('.balao-fenda');
         if (balaoAntigo) balaoAntigo.remove();
-        
+
         const balao = document.createElement('div');
         balao.className = 'balao-fenda ' + tipo;
-        
+
         const icones = { sucesso: '✅', erro: '❌', info: 'ℹ️' };
         const icone = document.createElement('span');
         icone.className = 'balao-icone';
         icone.textContent = icones[tipo] || '💬';
         balao.appendChild(icone);
-        
+
         const texto = document.createElement('span');
         texto.textContent = mensagem;
         balao.appendChild(texto);
-        
+
         if (elementoRef) {
             const rect = elementoRef.getBoundingClientRect();
             let top = rect.top - 10;
@@ -4252,10 +4423,10 @@ window.exibirBalao = function(mensagem, tipo, elementoRef, duracao = 2500) {
             balao.style.left = '50%';
             balao.style.transform = 'translate(-50%, -50%)';
         }
-        
+
         document.body.appendChild(balao);
         balao.style.zIndex = '1000002';
-        
+
         setTimeout(() => {
             if (balao.parentNode) {
                 balao.style.opacity = '0';

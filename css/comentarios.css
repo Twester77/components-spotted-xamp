@@ -27,7 +27,8 @@
 .sticky-header {
     position: relative;
     z-index: 100000;
-    background: #1a1a1a86;                                       /* fica local – tom específico do sticky-header */
+    background: #1a1a1a86;
+    /* fica local – tom específico do sticky-header */
     -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
     padding: 10px 10px 0 10px;
@@ -49,14 +50,18 @@
     position: sticky;
     top: 0;
     z-index: 1000;
-    background: rgba(20, 20, 30, 0.85);                            /* fallback */
-    background: var(--bg-modal-content, rgba(20, 20, 30, 0.74));    /* 🐚 FAROL – Fase 2 */
+    background: rgba(20, 20, 30, 0.85);
+    /* fallback */
+    background: var(--bg-modal-content, rgba(20, 20, 30, 0.74));
+    /* 🐚 FAROL – Fase 2 */
     -webkit-backdrop-filter: blur(1px);
     backdrop-filter: blur(1px);
     padding: 6px 12px;
-    padding:clamp(4px, 1.5cqi, 12px) clamp(8px, 2cqi, 14px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);            /* fallback */
-    border-bottom: 1px solid var(--borda-sutil, rgba(255, 255, 255, 0.05)); /* 🐚 FAROL – Fase 2 */
+    padding: clamp(4px, 1.5cqi, 12px) clamp(8px, 2cqi, 14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    /* fallback */
+    border-bottom: 1px solid var(--borda-sutil, rgba(255, 255, 255, 0.05));
+    /* 🐚 FAROL – Fase 2 */
     display: flex;
     justify-content: flex-start;
     -ms-user-select: none;
@@ -93,11 +98,13 @@
     height: 40px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid rgba(255, 255, 255, 0.1);                    /* fallback */
-    border: 2px solid var(--borda-media, rgba(255, 255, 255, 0.1)); /* 🐚 FAROL – Fase 2 */
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    /* fallback */
+    border: 2px solid var(--borda-media, rgba(255, 255, 255, 0.1));
+    /* 🐚 FAROL – Fase 2 */
 }
 
-  .header-miniatura .miniatura-info {
+.header-miniatura .miniatura-info {
     flex: 1;
     min-width: 0;
     /* essencial para o ellipsis */
@@ -110,8 +117,10 @@
 .header-miniatura .miniatura-nome {
     font-size: 0.85rem;
     font-weight: 600;
-    color: #ffbc00;                                                /* fallback */
-    color: var(--texto-dourado, #ffbc00);                          /* 🐚 FAROL – Fase 2 */
+    color: #ffbc00;
+    /* fallback */
+    color: var(--texto-dourado, #ffbc00);
+    /* 🐚 FAROL – Fase 2 */
 }
 
 .header-miniatura .miniatura-texto {
@@ -130,8 +139,9 @@
 /* ==================================================
    GARANTE QUE O LIGHTBOX DE IMAGEM FIQUE ACIMA DO LIGHTBOX DO POST
    ================================================== */
- #modal-imagem .modal-lightbox-fenda {
-    z-index: 1000000 ; /* Maior que 999999 */
+#modal-imagem .modal-lightbox-fenda {
+    z-index: 1000000;
+    /* Maior que 999999 */
 }
 
 
@@ -142,14 +152,18 @@
     z-index: 1002;
     width: clamp(30px, 6vmin, 48px);
     height: clamp(30px, 6vmin, 48px);
-    background: rgba(20, 20, 30, 0.92);  
-    background: var(--bg-modal-content, rgba(20, 20, 30, 0.92));                          /* 🐚 FAROL – Fase 2 */
+    background: rgba(20, 20, 30, 0.92);
+    background: var(--bg-modal-content, rgba(20, 20, 30, 0.92));
+    /* 🐚 FAROL – Fase 2 */
     -webkit-backdrop-filter: blur(1.5px);
     backdrop-filter: blur(1.5px);
-    border: 1px solid rgba(255, 255, 255, 0.1);                    /* fallback */
-    border: 1px solid var(--borda-media, rgba(255, 255, 255, 0.1)); /* 🐚 FAROL – Fase 2 */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    /* fallback */
+    border: 1px solid var(--borda-media, rgba(255, 255, 255, 0.1));
+    /* 🐚 FAROL – Fase 2 */
     border-radius: 50%;
-    color: rgba(255, 255, 255, 0.7);                              /* fica local – alpha específico */
+    color: rgba(255, 255, 255, 0.7);
+    /* fica local – alpha específico */
     font-size: clamp(1rem, 2vmin, 1.4rem);
     cursor: pointer;
     display: flex;
@@ -162,10 +176,14 @@
 }
 
 .btn-toggle-collapse:hover {
-    background: rgba(255, 188, 0, 0.15);                           /* fica local – alpha específico do hover */
-    border-color: rgba(255, 188, 0, 0.3);                          /* fica local */
-    color: #fff;                                                   /* fallback */
-    color: var(--texto-primario, #fff);                            /* 🐚 FAROL – Fase 2 */
+    background: rgba(255, 188, 0, 0.15);
+    /* fica local – alpha específico do hover */
+    border-color: rgba(255, 188, 0, 0.3);
+    /* fica local */
+    color: #fff;
+    /* fallback */
+    color: var(--texto-primario, #fff);
+    /* 🐚 FAROL – Fase 2 */
     transform: scale(1.05);
 }
 
@@ -177,12 +195,15 @@
    BOTÃO VOLTAR – DENTRO DA BARRA FIXA (INJETADO PELO HEADERMANAGER)
    ================================================== */
 .header-action-btn.btn-voltar-fixo {
-    background: rgba(255, 255, 255, 0.05);                         /* fallback */
-    background: var(--bg-input, rgba(255, 255, 255, 0.05));        /* 🐚 FAROL – Fase 2 */
+    background: rgba(255, 255, 255, 0.05);
+    /* fallback */
+    background: var(--bg-input, rgba(255, 255, 255, 0.05));
+    /* 🐚 FAROL – Fase 2 */
     border: none;
     border-radius: 30px;
     padding: 4px 12px;
-    color: rgba(255, 255, 255, 0.6);                              /* fica local – alpha específico */
+    color: rgba(255, 255, 255, 0.6);
+    /* fica local – alpha específico */
     font-size: 0.9rem;
     font-size: clamp(0.8em, 1.5cqw, 1.3em);
     cursor: pointer;
@@ -199,10 +220,14 @@
 }
 
 .header-action-btn.btn-voltar-fixo:hover {
-    background: rgba(255, 255, 255, 0.1);                          /* fallback */
-    background: var(--bg-input-hover, rgba(255, 255, 255, 0.1));   /* 🐚 FAROL – Fase 2 */
-    color: #fff;                                                   /* fallback */
-    color: var(--texto-primario, #fff);                            /* 🐚 FAROL – Fase 2 */
+    background: rgba(255, 255, 255, 0.1);
+    /* fallback */
+    background: var(--bg-input-hover, rgba(255, 255, 255, 0.1));
+    /* 🐚 FAROL – Fase 2 */
+    color: #fff;
+    /* fallback */
+    color: var(--texto-primario, #fff);
+    /* 🐚 FAROL – Fase 2 */
 }
 
 
@@ -242,7 +267,7 @@
 
 /* FOOTER fixo */
 .fixed-input {
-    background: transparent ;
+    background: transparent;
     align-content: center;
     padding-bottom: 8px;
     padding-bottom: env(safe-area-inset-bottom, 6px);
@@ -255,7 +280,7 @@
     bottom: 0;
 }
 
-#lingoteContainer .layout-wrapper > footer.fixed-input:not(.fixed-input-bloqueado) {
+#lingoteContainer .layout-wrapper>footer.fixed-input:not(.fixed-input-bloqueado) {
     left: 0;
     right: 0;
     width: 100%;
@@ -265,11 +290,13 @@
 }
 
 #lingoteContainer.minimizado .fixed-input {
-    background: transparent ;
-    backdrop-filter: none ;
-    border: none ;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: none;
     flex-shrink: 0;
-    max-height: none; /* Ajuste conforme a altura do formulário */
+    max-height: none;
+    /* Ajuste conforme a altura do formulário */
     position: fixed;
     display: flex;
     bottom: 0;
@@ -278,12 +305,16 @@
 
 /* ---------- MINIATURA DO POST (ESTILO BARRINHA) – LEGADO, MANTIDO PARA COMPATIBILIDADE ---------- */
 .post-miniatura {
-    background: rgba(20, 20, 30, 0.92);                            /* fallback */
-    background: var(--bg-modal-content, rgba(20, 20, 30, 0.92));   /* 🐚 FAROL – Fase 2 */
+    background: rgba(20, 20, 30, 0.92);
+    /* fallback */
+    background: var(--bg-modal-content, rgba(20, 20, 30, 0.92));
+    /* 🐚 FAROL – Fase 2 */
     -webkit-backdrop-filter: blur(1px);
     backdrop-filter: blur(1px);
-    border: 1px solid rgba(255, 188, 0, 0.2);                     /* fallback */
-    border: 1px solid var(--borda-dourada, rgba(255, 188, 0, 0.2)); /* 🐚 FAROL – Fase 2 */
+    border: 1px solid rgba(255, 188, 0, 0.2);
+    /* fallback */
+    border: 1px solid var(--borda-dourada, rgba(255, 188, 0, 0.2));
+    /* 🐚 FAROL – Fase 2 */
     border-radius: 12px;
     padding: 10px 16px;
     margin: 8px 0 12px 0;
@@ -318,8 +349,10 @@
     transform: none;
     object-fit: cover;
     flex-shrink: 0;
-    border: 1px solid rgba(255, 255, 255, 0.1);                    /* fallback */
-    border: 1px solid var(--borda-media, rgba(255, 255, 255, 0.1)); /* 🐚 FAROL – Fase 2 */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    /* fallback */
+    border: 1px solid var(--borda-media, rgba(255, 255, 255, 0.1));
+    /* 🐚 FAROL – Fase 2 */
 }
 
 .miniatura-info {
@@ -342,7 +375,8 @@
 .miniatura-texto {
     font-size: 0.75rem;
     font-size: clamp(0.7rem, 1.2vw, 0.9rem);
-    color: rgba(255, 255, 255, 0.6);                              /* fica local – alpha específico */
+    color: rgba(255, 255, 255, 0.6);
+    /* fica local – alpha específico */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -408,6 +442,7 @@
         opacity: 0;
         transform: translateY(-6px);
     }
+
     100% {
         opacity: 1;
         transform: translateY(0);
@@ -421,12 +456,15 @@
 }
 
 .header-action-btn {
-    background: rgba(255, 255, 255, 0.06);                         /* fica local – alpha entre --bg-input (0.05) e --borda-media (0.1) */
-    border: 1px solid rgba(255, 255, 255, 0.08);                   /* fica local – alpha específico */
+    background: rgba(255, 255, 255, 0.06);
+    /* fica local – alpha entre --bg-input (0.05) e --borda-media (0.1) */
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    /* fica local – alpha específico */
     border-radius: 30px;
     padding: 6px 14px;
-    color: rgba(255, 255, 255, 0.7);  
-    font-size: 0.75rem;                            /* fica local – alpha específico */
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.75rem;
+    /* fica local – alpha específico */
     font-size: clamp(0.7rem, 1.2vw, 1.2rem);
     cursor: pointer;
     transition: 0.2s;
@@ -437,11 +475,16 @@
 }
 
 .header-action-btn:hover {
-    background: rgba(255, 188, 0, 0.08);                           /* fica local – alpha específico */
-    border-color: #ffbc00;                                         /* fallback */
-    border-color: var(--texto-dourado, #ffbc00);                   /* 🐚 FAROL – Fase 2 */
-    color: #fff;                                                   /* fallback */
-    color: var(--texto-primario, #fff);                            /* 🐚 FAROL – Fase 2 */
+    background: rgba(255, 188, 0, 0.08);
+    /* fica local – alpha específico */
+    border-color: #ffbc00;
+    /* fallback */
+    border-color: var(--texto-dourado, #ffbc00);
+    /* 🐚 FAROL – Fase 2 */
+    color: #fff;
+    /* fallback */
+    color: var(--texto-primario, #fff);
+    /* 🐚 FAROL – Fase 2 */
 }
 
 .header-action-btn.danger:hover {
@@ -461,7 +504,8 @@
     align-items: stretch;
     justify-content: safe center;
     width: 100%;
-    position: relative; /* Necessário para o posicionamento dos comentários */
+    position: relative;
+    /* Necessário para o posicionamento dos comentários */
     overflow-x: hidden;
     margin: 20px auto;
     gap: 10px;
@@ -476,7 +520,7 @@
     from {
         opacity: 0;
         transform: translateY(15px) scale(0.9);
-        
+
     }
 
     to {
@@ -496,8 +540,10 @@
     display: block;
     visibility: visible;
     opacity: 1;
-    color: #fff;                                                   /* fallback */
-    color: var(--texto-primario, #fff);                            /* 🐚 FAROL – Fase 2 */
+    color: #fff;
+    /* fallback */
+    color: var(--texto-primario, #fff);
+    /* 🐚 FAROL – Fase 2 */
     font-weight: bold;
     padding: 6px;
     margin-bottom: 10px;
@@ -516,20 +562,22 @@
     padding-inline-start: 9px;
     border-radius: 16px 16px 16px 4px;
     border-right: 1px solid var(--cor-borda-glow);
-    background: rgba(255, 255, 255, 0.062);                       /* fallback */
-    background: var(--bg-input, rgba(255, 255, 255, 0.062));      /* 🐚 FAROL – Fase 2 */
+    background: rgba(255, 255, 255, 0.062);
+    /* fallback */
+    background: var(--bg-input, rgba(255, 255, 255, 0.062));
+    /* 🐚 FAROL – Fase 2 */
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
     align-self: flex-start;
     justify-content: center;
-    width: fit-content; 
+    width: fit-content;
     min-width: 140px;
-    min-width: clamp(120px , 50cqi, 180px);
+    min-width: clamp(120px, 50cqi, 180px);
     min-height: 50px;
     box-sizing: border-box;
     position: relative;
     display: flex;
     flex-direction: column;
-    white-space: normal; 
+    white-space: normal;
     word-break: break-word;
     overflow-wrap: break-word;
     hyphens: auto;
@@ -568,9 +616,9 @@
     border: none;
     border-radius: 15px 15px 5px 15px;
     margin: 0;
-    
+
     /* MUDANÇA CHAVE: Igualado ao comportamento do comentário padrão */
-    width: fit-content; 
+    width: fit-content;
 }
 
 
@@ -599,9 +647,9 @@
 /* 2. COMPORTAMENTO EXCEÇÃO (Quando o comentário ESTÁ deletado) */
 .comentario-item.vibe-light.comentario-deletado {
     /* Deixa transparente para o background cinza do seu .comentario-deletado brilhar livre */
-    background: transparent ;
-    border: none ;
-    box-shadow: none ;
+    background: transparent;
+    border: none;
+    box-shadow: none;
 }
 
 /* 3. CORES DOS TEXTOS PARA O MODO ATIVO (Seu bloco original) */
@@ -610,9 +658,9 @@
 .comentario-item.vibe-light:not(.comentario-deletado) .comentario-autor,
 .comentario-item.vibe-light:not(.comentario-deletado) .btn-responder-fenda {
     /*  Fallback antigo */
-    color: #111111 ;
+    color: #111111;
     /*  Visual moderno */
-    color: oklch(0 0 0 / 0.89) ;
+    color: oklch(0 0 0 / 0.89);
     font-weight: bold;
 }
 
@@ -622,10 +670,10 @@
 .comentario-item.vibe-light.comentario-deletado .comentario-autor,
 .comentario-item.vibe-light.comentario-deletado .comentario-deletado-msg {
     /*  Fallback antigo */
-    color: #222222 ;
+    color: #222222;
     /*  Visual moderno */
-    color: oklch(0.15 0 0) ; 
-    font-weight: bold ;
+    color: oklch(0.15 0 0);
+    font-weight: bold;
 }
 
 /* 5. INDICADOR DE RESPOSTA INTERNO (Apenas para o modo ativo) */
@@ -649,15 +697,20 @@
 }
 
 .comentario-item.vibe-dark {
-    background: rgba(22, 22, 29, 0.911);                          /* fica local – tom específico */
+    background: rgba(22, 22, 29, 0.911);
+    /* fica local – tom específico */
     -webkit-backdrop-filter: blur(1px);
     backdrop-filter: blur(1px);
-    color: #eeeeee;                                               /* fallback */
-    color: var(--texto-primario, #eeeeee);                        /* 🐚 FAROL – Fase 2 */
+    color: #eeeeee;
+    /* fallback */
+    color: var(--texto-primario, #eeeeee);
+    /* 🐚 FAROL – Fase 2 */
 }
 
 .comentario-item.vibe-neon {
-    background: #000000;                                          /* fica local – vibe-neon precisa de preto puro */
+    background: #000000;
+    /* fica local – vibe-neon precisa de preto puro */
+    -webkit-backdrop-filter: none;
     backdrop-filter: none;
     position: relative;
     animation: neon-ultra 5s infinite alternate ease-in-out;
@@ -707,19 +760,19 @@
     color: oklch(100% 0.00011 271.152);
     border: 1px solid oklch(from var(--cor-borda-glow) 0.65 0.05 h / 0.2);
     box-shadow: inset 0 1px 1px oklch(from var(--cor-borda-glow) 1 0 h / 0.1);
-    
+
 }
 
 /* Efeito de flutuação e brilho neon dinâmico ao passar o mouse */
 .comentario-item.vibe-glass:hover:not(.comentario-deletado) {
     transition: box-shadow 0.3s ease;
-    
+
     /* 🛡️ Fallback de sombra estável para navegadores antigos */
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
     
     /* 🚀 Sombra neon moderna com a cor dinâmica do usuário */
-    box-shadow: 
-        0 4px 8px rgba(0, 0, 0, 0.5), 
+    box-shadow:
+        0 4px 8px rgba(0, 0, 0, 0.5),
         0 0 12px oklch(from var(--cor-borda-glow) 0.65 0.1 h / 0.2);
 }
 
@@ -747,7 +800,7 @@
     animation: pulsar-luz 3s infinite ease-in-out;
     color: var(--cor-borda-glow);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 60 60'%3E%3Cpath d='M30 0l25.98 15v30L30 60 4.02 45V15z' fill='none' stroke='white' stroke-width='1' stroke-opacity='0.1'/%3E%3C/svg%3E");
-    background-size: 30px 30px;
+    background-size: 35px 35px;
     will-change: animation;
 }
 
@@ -770,19 +823,24 @@
 .comentario-data {
     font-size: 0.8rem;
     font-size: clamp(0.76rem, 2.2cqi, 0.96rem);
-    color: #d6d6d6;                                               /* fallback */
-    color: var(--texto-secundario, #d6d6d6);                      /* 🐚 FAROL – Fase 2 */
+    color: #d6d6d6;
+    /* fallback */
+    color: var(--texto-secundario, #d6d6d6);
+    /* 🐚 FAROL – Fase 2 */
     opacity: 0.85;
     font-weight: bold;
     white-space: nowrap;
     flex-shrink: 0;
     position: relative;
     bottom: auto;
+    margin-left: auto;
 }
 
 .comentario-texto {
-    color: #ddd;                                                  /* fallback */
-    color: var(--texto-secundario, #ddd);                         /* 🐚 FAROL – Fase 2 */
+    color: #ddd;
+    /* fallback */
+    color: var(--texto-secundario, #ddd);
+    /* 🐚 FAROL – Fase 2 */
     font-size: 0.92rem;
     font-size: clamp(0.87rem, 2.4cqi, 1.05rem);
     line-height: 1.4;
@@ -855,12 +913,15 @@
     min-width: 0;
     box-sizing: border-box;
     padding: 5px 8px;
-    padding-block: 5px; 
+    padding-block: 5px;
     padding-inline: 10px;
-    border: 1px solid rgba(255, 188, 0, 0.22);                    /* fica local – alpha específico */
+    border: 1px solid rgba(255, 188, 0, 0.22);
+    /* fica local – alpha específico */
     border-radius: 32px;
-    background: rgba(20, 20, 30, 0.88);                           /* fica local – alpha específico */
-    background: linear-gradient(135deg, rgba(35, 28, 39, 0.96), rgba(12, 14, 25, 0.96)); /* fica local – gradiente específico do chat */
+    background: rgba(20, 20, 30, 0.88);
+    /* fica local – alpha específico */
+    background: linear-gradient(135deg, rgba(35, 28, 39, 0.96), rgba(12, 14, 25, 0.96));
+    /* fica local – gradiente específico do chat */
     -webkit-backdrop-filter: blur(1px);
     backdrop-filter: blur(1px);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28), inset 0 1px rgba(255, 255, 255, 0.05);
@@ -900,17 +961,22 @@
     z-index: 5;
     align-items: center;
     gap: 4px;
-    background: rgba(20, 20, 30, 0.92);                           /* fallback */
-    background: var(--bg-modal-content, rgba(20, 20, 30, 0.92));  /* 🐚 FAROL – Fase 2 */
+    background: rgba(20, 20, 30, 0.92);
+    /* fallback */
+    background: var(--bg-modal-content, rgba(20, 20, 30, 0.92));
+    /* 🐚 FAROL – Fase 2 */
     -webkit-backdrop-filter: blur(1px);
     backdrop-filter: blur(1px);
-    border: 1px solid rgba(255, 188, 0, 0.25);                    /* fica local – alpha específico */
+    border: 1px solid rgba(255, 188, 0, 0.25);
+    /* fica local – alpha específico */
     border-radius: 20px;
     padding: 4px 10px 4px 12px;
     font-size: 0.75rem;
     font-size: clamp(0.7rem, 2.5cqi, 1rem);
-    color: #ffbc00;                                               /* fallback */
-    color: var(--texto-dourado, #ffbc00);                         /* 🐚 FAROL – Fase 2 */
+    color: #ffbc00;
+    /* fallback */
+    color: var(--texto-dourado, #ffbc00);
+    /* 🐚 FAROL – Fase 2 */
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     max-height: 50px;
     box-sizing: border-box;
@@ -932,8 +998,10 @@
 
 .resposta-indicador strong {
     font-weight: 600;
-    color: #ffbc00;                                               /* fallback */
-    color: var(--texto-dourado, #ffbc00);                         /* 🐚 FAROL – Fase 2 */
+    color: #ffbc00;
+    /* fallback */
+    color: var(--texto-dourado, #ffbc00);
+    /* 🐚 FAROL – Fase 2 */
     font-size: 0.65rem;
     font-size: clamp(0.65rem, 1.2vmin, 0.95rem);
     min-width: 0;
@@ -945,10 +1013,12 @@
 }
 
 .resposta-indicador .cancelar-resposta {
-    background: rgba(255, 255, 255, 0.08);                        /* fica local – alpha específico */
+    background: rgba(255, 255, 255, 0.08);
+    /* fica local – alpha específico */
     border: none;
     border-radius: 50%;
-    color: #ff8a8a;                                               /* fica local – vermelho específico */
+    color: #ff8a8a;
+    /* fica local – vermelho específico */
     cursor: pointer;
     font-size: 0.75rem;
     width: 18px;
@@ -960,11 +1030,13 @@
     line-height: 1;
     transition: 0.2s;
     flex-shrink: 0;
+    -webkit-user-select: none;
     user-select: none;
 }
 
 .resposta-indicador .cancelar-resposta:hover {
-    background: rgba(253, 67, 67, 0.486);                         /* fica local – vermelho com alpha */
+    background: rgba(253, 67, 67, 0.486);
+    /* fica local – vermelho com alpha */
     transform: scale(1.1);
 }
 
@@ -981,8 +1053,10 @@
     border-radius: 10px;
     background: #ffffff0a;
     border: none;
-    color: #fff;                                                  /* fallback */
-    color: var(--texto-primario, #fff);                           /* 🐚 FAROL – Fase 2 */
+    color: #fff;
+    /* fallback */
+    color: var(--texto-primario, #fff);
+    /* 🐚 FAROL – Fase 2 */
     font-family: inherit;
     resize: vertical;
     min-height: 45px;
@@ -1012,10 +1086,13 @@
     right: 6px;
     font-size: 0.7rem;
     font-size: clamp(0.65rem, 0.8vw, 0.8rem);
-    color: #ffe09a;                                               /* fica local – dourado claro específico */
+    color: #ffe09a;
+    /* fica local – dourado claro específico */
     pointer-events: none;
-    background: rgba(255, 188, 0, 0.12);                          /* fica local – alpha específico */
-    border: 1px solid rgba(255, 188, 0, 0.2);                     /* fica local – alpha específico */
+    background: rgba(255, 188, 0, 0.12);
+    /* fica local – alpha específico */
+    border: 1px solid rgba(255, 188, 0, 0.2);
+    /* fica local – alpha específico */
     padding: 2px 6px;
     border-radius: 10px;
     z-index: 2;
@@ -1023,24 +1100,32 @@
 }
 
 .char-counter-inline.alerta {
-    color: #ff8a00;                                               /* fica local – laranja específico */
-    background: rgba(255, 138, 0, 0.14);                          /* fica local – alpha específico */
-    border-color: rgba(255, 138, 0, 0.32);                        /* fica local – alpha específico */
+    color: #ff8a00;
+    /* fica local – laranja específico */
+    background: rgba(255, 138, 0, 0.14);
+    /* fica local – alpha específico */
+    border-color: rgba(255, 138, 0, 0.32);
+    /* fica local – alpha específico */
 }
 
 .char-counter-inline.critico {
-    color: #ff4b4b;                                               /* fica local – vermelho crítico */
-    background: rgba(255, 75, 75, 0.14);                          /* fica local – alpha específico */
-    border-color: rgba(255, 75, 75, 0.32);                        /* fica local – alpha específico */
+    color: #ff4b4b;
+    /* fica local – vermelho crítico */
+    background: rgba(255, 75, 75, 0.14);
+    /* fica local – alpha específico */
+    border-color: rgba(255, 75, 75, 0.32);
+    /* fica local – alpha específico */
 }
 
 .btn-attach-gaveta {
-    background: rgba(255, 255, 255, 0.06);  
-    background: var(--bg-input, rgba(255, 255, 255, 0.06));                      /* fica local – alpha específico */
+    background: rgba(255, 255, 255, 0.06);
+    background: var(--bg-input, rgba(255, 255, 255, 0.06));
+    /* fica local – alpha específico */
     border: none;
     border-radius: 50%;
-    color: #fff;    
-    color: var(--texto-primario, #fff);                           /* 🐚 FAROL – Fase 2 */
+    color: #fff;
+    color: var(--texto-primario, #fff);
+    /* 🐚 FAROL – Fase 2 */
     display: flex;
     flex-shrink: 0;
     transition: 0.2s;
@@ -1063,18 +1148,21 @@
 
 
 .btn-attach-gaveta:hover {
-    background: #77c9ddc5;                                        /* fica local – ciano específico do hover */
+    background: #77c9ddc5;
+    /* fica local – ciano específico do hover */
     filter: brightness(1.03);
     transition: 0.3s ease-in-out;
 }
 
 .btn-enviar-chat {
-    background: linear-gradient(165deg, #fc5f21, rgba(155, 90, 185, 0.824)); /* fallback */
+    background: linear-gradient(165deg, #fc5f21, rgba(155, 90, 185, 0.824));
+    /* fallback */
     background: var(--laranja-fenda);
     border: none;
     border-radius: 50%;
     display: none;
-    color: #000;                                                  /* fica local – texto sobre fundo claro */
+    color: #000;
+    /* fica local – texto sobre fundo claro */
 }
 
 
@@ -1094,7 +1182,8 @@
     width: auto;
     max-width: 180px;
     max-width: clamp(120px, 35cqi, 320px);
-    background: rgba(0, 0, 0, 0.82);                              /* fica local – preto com alpha específico do chat */
+    background: rgba(0, 0, 0, 0.82);
+    /* fica local – preto com alpha específico do chat */
     -webkit-backdrop-filter: blur(1px);
     backdrop-filter: blur(1px);
     overflow-y: auto;
@@ -1116,8 +1205,10 @@
 .btn-toggle-gaveta {
     background: none;
     border: none;
-    color: #fff;                                                  /* fallback */
-    color: var(--texto-primario, #fff);                           /* 🐚 FAROL – Fase 2 */
+    color: #fff;
+    /* fallback */
+    color: var(--texto-primario, #fff);
+    /* 🐚 FAROL – Fase 2 */
     align-self: flex-start;
     cursor: pointer;
     padding: 6px 10px;
@@ -1128,8 +1219,10 @@
 }
 
 .btn-toggle-gaveta:hover {
-    background: rgba(255, 255, 255, 0.05);                        /* fallback */
-    background: var(--bg-input, rgba(255, 255, 255, 0.05));       /* 🐚 FAROL – Fase 2 */
+    background: rgba(255, 255, 255, 0.05);
+    /* fallback */
+    background: var(--bg-input, rgba(255, 255, 255, 0.05));
+    /* 🐚 FAROL – Fase 2 */
 }
 
 .customizacao-rapida {
@@ -1140,14 +1233,20 @@
 }
 
 .input-mini {
-    background: rgba(255, 255, 255, 0.1);                         /* fallback */
-    background: var(--bg-input-hover, rgba(255, 255, 255, 0.1));  /* 🐚 FAROL – Fase 2 */
-    border: 1px solid rgba(255, 255, 255, 0.2);                   /* fallback */
-    border: 1px solid var(--borda-card, rgba(255, 255, 255, 0.2)); /* 🐚 FAROL – Fase 2 */
+    background: rgba(255, 255, 255, 0.1);
+    /* fallback */
+    background: var(--bg-input-hover, rgba(255, 255, 255, 0.1));
+    /* 🐚 FAROL – Fase 2 */
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    /* fallback */
+    border: 1px solid var(--borda-card, rgba(255, 255, 255, 0.2));
+    /* 🐚 FAROL – Fase 2 */
     border-radius: 20px;
     padding: 6px 12px;
-    color: #fff;                                                  /* fallback */
-    color: var(--texto-primario, #fff);                           /* 🐚 FAROL – Fase 2 */
+    color: #fff;
+    /* fallback */
+    color: var(--texto-primario, #fff);
+    /* 🐚 FAROL – Fase 2 */
     width: 100%;
 }
 
@@ -1156,8 +1255,10 @@
     height: 35px;
     border-radius: 50%;
     border-style: none;
-    background: rgba(255, 255, 255, 0.1);                         /* fallback */
-    background: var(--bg-input-hover, rgba(255, 255, 255, 0.1));  /* 🐚 FAROL – Fase 2 */
+    background: rgba(255, 255, 255, 0.1);
+    /* fallback */
+    background: var(--bg-input-hover, rgba(255, 255, 255, 0.1));
+    /* 🐚 FAROL – Fase 2 */
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
@@ -1166,23 +1267,28 @@
 
 select#vibe-comentario,
 .btn-attach-opcao {
-    background: rgba(255, 255, 255, 0.08);                        /* fica local – alpha específico */
+    background: rgba(255, 255, 255, 0.08);
+    /* fica local – alpha específico */
     border-radius: 30px;
     font-size: 0.8rem;
     font-size: clamp(0.77rem, 2.5cqi, 1rem);
-    color: #fff;                                                  /* fallback */
-    color: var(--texto-primario, #fff);                           /* 🐚 FAROL – Fase 2 */
+    color: #fff;
+    /* fallback */
+    color: var(--texto-primario, #fff);
+    /* 🐚 FAROL – Fase 2 */
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 8px;
-    transition: 0.2s; 
+    transition: 0.2s;
 }
 
-select#vibe-comentario {  
+select#vibe-comentario {
     padding: 6px 10px;
-    border: 1px solid rgba(255, 255, 255, 0.06);                   /* fallback */
-    border: 1px solid var(--borda-sutil, rgba(255, 255, 255, 0.06)); /* 🐚 FAROL – Fase 2 */
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    /* fallback */
+    border: 1px solid var(--borda-sutil, rgba(255, 255, 255, 0.06));
+    /* 🐚 FAROL – Fase 2 */
 }
 
 .btn-attach-opcao {
@@ -1193,7 +1299,8 @@ select#vibe-comentario {
 
 .select#vibe-comentario:hover,
 .btn-attach-opcao:hover {
-    background: rgba(255, 255, 255, 0.116);                       /* fica local – alpha específico do hover */
+    background: rgba(255, 255, 255, 0.116);
+    /* fica local – alpha específico do hover */
 }
 
 .honeypot {
@@ -1210,7 +1317,8 @@ select#vibe-comentario {
     top: 0;
     z-index: 10;
     display: inline-block;
-    color: rgba(255, 255, 255, 0.6);                              /* fica local – alpha específico */
+    color: rgba(255, 255, 255, 0.6);
+    /* fica local – alpha específico */
     text-decoration: none;
     font-size: 1.05rem;
     font-size: clamp(1rem, 0.41vw + 1.018rem, 1.7rem);
@@ -1226,7 +1334,8 @@ select#vibe-comentario {
 
 .btn-voltar-fenda:hover {
     color: var(--dourado);
-    color: var(--texto-dourado, var(--dourado, #ffbc00));         /* 🐚 FAROL – Fase 2 */
+    color: var(--texto-dourado, var(--dourado, #ffbc00));
+    /* 🐚 FAROL – Fase 2 */
     text-decoration: underline;
 }
 
@@ -1260,7 +1369,7 @@ select#vibe-comentario {
         max-width: 63%;
     }
 
-    
+
     .comentario-linha-filha {
         width: calc(100% - 20px);
         margin-left: 20px;
@@ -1305,7 +1414,7 @@ select#vibe-comentario {
         max-width: 57%;
     }
 
-     .comentario-filho {
+    .comentario-filho {
         margin-left: 0;
         max-width: 52%;
     }
@@ -1338,72 +1447,55 @@ select#vibe-comentario {
 }
 
 
-/* IMAGENS NOS COMENTÁRIOS */
+/* IMAGENS NOS COMENTÁRIOS (ÚNICAS / LEGADO) */
 .comentario-media-wrapper {
     container-type: inline-size;
     container-name: foto-comentario;
     border-radius: 10px;
     display: flex;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.05);                              /* fica local – preto com alpha muito baixo */
+    align-items: center;
+    background: rgba(0, 0, 0, 0.25);
     overflow: hidden;
+    min-height: 150px;
+    min-width: 150px;
+    max-width: 100%;
 }
 
 .comentario-img,
 .comentario-img.gif-externo {
     max-width: 100%;
-    max-height: 100vh;
-    max-height: 100dvh;
-    aspect-ratio: auto;
+    width: auto;
+    height: auto;
+    /* 🛡️ Fallback clássico (navegadores antigos) */
+    max-height: 220px;
+    /* 🚀 Moderno: trava no menor valor entre 42% da tela útil (sem pulo de teclado) e 280px */
+    max-height: min(25svh, 220px);
+    object-fit: contain;
     display: block;
     border: none;
     border-radius: 6px;
-    cursor: pointer;
-    -webkit-user-drag: element;
-    -webkit-user-select: none;
-    -ms-user-select: none;
-    -moz-user-select: none;
-    user-select: none;
     cursor: zoom-in;
+    /* Bloqueia o menu nativo ao segurar o dedo (Android/iOS) */
+    -webkit-touch-callout: none;
+
+    /* Impede que o usuário selecione ou arraste a imagem */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
     transition: transform 0.3s ease;
 }
 
-@container foto-comentario (max-width: 150px) {
-    .comentario-img {
-        object-fit: cover;
-    }
-}
 
-@container foto-comentario (min-width: 201px) and (max-width: 300px) {
-    .comentario-img {
-        object-fit: cover;
-    }
+/* A tag <img> fica livre para manter a proporção original sem distorcer */
+.comentario-media-item:only-child img,
+.comentario-media-wrapper img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;
 }
-
-@container foto-comentario (max-width: 350px) {
-    .comentario-img {
-        object-fit: cover;
-    }
-}
-
-@container foto-comentario (max-height: 200px) {
-    .comentario-img {
-        object-fit: cover;
-    }
-}
-
-@container foto-comentario (min-height: 201px) and (max-width: 250px) {
-    .comentario-img {
-        object-fit: cover;
-    }
-}
-
-@container foto-comentario (max-height: 350px) {
-    .comentario-img {
-        object-fit: contain;
-    }
-}
-
 
 /* LINGOTE */
 .lingote-container {
@@ -1469,13 +1561,17 @@ body.pagina-post .header-principal {
     -ms-user-select: none;
     -moz-user-select: none;
     user-select: none;
-    background: rgba(255, 255, 255, 0.10);                        /* fallback */
-    background: var(--borda-media, rgba(255, 255, 255, 0.10));    /* 🐚 FAROL – Fase 2 */
+    background: rgba(255, 255, 255, 0.10);
+    /* fallback */
+    background: var(--borda-media, rgba(255, 255, 255, 0.10));
+    /* 🐚 FAROL – Fase 2 */
     border-left: 2px solid var(--cor-borda-glow);
     border-radius: 8px;
     margin-bottom: 5px;
-    color: #ffffff;                                               /* fallback */
-    color: var(--texto-primario, #ffffff);                        /* 🐚 FAROL – Fase 2 */
+    color: #ffffff;
+    /* fallback */
+    color: var(--texto-primario, #ffffff);
+    /* 🐚 FAROL – Fase 2 */
     transition: background 0.3s;
     min-width: 70px;
     min-height: 30px;
@@ -1490,7 +1586,8 @@ body.pagina-post .header-principal {
 }
 
 .indicador-resposta:hover {
-    background: rgba(255, 255, 255, 0.144);                       /* fica local – alpha específico do hover */
+    background: rgba(255, 255, 255, 0.144);
+    /* fica local – alpha específico do hover */
 }
 
 .spotted-card img {
@@ -1500,13 +1597,23 @@ body.pagina-post .header-principal {
     max-height: 100dvh;
     background: transparent;
     border: none;
+    /* Bloqueia o menu nativo ao segurar o dedo (Android/iOS) */
+    -webkit-touch-callout: none;
+
+    /* Impede que o usuário selecione ou arraste a imagem */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
 }
 
 
 .comentario-deletado {
-    background: rgba(128, 128, 128, 0.1);                         /* fallback */
-    background: oklch(from var(--cor-borda-glow) 0.5 0.01 h / 0.12); /* 🐚 FAROL – Fase 2 – aura cinza */
-    border-right: 5px solid #888;                                 /* fica local – cinza de "deletado" */
+    background: rgba(128, 128, 128, 0.1);
+    /* fallback */
+    background: oklch(from var(--cor-borda-glow) 0.5 0.01 h / 0.12);
+    /* 🐚 FAROL – Fase 2 – aura cinza */
+    border-right: 5px solid #888;
+    /* fica local – cinza de "deletado" */
     opacity: 0.75;
 }
 
@@ -1525,10 +1632,13 @@ body.pagina-post .header-principal {
     padding-block: 6px;
     padding-inline-start: 6px;
     padding-inline-end: 15px;
-    color: #878787;                                               /* fallback */
-    color: var(--texto-muted, #878787);                           /* 🐚 FAROL – Fase 2 */
+    color: #878787;
+    /* fallback */
+    color: var(--texto-muted, #878787);
+    /* 🐚 FAROL – Fase 2 */
     font-style: italic;
-    background-color: rgba(0, 0, 0, 0.05);                        /* fica local – alpha específico */
+    background-color: rgba(0, 0, 0, 0.05);
+    /* fica local – alpha específico */
     font-size: 0.8rem;
     font-size: clamp(0.77rem, 0.5cqw + 0.65rem, 1.03rem);
     box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.05);
@@ -1562,7 +1672,8 @@ body.pagina-post .header-principal {
         display: flex;
         aspect-ratio: 16/9;
         justify-content: center;
-        background: #00000066;                                    /* fica local – preto com alpha específico do landscape */
+        background: #00000066;
+        /* fica local – preto com alpha específico do landscape */
     }
 
     .fenda-estatica-context .container-img-post img {
@@ -1579,7 +1690,8 @@ body.pagina-post .header-principal {
     left: -38px;
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.7);                              /* fica local – alpha específico */
+    color: rgba(255, 255, 255, 0.7);
+    /* fica local – alpha específico */
     cursor: pointer;
     padding: 6px 10px;
     font-size: 1.15rem;
@@ -1594,8 +1706,10 @@ body.pagina-post .header-principal {
 .btn-excluir-comentario:focus-visible {
     opacity: 1;
     pointer-events: auto;
-    color: #cccccc;                                               /* fallback */
-    color: var(--texto-secundario, #cccccc);                      /* 🐚 FAROL – Fase 2 */
+    color: #cccccc;
+    /* fallback */
+    color: var(--texto-secundario, #cccccc);
+    /* 🐚 FAROL – Fase 2 */
     transform: scale(1.15);
 }
 
@@ -1604,12 +1718,14 @@ body.pagina-post .header-principal {
         opacity: 0.7;
         pointer-events: auto;
         left: -28px;
-        color: rgba(255, 255, 255, 0.8);                          /* fica local – alpha específico */
+        color: rgba(255, 255, 255, 0.8);
+        /* fica local – alpha específico */
     }
 }
 
 .btn-excluir-comentario:hover {
-    color: #ff4b2b;                                               /* fica local – vermelho de "excluir" */
+    color: #ff4b2b;
+    /* fica local – vermelho de "excluir" */
     transform: scale(1.2);
 }
 
@@ -1630,11 +1746,13 @@ body.pagina-post .header-principal {
 
 /* POST ENCERRADO – BANNER E BLOQUEIO */
 .post-encerrado-banner {
-    background: rgba(255, 188, 0, 0.08);                          /* fica local – alpha específico */
+    background: rgba(255, 188, 0, 0.08);
+    /* fica local – alpha específico */
     padding: 10px 16px;
     margin-bottom: 12px;
     border-radius: 4px;
-    color: #ffc400;                                               /* fica local – dourado específico do banner */
+    color: #ffc400;
+    /* fica local – dourado específico do banner */
     font-size: 0.85rem;
     display: flex;
     align-items: center;
@@ -1648,8 +1766,10 @@ body.pagina-post .header-principal {
 }
 
 .fixed-input-bloqueado {
-    background: rgba(255, 255, 255, 0.02);                        /* fica local – alpha específico */
-    border-top: 1px solid rgba(255, 255, 255, 0.04);              /* fica local – alpha específico */
+    background: rgba(255, 255, 255, 0.02);
+    /* fica local – alpha específico */
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+    /* fica local – alpha específico */
     padding: 16px 20px;
 }
 
@@ -1658,8 +1778,10 @@ body.pagina-post .header-principal {
     align-items: center;
     justify-content: center;
     gap: 12px;
-    color: #ffffff;                                               /* fallback */
-    color: var(--texto-primario, #ffffff);                        /* 🐚 FAROL – Fase 2 */
+    color: #ffffff;
+    /* fallback */
+    color: var(--texto-primario, #ffffff);
+    /* 🐚 FAROL – Fase 2 */
     opacity: 0.7;
     font-size: 0.95rem;
     font-style: italic;
@@ -1669,8 +1791,10 @@ body.pagina-post .header-principal {
 
 .comentarios-bloqueados-msg i {
     font-size: 1.2rem;
-    color: #ffffff;                                               /* fallback */
-    color: var(--texto-primario, #ffffff);                        /* 🐚 FAROL – Fase 2 */
+    color: #ffffff;
+    /* fallback */
+    color: var(--texto-primario, #ffffff);
+    /* 🐚 FAROL – Fase 2 */
     opacity: 0.7;
 }
 
@@ -1684,8 +1808,10 @@ body.pagina-post .header-principal {
     font-size: clamp(0.75rem, 3.5cqi, 0.95rem);
     gap: 4px;
     opacity: 0.8;
-    color: #d1d1d1;                                               /* fallback */
-    color: var(--texto-secundario, #d1d1d1);                      /* 🐚 FAROL – Fase 2 */
+    color: #d1d1d1;
+    /* fallback */
+    color: var(--texto-secundario, #d1d1d1);
+    /* 🐚 FAROL – Fase 2 */
 }
 
 /* META: agora sem o nowrap, para o nome não esticar a bolha */
@@ -1708,7 +1834,8 @@ body.pagina-post .header-principal {
     user-select: none;
     font-kerning: normal;
     font-variant-ligatures: common-ligatures;
-    text-rendering: auto; /* Garante performance máxima no scroll */
+    text-rendering: auto;
+    /* Garante performance máxima no scroll */
 }
 
 .comentario-menu-toggle {
@@ -1721,9 +1848,11 @@ body.pagina-post .header-principal {
     font-size: 0.9rem;
     margin: 0;
     padding: 0;
-    border: 1px solid rgba(255, 188, 0, 0.25);                    /* fica local – alpha específico */
+    border: 1px solid rgba(255, 188, 0, 0.25);
+    /* fica local – alpha específico */
     border-radius: 30px;
-    background: rgba(0, 0, 0, 0.18);                              /* fica local – alpha específico */
+    background: rgba(0, 0, 0, 0.18);
+    /* fica local – alpha específico */
     color: var(--cor-borda-glow, #ffbc00);
     font: inherit;
     cursor: pointer;
@@ -1755,12 +1884,17 @@ body.pagina-post .header-principal {
     min-width: 150px;
     max-width: min(240px, calc(100vw - 16px));
     padding: 5px;
-    border: 1px solid rgba(255, 188, 0, 0.28);                    /* fica local – alpha específico */
+    border: 1px solid rgba(255, 188, 0, 0.28);
+    /* fica local – alpha específico */
     border-radius: 12px;
-    background: rgba(20, 20, 30, 0.97);                           /* fallback */
-    background: var(--bg-modal-content, rgba(20, 20, 30, 0.97));  /* 🐚 FAROL – Fase 2 */
-    color: #fff;                                                  /* fallback */
-    color: var(--texto-primario, #fff);                           /* 🐚 FAROL – Fase 2 */
+    background: rgba(20, 20, 30, 0.97);
+    /* fallback */
+    background: var(--bg-modal-content, rgba(20, 20, 30, 0.97));
+    /* 🐚 FAROL – Fase 2 */
+    color: #fff;
+    /* fallback */
+    color: var(--texto-primario, #fff);
+    /* 🐚 FAROL – Fase 2 */
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
     -webkit-backdrop-filter: blur(1px);
     backdrop-filter: blur(1px);
@@ -1790,7 +1924,8 @@ body.pagina-post .header-principal {
 }
 
 .comentario-menu-item[data-accion="excluir"] {
-    color: #ff7777;                                               /* fica local – vermelho específico do menu */
+    color: #ff7777;
+    /* fica local – vermelho específico do menu */
 }
 
 .comentario-menu-item i {
@@ -1816,13 +1951,14 @@ body.pagina-post .header-principal {
 .comentario-media-wrapper-grid {
     display: grid;
     /* Força sempre 2 colunas dinâmicas (50% do espaço disponível cada) */
-    grid-template-columns: repeat(2, minmax(50px, 120px)); 
-    grid-template-columns: repeat(2, minmax(12cqi, 25cqh)); 
+    grid-template-columns: repeat(2, minmax(50px, 120px));
+    grid-template-columns: repeat(2, minmax(12cqi, 25cqh));
     gap: 5px;
     padding: 4px 0;
     /* SOLUÇÃO CHAVE: O container abraça estritamente o tamanho das imagens */
     max-width: 100%;
-    width: 100%; /* Nunca deixa o bloco estourar para fora do balão */
+    width: 100%;
+    /* Nunca deixa o bloco estourar para fora do balão */
     justify-content: center;
     align-items: center;
     align-content: center;
@@ -1839,26 +1975,44 @@ body.pagina-post .header-principal {
 }
 
 .comentario-media-item {
-    width: 100%; 
+    width: 100%;
     aspect-ratio: 1 / 1;
     border-radius: 8px;
     overflow: hidden;
     background: rgba(0, 0, 0, 0.4);
-    background: var(--bg-card-hover-strong, rgba(0, 0, 0, 0.88));     /* antes local – agora com variável, alteração feita pelo Léo  */
-    border: 1px solid rgba(255, 255, 255, 0.06);                  /* fallback */
-    border: 1px solid var(--borda-sutil, rgba(255, 255, 255, 0.06)); /* 🐚 FAROL – Fase 2 */
+    background: var(--bg-card-hover-strong, rgba(0, 0, 0, 0.88));
+    /* antes local – agora com variável, alteração feita pelo Léo  */
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    /* fallback */
+    border: 1px solid var(--borda-sutil, rgba(255, 255, 255, 0.06));
+    /* 🐚 FAROL – Fase 2 */
     transition: transform 0.15s ease, box-shadow 0.15s ease;
     cursor: pointer;
 }
 
 /* Quando for uma foto única, ela pode expandir um pouco mais para dar destaque */
+/* Wrapper de foto única no grid (Cascata e WhatsApp) */
 .comentario-media-item:only-child {
-    max-width: 220px;
+    /* 🛡️ Reserva o espaço na lista antes da foto carregar */
+    min-height: 150px;
+    min-width: 150px;
+
+    /* Teto máximo */
+    max-height: 220px;
+    max-height: min(25svh, 220px);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.25);
+    /* Esqueleto discreto enquanto baixa */
 }
 
-.comentario-media-item:hover {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    transform: scale(1.02);
+@media (hover: hover) and (pointer: fine) {
+    .comentario-media-item:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        transform: scale(1.02);
+    }
 }
 
 .comentario-media-item img {
@@ -1870,8 +2024,10 @@ body.pagina-post .header-principal {
 
 .comentario-media-item img.gif-externo {
     object-fit: contain;
-    background: rgba(0, 0, 0, 0.88); /* fallback local */
-    background: var(--bg-card-hover-strong, rgba(0, 0, 0, 0.88));     /* antes local – agora com variável, alteração feita pelo Léo  */
+    background: rgba(0, 0, 0, 0.88);
+    /* fallback local */
+    background: var(--bg-card-hover-strong, rgba(0, 0, 0, 0.88));
+    /* antes local – agora com variável, alteração feita pelo Léo  */
     display: block;
     justify-self: center;
     width: 100%;
@@ -1881,7 +2037,7 @@ body.pagina-post .header-principal {
 
 /* ---------- DESTAQUE DO COMENTÁRIO SELECIONADO (SEM ::BEFORE) ---------- */
 .comentario-item.comentario-selecionado {
-    position: relative ;
+    position: relative;
     border: none;
     transition: background 0.3s ease;
 }
@@ -1893,7 +2049,8 @@ body.pagina-post .header-principal {
     width: 100vw;
     pointer-events: none;
     z-index: 1;
-    background: rgba(255, 187, 0, 0.08);                          /* fica local – dourado com alpha específico */
+    background: rgba(255, 187, 0, 0.08);
+    /* fica local – dourado com alpha específico */
     opacity: 0;
     transition: opacity 0.3s ease;
 }
@@ -1901,4 +2058,3 @@ body.pagina-post .header-principal {
 .faixa-destaque.ativo {
     opacity: 1;
 }
-

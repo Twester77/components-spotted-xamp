@@ -19,6 +19,11 @@
  * @package A Fenda
  */
 
+/** ✨ DJÊ – 2026-11-29 (auditoria a11y / sincronia de renderização):
+ * - Removida variável morta $estilo_filho e padronizados os atributos ARIA e
+ * suporte a teclado (role="button", tabindex="0", Enter/Espaço) em
+ * .indicador-resposta e .comentario-menu-toggle entre página, cascata e polling. */
+
 error_reporting(0);
 ini_set('display_errors', 0);
 ob_start();
@@ -164,7 +169,6 @@ while ($c = $res->fetch_assoc()) {
     $classe_filho = !empty($c['parent_id']) ? "comentario-filho" : "";
     $id_autor_comentario = $c['id_usuario'] ?? $c['usuario_id'] ?? 0;
     $sou_eu = (isset($_SESSION['usuario_id']) && $id_autor_comentario == $_SESSION['usuario_id']) ? 'meu-comentario' : '';
-    $estilo_filho = $classe_filho ? "var(--cor-borda-glow);" : "";
 
     // Trecho de resposta (se for filho)
     $trecho_resposta = '';
@@ -210,15 +214,15 @@ while ($c = $res->fetch_assoc()) {
     // Monta HTML do comentário (mesma estrutura do comentarios-post.php)
     $comentario_html = '
     <div class="comentario-linha ' . ($sou_eu === 'meu-comentario' ? 'comentario-linha-proprio' : '') . ' ' . ($classe_filho ? 'comentario-linha-filha' : '') . '">
-    <div class="comentario-item ' . $vibe . ' ' . $classe_filho . ' ' . $sou_eu . '" id="comentario-' . (int)$c['id'] . '" style="--cor-borda-glow: ' . $cor_borda . '; ' . $estilo_filho . '">
+    <div class="comentario-item ' . $vibe . ' ' . $classe_filho . ' ' . $sou_eu . '" id="comentario-' . (int)$c['id'] . '" style="--cor-borda-glow: ' . $cor_borda . ';">
         <div class="comentario-meta">
             <strong class="comentario-autor">' . $nome_autor . '</strong>
         </div>';
 
     if (!empty($c['parent_id'])) {
         $comentario_html .= '
-        <div class="indicador-resposta" onclick="event.stopPropagation(); irParaMensagem(' . (int)$c['parent_id'] . ')">
-            <i class="fas fa-reply"></i> <small>' . htmlspecialchars($trecho_resposta, ENT_QUOTES, 'UTF-8') . '</small>
+        <div class="indicador-resposta" role="button" tabindex="0" aria-label="Ir para o comentário respondido" onclick="event.stopPropagation(); irParaMensagem(' . (int)$c['parent_id'] . ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();irParaMensagem(' . (int)$c['parent_id'] . ');}">
+            <i class="fas fa-reply" aria-hidden="true"></i> <small>' . htmlspecialchars($trecho_resposta, ENT_QUOTES, 'UTF-8') . '</small>
         </div>';
     }
 

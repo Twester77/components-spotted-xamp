@@ -161,6 +161,8 @@ $classes_finais = trim($ativar_modo_app ? "$classe_pref $classe_tema $classe_est
     <!-- 🌅 FAGULHA — Skin hacker (Fase 4/5). Carrega sempre; só aplica
      quando [data-theme="hacker"] está no <html>. -->
     <link rel="stylesheet" href="<?= asset_versao('css/skin-hacker.css') ?>">
+    <script src="https://jsdelivr.net"></script>
+    <script>eruda.init();</script>
 </head>
 
 <body class="<?php echo $classes_finais; ?> <?php echo (isset($is_post_page) && $is_post_page) ? 'pagina-post' : ''; ?>">

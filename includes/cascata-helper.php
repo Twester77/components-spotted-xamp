@@ -3,6 +3,10 @@
  * includes/cascata-helper.php
  * Funções auxiliares para renderização da árvore de comentários (Modo Cascata).
  */
+/* * ✨ DJÊ – 2026-11-29 (auditoria a11y / sincronia de renderização):
+ * - Removida variável morta $estilo_filho e padronizados os atributos ARIA e
+ * suporte a teclado (role="button", tabindex="0", Enter/Espaço) em
+ * .indicador-resposta e .comentario-menu-toggle entre página, cascata e polling. */
 
 if (!function_exists('renderizarArvoreCascata')) {
     /**
@@ -46,7 +50,6 @@ if (!function_exists('renderizarArvoreCascata')) {
             $id_autor = $c['id_usuario'] ?? $c['usuario_id'] ?? 0;
             $sou_eu = (isset($_SESSION['usuario_id']) && $id_autor == $_SESSION['usuario_id']) ? 'meu-comentario' : '';
             $classe_filho = !empty($c['parent_id']) ? "comentario-filho" : "";
-            $estilo_filho = $classe_filho ? "var(--cor-borda-glow);" : "";
 
             // Trecho de resposta
             $trecho_resposta = '';
@@ -62,7 +65,7 @@ if (!function_exists('renderizarArvoreCascata')) {
             
             // O Card do Comentário
             $html .= '
-                <div class="comentario-item ' . $vibe . ' ' . $classe_filho . ' ' . $sou_eu . '" id="comentario-' . $c['id'] . '" style="--cor-borda-glow: ' . $cor_borda . '; ' . $estilo_filho . '">
+                <div class="comentario-item ' . $vibe . ' ' . $classe_filho . ' ' . $sou_eu . '" id="comentario-' . $c['id'] . '" style="--cor-borda-glow: ' . $cor_borda . ';">
                     <div class="comentario-meta">
                         <strong class="comentario-autor">' . (!empty($c['usuario_nome']) ? "@" . htmlspecialchars($c['usuario_nome']) : "👤 Anônimo") . '</strong>
                     </div>';
@@ -70,8 +73,8 @@ if (!function_exists('renderizarArvoreCascata')) {
             // Indicador de resposta
             if (!empty($c['parent_id'])) {
                 $html .= '
-                    <div class="indicador-resposta" onclick="event.stopPropagation(); irParaMensagem(' . $c['parent_id'] . ')">
-                        <i class="fas fa-reply"></i> <small>' . htmlspecialchars($trecho_resposta) . '</small>
+                    <div class="indicador-resposta" role="button" tabindex="0" aria-label="Ir para o comentário respondido" onclick="event.stopPropagation(); irParaMensagem(' . $c['parent_id'] . ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();irParaMensagem(' . $c['parent_id'] . ');}">
+                        <i class="fas fa-reply" aria-hidden="true"></i> <small>' . htmlspecialchars($trecho_resposta) . '</small>
                     </div>';
             }
 

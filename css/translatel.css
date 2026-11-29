@@ -102,6 +102,7 @@
         rgba(255, 255, 255, 0) 60%
     );
     background-size: 200% 100%;
+    -webkit-backdrop-filter: brightness(1.03) saturate(1.05);
     backdrop-filter: brightness(1.03) saturate(1.05);
     transition: background-image 0.2s, box-shadow 0.2s, backdrop-filter 0.2s;
     will-change: transition;

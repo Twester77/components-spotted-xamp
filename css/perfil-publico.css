@@ -245,6 +245,7 @@ body.modal-aberto .main-perfil-container-publico *::after {
     font-size: 28px;
     font-size: clamp(24px, 5vmin, 32px);
     line-height: 1;
+    -webkit-user-select: none;
     user-select: none;
     cursor: pointer;
 }
@@ -2344,6 +2345,7 @@ body.modal-aberto .main-perfil-container-publico *::after {
 
 .modal-depoimento-content .depoimento-form-container {
     background: transparent;
+    -webkit-backdrop-filter: none;
     backdrop-filter: none;
     padding: 0;
     box-shadow: none;

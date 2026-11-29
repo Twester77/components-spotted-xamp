@@ -2,11 +2,102 @@
    FENDA DRAWER COMENTÁRIOS – BRASA (FASE 5 - GPU TRANSLATE)
    ============================================================ */
 
+// ✨ DJÊ – 2026-11-29 (auditoria a11y / isolamento com translateL):
+//    - Adicionada trava de foco (Tab / Shift+Tab + focusin em captura) e fechamento
+//      por Escape em #drawer-cmt-panel (_ativarTravaDrawerComentarios).
+//    - Impede que o foco escape para os cards do feed ao fundo e acione o fallback
+//      do translateL por cima da gaveta; cede prioridade a camadas superiores
+//      (dialog-confirmacao, lightboxes, menu ⋯ e modal Giphy) e devolve o foco
+//      ao gatilho original (_drawerTriggerElement) ao fechar.
+
 let _drawerTecladoHandler = null;
 let _drawerTriggerElement = null;
+let _removerTravaDrawerComentarios = null;
+
+function _obterFocaveisDrawerComentarios(panel) {
+    const seletor = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    return Array.from(panel.querySelectorAll(seletor)).filter((el) => {
+        if (el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+        const style = window.getComputedStyle(el);
+        return style.display !== 'none' && style.visibility !== 'hidden';
+    });
+}
+
+function _ativarTravaDrawerComentarios(panel) {
+    if (typeof _removerTravaDrawerComentarios === 'function') {
+        _removerTravaDrawerComentarios();
+    }
+
+    const haCamadaSuperiorAberta = () => {
+        const dialogConfirm = document.getElementById('dialog-confirmacao');
+        const lightboxManual = document.getElementById('modal-lightbox-fenda');
+        const lightboxUniversal = document.getElementById('lightbox-modal');
+        const menuComentario = document.querySelector('.comentario-ellipsis-menu');
+        const giphyModal = document.querySelector('#modal-giphy.ativo, #giphy-modal.ativo, #modal-giphy[style*="flex"], #modal-giphy[style*="block"], #giphy-modal[style*="flex"], #giphy-modal[style*="block"]');
+        return Boolean(
+            (dialogConfirm && dialogConfirm.open) ||
+            lightboxManual ||
+            (lightboxUniversal && lightboxUniversal.style.display !== 'none') ||
+            menuComentario ||
+            giphyModal
+        );
+    };
+
+    const keyHandler = (e) => {
+        if (!document.body.contains(panel) || !panel.classList.contains('ativo') || haCamadaSuperiorAberta()) return;
+
+        if (e.key === 'Escape') {
+            if (e.defaultPrevented) return;
+            e.preventDefault();
+            e.stopPropagation();
+            window.fecharDrawerComentarios();
+            return;
+        }
+
+        if (e.key === 'Tab') {
+            const focaveis = _obterFocaveisDrawerComentarios(panel);
+            if (focaveis.length === 0) {
+                e.preventDefault();
+                return;
+            }
+
+            const primeiro = focaveis[0];
+            const ultimo = focaveis[focaveis.length - 1];
+
+            if (e.shiftKey) {
+                if (document.activeElement === primeiro || !panel.contains(document.activeElement)) {
+                    e.preventDefault();
+                    ultimo.focus();
+                }
+            } else if (document.activeElement === ultimo || !panel.contains(document.activeElement)) {
+                e.preventDefault();
+                primeiro.focus();
+            }
+        }
+    };
+
+    const focusinHandler = (e) => {
+        if (!document.body.contains(panel) || !panel.classList.contains('ativo') || haCamadaSuperiorAberta()) return;
+        if (!panel.contains(e.target)) {
+            e.stopPropagation();
+            const focaveis = _obterFocaveisDrawerComentarios(panel);
+            if (focaveis[0]) focaveis[0].focus();
+        }
+    };
+
+    document.addEventListener('keydown', keyHandler, true);
+    document.addEventListener('focusin', focusinHandler, true);
+
+    _removerTravaDrawerComentarios = () => {
+        document.removeEventListener('keydown', keyHandler, true);
+        document.removeEventListener('focusin', focusinHandler, true);
+        _removerTravaDrawerComentarios = null;
+    };
+}
+
 window.abrirDrawerComentarios = function(postId) {
     if (!postId) return;
-        _drawerTriggerElement = document.activeElement; // 🔥 ECO-03: Salva o gatilho para devolver o foco
+    _drawerTriggerElement = document.activeElement; // 🔥 ECO-03: Salva o gatilho para devolver o foco
 
     if (typeof window.HeaderManager?.limpar === 'function') {
         window.HeaderManager.limpar();
@@ -35,6 +126,9 @@ window.abrirDrawerComentarios = function(postId) {
     const panel = document.createElement('div');
     panel.id = 'drawer-cmt-panel';
     panel.className = 'drawer-cmt-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', 'Comentários');
     panel.innerHTML = `
         <div class="drawer-cmt-handle-area"><div class="drawer-cmt-handle"></div></div>
         <button type="button" class="drawer-cmt-close" aria-label="Fechar comentários" onclick="window.fecharDrawerComentarios()"><i class="fas fa-times" aria-hidden="true"></i></button>        
@@ -123,6 +217,9 @@ window.abrirDrawerComentarios = function(postId) {
     requestAnimationFrame(() => {
         backdrop.classList.add('ativo');
         panel.classList.add('ativo');
+        _ativarTravaDrawerComentarios(panel);
+        const btnFechar = panel.querySelector('.drawer-cmt-close');
+        if (btnFechar) btnFechar.focus();
     });
 
     fetch(`comentarios-drawer.php?id=${postId}&_=${Date.now()}`)
@@ -181,6 +278,10 @@ window.abrirDrawerComentarios = function(postId) {
 window.fecharDrawerComentarios = function() {
     const backdrop = document.getElementById('drawer-cmt-backdrop');
     const panel = document.getElementById('drawer-cmt-panel');
+
+    if (typeof _removerTravaDrawerComentarios === 'function') {
+        _removerTravaDrawerComentarios();
+    }
     
     if (_drawerTecladoHandler && window.visualViewport) {
         window.visualViewport.removeEventListener('resize', _drawerTecladoHandler);
@@ -197,17 +298,17 @@ window.fecharDrawerComentarios = function() {
         panel.classList.remove('ativo');
         backdrop.classList.remove('ativo');
         
-            setTimeout(() => {
+        setTimeout(() => {
             backdrop.remove();
             panel.remove();
             document.body.style.overflow = '';
             document.body.classList.remove('modal-aberto');
             
             // 🔥 ECO-03: Devolve o foco ao elemento que abriu o drawer
-            if (_drawerTriggerElement && typeof _drawerTriggerElement.focus === 'function') {
+            if (_drawerTriggerElement && document.body.contains(_drawerTriggerElement) && typeof _drawerTriggerElement.focus === 'function') {
                 _drawerTriggerElement.focus();
-                _drawerTriggerElement = null; // Limpa a referência
             }
+            _drawerTriggerElement = null;
         }, 350);
     }
 };

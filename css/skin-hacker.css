@@ -2012,8 +2012,8 @@
 [data-theme="hacker"] body.modo-swipe-ativo .post-content {
     /* 🔥 Hack anti-tremor: força o navegador a tratar o texto como imagem estática na GPU durante o movimento */
     text-rendering: optimizeSpeed;
-    font-smooth: never;
     -webkit-font-smoothing: none;
+    font-smooth: never;
 }
 
 /* ==================================================================

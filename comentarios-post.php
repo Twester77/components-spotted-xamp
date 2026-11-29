@@ -2,6 +2,10 @@
 /**
  * comentarios-post.php – Página de comentários de um post (Limpo)
  */
+/** ✨ DJÊ – 2026-11-29 (auditoria a11y / sincronia de renderização):
+ * - Removida variável morta $estilo_filho e padronizados os atributos ARIA e
+ * suporte a teclado (role="button", tabindex="0", Enter/Espaço) em
+ *.indicador-resposta e .comentario-menu-toggle entre página, cascata e polling. */
 
 include_once 'conexao.php';
 include_once __DIR__ . '/fenda_debug.php';
@@ -250,7 +254,6 @@ $total_reacoes = array_sum($reacoes_detalhes);
                             $classe_filho = !empty($c['parent_id']) ? "comentario-filho" : "";
                             $id_autor_comentario = $c['id_usuario'] ?? $c['usuario_id'] ?? 0;
                             $sou_eu = (isset($_SESSION['usuario_id']) && !empty($id_autor_comentario) && (int)$id_autor_comentario === (int)$_SESSION['usuario_id']) ? 'meu-comentario' : '';
-                            $estilo_filho = $classe_filho ? "var(--cor-borda-glow);" : "";
 
                             $trecho_resposta = '';
                             if (!empty($c['parent_id']) && !empty($c['parent_comentario'])) {
@@ -260,15 +263,15 @@ $total_reacoes = array_sum($reacoes_detalhes);
                             }
                     ?>
                             <div class="comentario-linha <?php echo $sou_eu === 'meu-comentario' ? 'comentario-linha-proprio' : ''; ?> <?php echo $classe_filho ? 'comentario-linha-filha' : ''; ?>">
-                            <div class="comentario-item <?php echo $vibe . ' ' . $classe_filho . ' ' . $sou_eu; ?>" id="comentario-<?php echo $c['id']; ?>" style="--cor-borda-glow: <?php echo $cor_borda; ?>; <?php echo $estilo_filho; ?>">
+                            <div class="comentario-item <?php echo $vibe . ' ' . $classe_filho . ' ' . $sou_eu; ?>" id="comentario-<?php echo $c['id']; ?>" style="--cor-borda-glow: <?php echo $cor_borda; ?>;">
                                 <div class="comentario-meta">
                                     <strong class="comentario-autor">
                                         <?php echo !empty($c['usuario_nome']) ? "@" . htmlspecialchars($c['usuario_nome']) : "👤 Anônimo"; ?>
                                     </strong>
                                 </div>
                                 <?php if (!empty($c['parent_id'])): ?>
-                                    <div class="indicador-resposta" onclick="event.stopPropagation(); irParaMensagem(<?php echo $c['parent_id']; ?>)">
-                                        <i class="fas fa-reply"></i> <small><?php echo htmlspecialchars($trecho_resposta); ?></small>
+                                    <div class="indicador-resposta" role="button" tabindex="0" aria-label="Ir para o comentário respondido" onclick="event.stopPropagation(); irParaMensagem(<?php echo $c['parent_id']; ?>)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();irParaMensagem(<?php echo $c['parent_id']; ?>);}">
+                                        <i class="fas fa-reply" aria-hidden="true"></i> <small><?php echo htmlspecialchars($trecho_resposta); ?></small>
                                     </div>
                                 <?php endif; ?>
                                 <p class="comentario-texto"><?php echo nl2br(formatarMencoes($c['comentario'])); ?></p>
@@ -284,9 +287,9 @@ $total_reacoes = array_sum($reacoes_detalhes);
                                         <?php foreach ($anexos_exibicao as $anexo): ?>
                                             <?php if ($anexo['tipo'] === 'imagem' && !empty($anexo['caminho'])): ?>
                                                 <?php $img_url = obterUrlComFallback($anexo['caminho'], 'comentarios/' . htmlspecialchars($anexo['caminho']), $b2, true); ?>
-                                                <div class="comentario-media-item"><img src="<?= htmlspecialchars($img_url) ?>" class="comentario-img" loading="lazy" onerror="this.style.display='none'"></div>
+                                                <div class="comentario-media-item"><img src="<?= htmlspecialchars($img_url) ?>" class="comentario-img" alt="Imagem anexada ao comentário" loading="lazy" onerror="this.style.display='none'"></div>
                                             <?php elseif ($anexo['tipo'] === 'gif' && !empty($anexo['url'])): ?>
-                                                <div class="comentario-media-item"><img src="<?= htmlspecialchars($anexo['url']) ?>" class="comentario-img gif-externo" loading="lazy"></div>
+                                                <div class="comentario-media-item"><img src="<?= htmlspecialchars($anexo['url']) ?>" class="comentario-img gif-externo" alt="GIF anexado ao comentário" loading="lazy"></div>
                                             <?php endif; ?>
                                         <?php endforeach; ?>
                                     </div>
@@ -296,9 +299,10 @@ $total_reacoes = array_sum($reacoes_detalhes);
                                     if (!filter_var($img_comentario, FILTER_VALIDATE_URL)) {
                                         $img_comentario = obterUrlComFallback($c['imagem_url'], 'comentarios/' . htmlspecialchars($c['imagem_url']), $b2, true);
                                     }
+                                    $alt_comentario = filter_var($c['imagem_url'], FILTER_VALIDATE_URL) ? 'GIF anexado ao comentário' : 'Imagem anexada ao comentário';
                                     ?>
                                     <div class="comentario-media-wrapper">
-                                        <img src="<?= htmlspecialchars($img_comentario) ?>" class="comentario-img <?= filter_var($c['imagem_url'], FILTER_VALIDATE_URL) ? 'gif-externo' : '' ?>" loading="lazy" onerror="this.style.display='none'">
+                                        <img src="<?= htmlspecialchars($img_comentario) ?>" class="comentario-img <?= filter_var($c['imagem_url'], FILTER_VALIDATE_URL) ? 'gif-externo' : '' ?>" alt="<?= $alt_comentario ?>" loading="lazy" onerror="this.style.display='none'">
                                     </div>
                                 <?php endif; ?>
                                 <div class="comentario-rodape">
@@ -322,41 +326,41 @@ $total_reacoes = array_sum($reacoes_detalhes);
         <?php if ($post_esta_ativo): ?>
             <footer class="fixed-input">
                 <section class="sessao-fofoca-focada" id="fofocar">
-                    <div id="anexos-grid" class="anexos-grid" style="display: none;"></div>
+                    <div id="anexos-grid" class="anexos-grid" style="display: none;" aria-label="Anexos selecionados"></div>
                     <div class="textarea-wrapper">
-                        <button type="button" id="btn-attach-gaveta" class="btn-attach-gaveta" title="Anexar arquivo ou GIF">
-                            <i class="fas fa-paperclip"></i>
+                        <button type="button" id="btn-attach-gaveta" class="btn-attach-gaveta" title="Anexar arquivo ou GIF" aria-label="Anexar arquivo ou GIF" aria-expanded="false" aria-controls="gaveta-opcoes">
+                            <i class="fas fa-paperclip" aria-hidden="true"></i>
                         </button>
                         <div class="textarea-container">
-                            <div id="resposta-indicador" class="resposta-indicador">
-                                <i class="fas fa-reply"></i>
+                            <div id="resposta-indicador" class="resposta-indicador" role="status" aria-live="polite">
+                                <i class="fas fa-reply" aria-hidden="true"></i>
                                 <strong id="texto-nome-resposta">...</strong>
-                                <button type="button" class="cancelar-resposta" onclick="cancelarResposta()">✕</button>
+                                <button type="button" class="cancelar-resposta" onclick="cancelarResposta()" aria-label="Cancelar resposta">✕</button>
                             </div>
-                            <textarea name="comentario" class="textarea-chat" placeholder="Digite sua mensagem..." maxlength="500" id="comentario-textarea"></textarea>
-                            <span id="char-count" class="char-counter-inline">500</span>
+                            <textarea name="comentario" class="textarea-chat" placeholder="Digite sua mensagem..." aria-label="Digite sua mensagem" maxlength="500" id="comentario-textarea"></textarea>
+                            <span id="char-count" class="char-counter-inline" aria-label="Caracteres restantes">500</span>
                         </div>
-                        <button type="submit" form="form-comentario" id="btn-enviar-chat" class="btn-enviar-chat">
-                            <i class="fas fa-paper-plane"></i>
+                        <button type="submit" form="form-comentario" id="btn-enviar-chat" class="btn-enviar-chat" aria-label="Enviar comentário">
+                            <i class="fas fa-paper-plane" aria-hidden="true"></i>
                         </button>
                     </div>
-                    <div id="gaveta-opcoes" class="gaveta-opcoes">
+                    <div id="gaveta-opcoes" class="gaveta-opcoes" aria-hidden="true" inert>
                         <button type="button" id="btn-toggle-gaveta" class="btn-toggle-gaveta">
-                            <i class="fas fa-palette"></i> Estilo
+                            <i class="fas fa-palette" aria-hidden="true"></i> Estilo
                         </button>
                         <div class="customizacao-rapida">
-                            <select name="pref_vibe_comentario" id="vibe-comentario" class="input-mini">
+                            <select name="pref_vibe_comentario" id="vibe-comentario" class="input-mini" aria-label="Estilo visual do comentário">
                                 <option value="vibe-glass" <?php echo ($vibe_default == 'vibe-glass') ? 'selected' : ''; ?>>Glass</option>
                                 <option value="vibe-neon" <?php echo ($vibe_default == 'vibe-neon') ? 'selected' : ''; ?>>Neon</option>
                                 <option value="vibe-dark" <?php echo ($vibe_default == 'vibe-dark') ? 'selected' : ''; ?>>Dark</option>
                                 <option value="vibe-light" <?php echo ($vibe_default == 'vibe-light') ? 'selected' : ''; ?>>Light</option>
                                 <option value="vibe-ads" <?php echo ($vibe_default == 'vibe-ads') ? 'selected' : ''; ?>>ADS (Overclock)</option>
                             </select>
-                            <input type="color" name="pref_cor_borda" id="cor-borda" class="color-mini" value="<?php echo $cor_default; ?>">
+                            <input type="color" name="pref_cor_borda" id="cor-borda" class="color-mini" value="<?php echo $cor_default; ?>" aria-label="Cor da borda do comentário">
                         </div>
-                        <button type="button" id="btn-anexar-img" class="btn-attach-opcao"><i class="fas fa-image"></i> Imagem</button>
+                        <button type="button" id="btn-anexar-img" class="btn-attach-opcao"><i class="fas fa-image" aria-hidden="true"></i> Imagem</button>
                         <button type="button" id="btn-gif" class="btn-attach-opcao" onclick="window.setGiphyTarget('gif-url-comentario'); abrirGiphyModal();">
-                            <i class="fas fa-grin-tongue-squint"></i> GIF/Sticker
+                            <i class="fas fa-grin-tongue-squint" aria-hidden="true"></i> GIF/Sticker
                         </button>
                     </div>
                     <input type="file" name="imagem_comentario" id="input-img-comentario" accept="image/*" style="display:none;">
@@ -375,7 +379,7 @@ $total_reacoes = array_sum($reacoes_detalhes);
         <?php else: ?>
             <footer class="fixed-input fixed-input-bloqueado">
                 <div class="comentarios-bloqueados-msg">
-                    <i class="fas fa-ban"></i>
+                    <i class="fas fa-ban" aria-hidden="true"></i>
                     <span>Este post foi encerrado e não aceita mais interações.</span>
                 </div>
             </footer>
@@ -383,8 +387,8 @@ $total_reacoes = array_sum($reacoes_detalhes);
     </div>
 </div>
 
-<button id="btn-toggle-collapse" class="btn-toggle-collapse" aria-label="Minimizar/Expandir post">
-    <i class="fas fa-chevron-up"></i>
+<button type="button" id="btn-toggle-collapse" class="btn-toggle-collapse" aria-label="Minimizar/Expandir post">
+    <i class="fas fa-chevron-up" aria-hidden="true"></i>
 </button>
 
 <script>
@@ -496,8 +500,11 @@ $total_reacoes = array_sum($reacoes_detalhes);
                 textarea.focus();
             }
             if (gaveta && !gavetaAberta) {
+                gaveta.inert = false;
+                gaveta.setAttribute('aria-hidden', 'false');
                 gaveta.style.display = 'flex';
                 gavetaAberta = true;
+                if (btnGaveta) btnGaveta.setAttribute('aria-expanded', 'true');
             }
             verificarConteudo();
         };
@@ -524,12 +531,18 @@ $total_reacoes = array_sum($reacoes_detalhes);
             btnGaveta.addEventListener('click', (e) => {
                 e.stopPropagation();
                 gavetaAberta = !gavetaAberta;
+                gaveta.inert = !gavetaAberta;
+                gaveta.setAttribute('aria-hidden', gavetaAberta ? 'false' : 'true');
                 gaveta.style.display = gavetaAberta ? 'flex' : 'none';
+                btnGaveta.setAttribute('aria-expanded', gavetaAberta ? 'true' : 'false');
             });
             document.addEventListener('click', (e) => {
                 if (!btnGaveta.contains(e.target) && !gaveta.contains(e.target)) {
+                    gaveta.inert = true;
+                    gaveta.setAttribute('aria-hidden', 'true');
                     gaveta.style.display = 'none';
                     gavetaAberta = false;
+                    btnGaveta.setAttribute('aria-expanded', 'false');
                 }
             });
         }
@@ -629,8 +642,11 @@ $total_reacoes = array_sum($reacoes_detalhes);
                             const gifInput = document.querySelector('input[name="gif_url"]');
                             if (gifInput) gifInput.value = '';
                         }
+                        gaveta.inert = true;
+                        gaveta.setAttribute('aria-hidden', 'true');
                         gaveta.style.display = 'none';
                         gavetaAberta = false;
+                        if (btnGaveta) btnGaveta.setAttribute('aria-expanded', 'false');
                         verificarConteudo();
                         if (typeof window.initLightboxGlobal === 'function') window.initLightboxGlobal();
                     } else {

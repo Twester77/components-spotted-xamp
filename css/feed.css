@@ -29,12 +29,18 @@
     padding: clamp(6px, 8px, 12px) 12px;
     max-width: fit-content;
     border-radius: 20px;
-    color: #fff;                                                  /* fallback */
-    color: var(--texto-primario, #fff);                           /* 🐚 FAROL – Fase 2 */
-    background: rgba(255, 255, 255, 0.05);                        /* fallback */
-    background: var(--bg-input, rgba(255, 255, 255, 0.05));       /* 🐚 FAROL – Fase 2 */
-    border: 1px solid rgba(255, 255, 255, 0.1);                   /* fallback */
-    border: 1px solid var(--borda-media, rgba(255, 255, 255, 0.1)); /* 🐚 FAROL – Fase 2 */
+    color: #fff;
+    /* fallback */
+    color: var(--texto-primario, #fff);
+    /* 🐚 FAROL – Fase 2 */
+    background: rgba(255, 255, 255, 0.05);
+    /* fallback */
+    background: var(--bg-input, rgba(255, 255, 255, 0.05));
+    /* 🐚 FAROL – Fase 2 */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    /* fallback */
+    border: 1px solid var(--borda-media, rgba(255, 255, 255, 0.1));
+    /* 🐚 FAROL – Fase 2 */
     transition: 0.3s;
     text-transform: uppercase;
 }
@@ -42,22 +48,27 @@
 .filtro-btn.ativo,
 .filtro-btn:hover {
     background: var(--dourado);
-    background: var(--texto-dourado, var(--dourado, #ffbc00));     /* 🐚 FAROL – Fase 2 */
-    color: #000;                                                   /* fica local – texto em fundo claro */
+    background: var(--texto-dourado, var(--dourado, #ffbc00));
+    /* 🐚 FAROL – Fase 2 */
+    color: #000;
+    /* fica local – texto em fundo claro */
     border-color: var(--dourado);
-    border-color: var(--texto-dourado, var(--dourado, #ffbc00));   /* 🐚 FAROL – Fase 2 */
+    border-color: var(--texto-dourado, var(--dourado, #ffbc00));
+    /* 🐚 FAROL – Fase 2 */
     transform: translateY(-5px);
     box-shadow: 0 4px 10px rgba(255, 188, 0, 0.2);
 }
 
 .filtros-perdidos {
-    display: flex; justify-content: center; align-items: center;
-    text-align: center; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
     gap: 12px;
     font-size: 0.88rem;
     font-size: clamp(0.82rem, 1.2vw, 1.05rem);
-    margin-bottom: 30px; 
-    flex-wrap:wrap;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
     flex-direction: row;
 
 }
@@ -117,10 +128,12 @@
     hyphens: auto;
     font-kerning: normal;
     font-variant-ligatures: common-ligatures;
-    text-rendering: auto; /* Garante performance máxima no scroll */
+    text-rendering: auto;
+    /* Garante performance máxima no scroll */
     flex-grow: 1;
     white-space: pre-wrap;
-    color: #f2f2f2;                                                /* fica local – tom levemente mais claro que --texto-secundario */
+    color: #f2f2f2;
+    /* fica local – tom levemente mais claro que --texto-secundario */
     max-height: 4.5rem;
     -webkit-line-clamp: 3;
     line-clamp: 3;
@@ -157,7 +170,8 @@ body:not(.modo-swipe-ativo) .post-content {
     background: linear-gradient(to left, rgba(10, 10, 10, 1) 70%, transparent);
     padding-left: 30px;
     color: var(--dourado);
-    color: var(--texto-dourado, var(--dourado, #ffbc00));           /* 🐚 FAROL – Fase 2 */
+    color: var(--texto-dourado, var(--dourado, #ffbc00));
+    /* 🐚 FAROL – Fase 2 */
     font-weight: bold;
     font-size: 0.75rem;
     font-size: clamp(0.72rem, 0.8cqi, 0.9rem);
@@ -167,8 +181,10 @@ body:not(.modo-swipe-ativo) .post-content {
    4. SPOTTED-CARD (base)
    ============================================================ */
 .spotted-card {
-    background: rgba(17, 17, 17, 0.32);                            /* fallback */
-    background: var(--bg-card, rgba(17, 17, 17, 0.32));           /* 🐚 FAROL – Fase 2 */
+    background: rgba(17, 17, 17, 0.32);
+    /* fallback */
+    background: var(--bg-card, rgba(17, 17, 17, 0.32));
+    /* 🐚 FAROL – Fase 2 */
     border-radius: 10px;
     padding: 10px;
     margin-bottom: 25px;
@@ -178,6 +194,8 @@ body:not(.modo-swipe-ativo) .post-content {
     flex-direction: column;
     width: 100%;
     max-width: 380px;
+    /* Bloqueia o menu nativo ao segurar o dedo (Android/iOS) */
+    -webkit-touch-callout: none;
     -webkit-user-drag: none;
     -webkit-font-smoothing: antialiased;
     height: auto;
@@ -200,23 +218,23 @@ body.modo-swipe-ativo .spotted-card * {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  body:not(.modo-swipe-ativo) .spotted-card:hover {
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
-    box-shadow: var(--sombra-card-hover);
-    background: var(--bg-card-hover, rgba(0, 0, 0, 0.397));
-    transform: translateY(-6px);
-    transition:
-      box-shadow 0.25s cubic-bezier(0.25, 1, 0.5, 1),
-      background 0.25s cubic-bezier(0.25, 1, 0.5, 1),
-      opacity 0.25s ease;
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
-  }
+    body:not(.modo-swipe-ativo) .spotted-card:hover {
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        box-shadow: var(--sombra-card-hover);
+        background: var(--bg-card-hover, rgba(0, 0, 0, 0.397));
+        transform: translateY(-6px);
+        transition:
+            box-shadow 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+            background 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+            opacity 0.25s ease;
+        -webkit-backdrop-filter: blur(2px);
+        backdrop-filter: blur(2px);
+    }
 
-  body.modo-swipe-ativo .spotted-card:hover {
-    background: rgba(0, 0, 0, 0.8);
-    background: var(--bg-card-hover, rgba(0, 0, 0, 0.8));      
-  }
+    body.modo-swipe-ativo .spotted-card:hover {
+        background: rgba(0, 0, 0, 0.8);
+        background: var(--bg-card-hover, rgba(0, 0, 0, 0.8));
+    }
 
 }
 
@@ -224,7 +242,8 @@ body.modo-swipe-ativo .spotted-card * {
 /* Renderização sob demanda apenas no Grid tradicional de rolagem */
 body:not(.modo-swipe-ativo) .container-feed .spotted-card {
     content-visibility: auto;
-    contain-intrinsic-size: auto 380px; 
+    contain-intrinsic-size: auto 380px;
+    touch-action: manipulation;
 }
 
 
@@ -265,15 +284,19 @@ body:not(.modo-swipe-ativo) .container-feed .spotted-card {
     padding: 40px 20px;
     margin: 20px auto;
     top: calc(20% - 50px);
-    color: #ccc;                                                   /* fallback */
-    color: var(--texto-secundario, #ccc);                          /* 🐚 FAROL – Fase 2 */
+    color: #ccc;
+    /* fallback */
+    color: var(--texto-secundario, #ccc);
+    /* 🐚 FAROL – Fase 2 */
     position: relative;
 }
 
 .fim-dos-cards-vibe .fa-ghost:before {
     font-size: clamp(3.5rem, 10vh, 7rem);
-    color: #ff8c00;                                                /* fallback */
-    color: var(--cor-principal-laranja, #ff8c00);                  /* 🐚 FAROL – Fase 2 */
+    color: #ff8c00;
+    /* fallback */
+    color: var(--cor-principal-laranja, #ff8c00);
+    /* 🐚 FAROL – Fase 2 */
     margin-bottom: 15px;
     display: block;
 }
@@ -283,15 +306,19 @@ body:not(.modo-swipe-ativo) .container-feed .spotted-card {
     font-size: clamp(0.95rem, 1.5vw, 1.6rem);
     display: block;
     margin-bottom: 8px;
-    color: rgba(255, 255, 255, 0.89);                              /* fallback */
-    color: var(--texto-primario, rgba(255, 255, 255, 0.89));       /* 🐚 FAROL – Fase 2 */
+    color: rgba(255, 255, 255, 0.89);
+    /* fallback */
+    color: var(--texto-primario, rgba(255, 255, 255, 0.89));
+    /* 🐚 FAROL – Fase 2 */
 }
 
 .fim-dos-cards-vibe p {
     font-size: 0.88rem;
     font-size: clamp(0.88rem, 1.5vw, 1.4rem);
-    color: #888;                                                   /* fallback */
-    color: var(--texto-muted, #888);                               /* 🐚 FAROL – Fase 2 */
+    color: #888;
+    /* fallback */
+    color: var(--texto-muted, #888);
+    /* 🐚 FAROL – Fase 2 */
     margin-bottom: 20px;
 }
 
@@ -307,10 +334,10 @@ body:not(.modo-swipe-ativo) .container-feed .spotted-card {
     transition: 0.3s;
     border: rgba(255, 255, 255, 0.06);
     border: 1px solid var(--borda-sutil, rgba(255, 255, 255, 0.06));
-    background:#ff8c00;
-    background: var(--cor-principal-laranja); 
-    color:#fff;
-    color:var(--texto-primario, #fff);
+    background: #ff8c00;
+    background: var(--cor-principal-laranja);
+    color: #fff;
+    color: var(--texto-primario, #fff);
 }
 
 .btn-fenda-padrao:hover {
@@ -382,16 +409,65 @@ body:not(.modo-swipe-ativo) .container-feed .spotted-card {
 }
 
 /* Seção 7 – Ícones de Categoria (com correção ECO-08) */
-.spotted-card.comunidade .user-info-post::after { content: '\f0c0'; content: '\f0c0' / ""; color: #ffffffb6; }
-.spotted-card.tenho-ranco .user-info-post::after { content: "\f071"; content: "\f071" / ""; color: #ff6417; }
-.spotted-card.elogio .user-info-post::after { content: "\f004"; content: "\f004" / ""; color: #ff4fd0; }
-.spotted-card.games .user-info-post::after { content: "\f11b"; content: "\f11b" / ""; color: #08ccef; }
-.spotted-card.academico .user-info-post::after { content: "\f518"; content: "\f518" / ""; color: #b822f3b7; }
-.spotted-card.caronas .user-info-post::after { content: "\f1b9"; content: "\f1b9" / ""; color: #000000cc; }
-.spotted-card.perdidos .user-info-post::after { content: "\f002"; content: "\f002" / ""; color: #504f05ee; }
-.spotted-card.esportes .user-info-post::after { content: "\f45f"; content: "\f45f" / ""; color: #0db344; }
-.spotted-card.acaba-pelo-amor-de-deus .user-info-post::after { content: "\f253"; content: "\f253" / ""; color: #f78605; }
-.spotted-card.desapego .user-info-post::after { content: "\f02b"; content: "\f02b" / ""; color: #00bfff; }
+.spotted-card.comunidade .user-info-post::after {
+    content: '\f0c0';
+    content: '\f0c0' / "";
+    color: #ffffffb6;
+}
+
+.spotted-card.tenho-ranco .user-info-post::after {
+    content: "\f071";
+    content: "\f071" / "";
+    color: #ff6417;
+}
+
+.spotted-card.elogio .user-info-post::after {
+    content: "\f004";
+    content: "\f004" / "";
+    color: #ff4fd0;
+}
+
+.spotted-card.games .user-info-post::after {
+    content: "\f11b";
+    content: "\f11b" / "";
+    color: #08ccef;
+}
+
+.spotted-card.academico .user-info-post::after {
+    content: "\f518";
+    content: "\f518" / "";
+    color: #b822f3b7;
+}
+
+.spotted-card.caronas .user-info-post::after {
+    content: "\f1b9";
+    content: "\f1b9" / "";
+    color: #000000cc;
+}
+
+.spotted-card.perdidos .user-info-post::after {
+    content: "\f002";
+    content: "\f002" / "";
+    color: #504f05ee;
+}
+
+.spotted-card.esportes .user-info-post::after {
+    content: "\f45f";
+    content: "\f45f" / "";
+    color: #0db344;
+}
+
+.spotted-card.acaba-pelo-amor-de-deus .user-info-post::after {
+    content: "\f253";
+    content: "\f253" / "";
+    color: #f78605;
+}
+
+.spotted-card.desapego .user-info-post::after {
+    content: "\f02b";
+    content: "\f02b" / "";
+    color: #00bfff;
+}
 
 /* ============================================================
    8. HEADER, BODY E ESTRUTURA DO CARD
@@ -411,7 +487,7 @@ body:not(.modo-swipe-ativo) .container-feed .spotted-card {
 }
 
 .card-body {
-    
+
     word-wrap: break-word;
     word-break: break-word;
     overflow-wrap: anywhere;
@@ -447,13 +523,19 @@ body:not(.modo-swipe-ativo) .container-feed .spotted-card {
    ============================================================ */
 .btn-filtro {
     padding: 6px 12px;
-    background: rgba(255, 255, 255, 0.05);                        /* fallback */
-    background: var(--bg-input, rgba(255, 255, 255, 0.05));       /* 🐚 FAROL – Fase 2 */
-    border: 1px solid rgba(255, 255, 255, 0.1);                   /* fallback */
-    border: 1px solid var(--borda-media, rgba(255, 255, 255, 0.1)); /* 🐚 FAROL – Fase 2 */
+    background: rgba(255, 255, 255, 0.05);
+    /* fallback */
+    background: var(--bg-input, rgba(255, 255, 255, 0.05));
+    /* 🐚 FAROL – Fase 2 */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    /* fallback */
+    border: 1px solid var(--borda-media, rgba(255, 255, 255, 0.1));
+    /* 🐚 FAROL – Fase 2 */
     border-radius: 14px;
-    color: #fff;                                                   /* fallback */
-    color: var(--texto-primario, #fff);                            /* 🐚 FAROL – Fase 2 */
+    color: #fff;
+    /* fallback */
+    color: var(--texto-primario, #fff);
+    /* 🐚 FAROL – Fase 2 */
     flex: 1 1 100px;
     max-width: 180px;
     text-decoration: none;
@@ -466,15 +548,19 @@ body:not(.modo-swipe-ativo) .container-feed .spotted-card {
 }
 
 .btn-filtro:hover {
-    background: rgba(255, 255, 255, 0.15);                         /* fica local – alpha mais claro que --bg-input-hover (0.1) */
+    background: rgba(255, 255, 255, 0.15);
+    /* fica local – alpha mais claro que --bg-input-hover (0.1) */
 }
 
 .btn-filtro.ativo {
     background: var(--dourado);
-    background: var(--texto-dourado, var(--dourado, #ffbc00));      /* 🐚 FAROL – Fase 2 */
-    color: #000;                                                    /* fica local – texto em fundo claro */
+    background: var(--texto-dourado, var(--dourado, #ffbc00));
+    /* 🐚 FAROL – Fase 2 */
+    color: #000;
+    /* fica local – texto em fundo claro */
     border-color: var(--dourado);
-    border-color: var(--texto-dourado, var(--dourado, #ffbc00));    /* 🐚 FAROL – Fase 2 */
+    border-color: var(--texto-dourado, var(--dourado, #ffbc00));
+    /* 🐚 FAROL – Fase 2 */
     box-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
     justify-content: center;
     font-size: 0.88rem;
@@ -521,7 +607,7 @@ body:not(.modo-swipe-ativo) .container-feed .spotted-card {
 .badge-perdido,
 .badge-achado {
     background: rgba(255, 255, 255, 0.192);
-    border-left-style: solid ;
+    border-left-style: solid;
     gap: 4px;
     max-width: 150px;
     max-width: clamp(15cqi, 25vw, 50cqi);
@@ -532,8 +618,10 @@ body:not(.modo-swipe-ativo) .container-feed .spotted-card {
     display: block;
     text-align: center;
     background: var(--dourado);
-    background: var(--texto-dourado, var(--dourado, #ffbc00));      /* 🐚 FAROL – Fase 2 */
-    color: #000;                                                    /* fica local – texto em fundo claro */
+    background: var(--texto-dourado, var(--dourado, #ffbc00));
+    /* 🐚 FAROL – Fase 2 */
+    color: #000;
+    /* fica local – texto em fundo claro */
     padding: 8px;
     border-radius: 10px;
     text-decoration: none;
@@ -557,13 +645,17 @@ body:not(.modo-swipe-ativo) .container-feed .spotted-card {
     align-items: center;
     padding-top: 10px;
     margin-top: auto;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);                /* fallback */
-    border-top: 1px solid var(--borda-media, rgba(255, 255, 255, 0.1)); /* 🐚 FAROL – Fase 2 */
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    /* fallback */
+    border-top: 1px solid var(--borda-media, rgba(255, 255, 255, 0.1));
+    /* 🐚 FAROL – Fase 2 */
 }
 
 .link-fofoca:hover {
-    color: #fff;                                                   /* fallback */
-    color: var(--texto-primario, #fff);                            /* 🐚 FAROL – Fase 2 */
+    color: #fff;
+    /* fallback */
+    color: var(--texto-primario, #fff);
+    /* 🐚 FAROL – Fase 2 */
     transform: translateX(2px);
 }
 
@@ -573,7 +665,7 @@ small.usuario-perdido {
     font-size: 0.85rem;
     font-size: clamp(0.82rem, 1.5vw, 1.05rem);
     color: #ffbc00;
-    color: var(--texto-dourado, #ffbc00 );                                               
+    color: var(--texto-dourado, #ffbc00);
 }
 
 span.data-post {
@@ -581,7 +673,8 @@ span.data-post {
     margin-left: auto;
     font-size: 0.82rem;
     font-size: clamp(0.77rem, 2vw, 1rem);
-    color: #fffff4;                                                /* fica local – branco levemente amarelado, específico de timestamp */
+    color: #fffff4;
+    /* fica local – branco levemente amarelado, específico de timestamp */
     font-weight: bold;
     opacity: 0.75;
 }
@@ -590,9 +683,11 @@ span.data-post {
    10. TAGS, TIMESTAMP E STATUS
    ============================================================ */
 .category-tag {
-    color: #ffc801ec;                                              /* fica local – dourado específico de categoria (#ffbc00 tem tom ligeiramente diferente) */
+    color: #ffc801ec;
+    /* fica local – dourado específico de categoria (#ffbc00 tem tom ligeiramente diferente) */
     font-weight: bold;
-    flex: 0 1 auto; /* pode encolher se precisar, mas não cresce */
+    flex: 0 1 auto;
+    /* pode encolher se precisar, mas não cresce */
     min-width: 0;
     gap: 5px;
     margin-right: auto;
@@ -600,12 +695,13 @@ span.data-post {
     align-items: center;
     display: inline-flex;
     border: none;
-    padding: 3px ;
+    padding: 3px;
     font-size: 0.84rem;
     font-size: clamp(0.8rem, 2.65cqi, 1.25rem);
     font-kerning: normal;
     font-variant-ligatures: common-ligatures;
-    text-rendering: auto; /* Garante performance máxima no scroll */
+    text-rendering: auto;
+    /* Garante performance máxima no scroll */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -615,15 +711,18 @@ span.data-post {
 
 .post-time {
     position: relative;
-    color: #ffff;                                                  /* fallback */
-    color: var(--texto-primario, #ffff);                           /* 🐚 FAROL – Fase 2 */
+    color: #ffff;
+    /* fallback */
+    color: var(--texto-primario, #ffff);
+    /* 🐚 FAROL – Fase 2 */
     font-size: 0.83rem;
     font-size: clamp(0.8rem, 2.5cqi, 1.1rem);
     word-break: break-word;
     overflow-wrap: anywhere;
     font-kerning: normal;
     font-variant-ligatures: common-ligatures;
-    text-rendering: auto; /* Garante performance máxima no scroll */
+    text-rendering: auto;
+    /* Garante performance máxima no scroll */
     white-space: nowrap;
     flex-shrink: 0;
     opacity: 0.75;
@@ -647,14 +746,17 @@ span.data-post {
     position: absolute;
     left: 55%;
     bottom: 100%;
-    background: #252542d0;                                          /* fica local – roxo específico do popup */
+    background: #252542d0;
+    /* fica local – roxo específico do popup */
     padding: 6px 10px;
     padding: clamp(4px, 0.8vh, 10px) clamp(10px, 1.5vh, 14px);
     border-radius: 20px;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
-    z-index: 9999 ;
-    border: 1px solid rgba(255, 255, 255, 0.08);                  /* fallback */
-    border: 1px solid var(--borda-media, rgba(255, 255, 255, 0.08)); /* 🐚 FAROL – Fase 2 */
+    z-index: 9999;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    /* fallback */
+    border: 1px solid var(--borda-media, rgba(255, 255, 255, 0.08));
+    /* 🐚 FAROL – Fase 2 */
     white-space: nowrap;
     -webkit-user-select: none;
     -ms-user-select: none;
@@ -669,7 +771,8 @@ span.data-post {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-auto-rows: minmax(28px, auto);
     gap: 4px;
-    width: fit-content; /* Ajusta-se ao conteúdo, mas não ultrapassa o container */
+    width: fit-content;
+    /* Ajusta-se ao conteúdo, mas não ultrapassa o container */
     max-width: 100%;
     min-width: 0;
     min-height: 0;
@@ -746,7 +849,8 @@ span.data-post {
 
 .reacoes-popup span:hover {
     font-size: calc(clamp(0.9rem, 6cqw, 1.4rem) * 1.3);
-    background: rgba(169, 197, 218, 0.15);                        /* fica local – azul-acinzentado específico */
+    background: rgba(169, 197, 218, 0.15);
+    /* fica local – azul-acinzentado específico */
     padding: 6px;
     transition: background 0.2s ease, font-size 0.2s cubic-bezier(0.34, 1.56, 0.5, 1), padding 0.2s ease;
 }
@@ -759,8 +863,10 @@ span.data-post {
     align-items: center;
     align-content: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.08);                        /* fallback */
-    background: var(--bg-input-hover, rgba(255, 255, 255, 0.08)); /* 🐚 FAROL – Fase 2 */
+    background: rgba(255, 255, 255, 0.08);
+    /* fallback */
+    background: var(--bg-input-hover, rgba(255, 255, 255, 0.08));
+    /* 🐚 FAROL – Fase 2 */
     /* Padding enxuto para contagens grandes */
     padding: 3px 6px;
     padding: 0.3em 0.5em;
@@ -768,10 +874,14 @@ span.data-post {
     font-size: clamp(0.82rem, calc(0.76rem + 0.25cqi), 1rem);
     font-size: clamp(0.8rem, 4cqi, 1.1em);
     border-radius: 8px;
-    border: 1px solid rgba(255, 188, 0, 0.2);                     /* fallback */
-    border: 1px solid var(--borda-dourada, rgba(255, 188, 0, 0.2)); /* 🐚 FAROL – Fase 2 */
-    color: #eee;                                                  /* fallback */
-    color: var(--texto-secundario, #eee);                         /* 🐚 FAROL – Fase 2 */
+    border: 1px solid rgba(255, 188, 0, 0.2);
+    /* fallback */
+    border: 1px solid var(--borda-dourada, rgba(255, 188, 0, 0.2));
+    /* 🐚 FAROL – Fase 2 */
+    color: #eee;
+    /* fallback */
+    color: var(--texto-secundario, #eee);
+    /* 🐚 FAROL – Fase 2 */
     cursor: pointer;
     margin: 0 3px;
     transition: transform 0.2s ease, background 0.2s ease;
@@ -782,8 +892,10 @@ span.data-post {
 }
 
 .reacao-item.voted {
-    background: rgba(255, 188, 0, 0.25);                          /* fica local – alpha específico do "voted" */
-    border: 1px solid #ffbb00d5;                                  /* fica local – dourado com alpha específico */
+    background: rgba(255, 188, 0, 0.25);
+    /* fica local – alpha específico do "voted" */
+    border: 1px solid #ffbb00d5;
+    /* fica local – dourado com alpha específico */
     font-weight: bold;
     animation: cliqueChique 0.45s cubic-bezier(0.25, 1, 0.5, 1) forwards;
 }
@@ -800,9 +912,20 @@ span.data-post {
 }
 
 @keyframes cliqueChique {
-    0% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 188, 0, 0); }
-    30% { transform: scale(1.08); box-shadow: 0 0 20px rgba(255, 188, 0, 0.45), inset 0 0 8px rgba(255, 255, 255, 0.2); }
-    100% { transform: scale(1); box-shadow: 0 4px 12px rgba(255, 188, 0, 0.2), inset 0 0 4px rgba(255, 255, 255, 0.1); }
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 rgba(255, 188, 0, 0);
+    }
+
+    30% {
+        transform: scale(1.08);
+        box-shadow: 0 0 20px rgba(255, 188, 0, 0.45), inset 0 0 8px rgba(255, 255, 255, 0.2);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 4px 12px rgba(255, 188, 0, 0.2), inset 0 0 4px rgba(255, 255, 255, 0.1);
+    }
 }
 
 @media (hover: none) {
@@ -830,14 +953,15 @@ span.data-post {
     align-items: center;
     white-space: nowrap;
     bottom: 0;
-    border-top: 1px solid var(--borda-media, rgba(255, 255, 255, 0.2)); /* 🐚 FAROL – Fase 2 */
+    border-top: 1px solid var(--borda-media, rgba(255, 255, 255, 0.2));
+    /* 🐚 FAROL – Fase 2 */
     gap: 12px;
 }
 
 .btn-reagir,
 .btn-fofocar,
 .reacao-wrapper {
-    pointer-events: auto ;
+    pointer-events: auto;
 }
 
 
@@ -845,8 +969,10 @@ span.data-post {
    12. AVATAR E MENÇÕES
    ============================================================ */
 .avatar-p {
-    border: 1px solid #ff9f0f;                                    /* fallback */
-    border: 1px solid var(--aura-borda-avatar, #ff9f0f);          /* 🐚 FAROL – Fase 2 */
+    border: 1px solid #ff9f0f;
+    /* fallback */
+    border: 1px solid var(--aura-borda-avatar, #ff9f0f);
+    /* 🐚 FAROL – Fase 2 */
     width: 40px;
     height: 40px;
     width: clamp(38px, 13cqi, 56px);
@@ -873,8 +999,10 @@ span.data-post {
 }
 
 .user-anonimo {
-    color: #cccccc;                                               /* fallback */
-    color: var(--texto-secundario, #cccccc);                      /* 🐚 FAROL – Fase 2 */
+    color: #cccccc;
+    /* fallback */
+    color: var(--texto-secundario, #cccccc);
+    /* 🐚 FAROL – Fase 2 */
     text-decoration: none;
     font-weight: bold;
     align-self: center;
@@ -888,8 +1016,10 @@ span.data-post {
 }
 
 .user-mention {
-    color: #ff9d0b;                                               /* fallback */
-    color: var(--texto-dourado, #ff9d0b);                         /* 🐚 FAROL – Fase 2 */
+    color: #ff9d0b;
+    /* fallback */
+    color: var(--texto-dourado, #ff9d0b);
+    /* 🐚 FAROL – Fase 2 */
     text-decoration: none;
     font-weight: bold;
     align-self: center;
@@ -908,8 +1038,10 @@ span.data-post {
 .btn-reagir,
 .btn-fofocar,
 .btn-ver-mais {
-    color: #ccc;                                                  /* fallback */
-    color: var(--texto-secundario, #ccc);                         /* 🐚 FAROL – Fase 2 */
+    color: #ccc;
+    /* fallback */
+    color: var(--texto-secundario, #ccc);
+    /* 🐚 FAROL – Fase 2 */
     text-decoration: none;
     background: rgba(255, 255, 255, 0.06);
     border-radius: 6px;
@@ -937,13 +1069,16 @@ span.data-post {
 .btn-ver-mais:hover {
     filter: brightness(1.1);
     transform: scale(1.02);
-    background: rgba(255, 188, 0, 0.1);                           /* fica local – alpha específico do hover */
-    border-color: rgba(255, 188, 0, 0.3);                         /* fica local – alpha específico do hover */
-    color: #cc900e;                                               /* fica local – dourado escuro do hover */
+    background: rgba(255, 188, 0, 0.1);
+    /* fica local – alpha específico do hover */
+    border-color: rgba(255, 188, 0, 0.3);
+    /* fica local – alpha específico do hover */
+    color: #cc900e;
+    /* fica local – dourado escuro do hover */
 }
 
 .bio-box {
-    width: 100% ;
+    width: 100%;
     max-width: auto;
     margin: 20px 0;
     text-align: center;
@@ -1015,7 +1150,8 @@ span.data-post {
 .feed-anexo-item {
     aspect-ratio: 1 / 1;
     overflow: hidden;
-    background: rgba(0, 0, 0, 0.28);                              /* fica local – alpha específico do item */
+    background: rgba(0, 0, 0, 0.28);
+    /* fica local – alpha específico do item */
     position: relative;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -1044,8 +1180,8 @@ body.modo-swipe-ativo .spotted-card .feed-gif-video[hidden],
 body.modo-swipe-ativo .spotted-card .feed-gif-fallback[hidden],
 body:not(.modo-swipe-ativo) .spotted-card .feed-gif-video[hidden],
 body:not(.modo-swipe-ativo) .spotted-card .feed-gif-fallback[hidden] {
-        display: none !important;
-    }
+    display: none !important;
+}
 
 /* --- 14.3. 1 mídia: full bleed, sem cortes absurdos --- */
 .feed-anexos-grid:has(.feed-anexo-item:only-child) {
@@ -1139,10 +1275,10 @@ body:not(.modo-swipe-ativo) .spotted-card .feed-gif-fallback[hidden] {
     border: none;
     background: transparent;
     padding: 0;
-    margin: auto ;
+    margin: auto;
     margin-inline: auto;
-    max-width: 250px;
- }
+    max-height: 260px;
+}
 
 
 /* --- 14.8. PC: modo revista --- */
@@ -1217,11 +1353,9 @@ body:not(.modo-swipe-ativo) .spotted-card .feed-gif-fallback[hidden] {
 /* Mantém a proporção da mídia sem depender da viewport */
 @media (max-width: 1024px) {
 
-    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed
-    .spotted-card .container-img-post,
+    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed .spotted-card .container-img-post,
 
-    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed
-    .spotted-card .container-img-post {
+    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed .spotted-card .container-img-post {
         width: min(100%, 300px);
         max-height: none;
         overflow: visible;
@@ -1229,17 +1363,13 @@ body:not(.modo-swipe-ativo) .spotted-card .feed-gif-fallback[hidden] {
         margin-inline: auto;
     }
 
-    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed
-    .spotted-card .container-img-post img,
+    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed .spotted-card .container-img-post img,
 
-    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed
-    .spotted-card .container-img-post .feed-gif-video,
+    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed .spotted-card .container-img-post .feed-gif-video,
 
-    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed
-    .spotted-card .container-img-post img,
+    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed .spotted-card .container-img-post img,
 
-    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed
-    .spotted-card .container-img-post .feed-gif-video {
+    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed .spotted-card .container-img-post .feed-gif-video {
         width: auto;
         max-width: 100%;
         height: auto;
@@ -1250,17 +1380,13 @@ body:not(.modo-swipe-ativo) .spotted-card .feed-gif-fallback[hidden] {
 
     @supports selector(:has(*)) {
 
-        body:not(.modo-swipe-ativo) .main-fenda-total .container-feed
-        .feed-anexos-grid:has(.feed-anexo-item:only-child) img,
+        body:not(.modo-swipe-ativo) .main-fenda-total .container-feed .feed-anexos-grid:has(.feed-anexo-item:only-child) img,
 
-        body:not(.modo-swipe-ativo) .main-fenda-total .container-feed
-        .feed-anexos-grid:has(.feed-anexo-item:only-child) .feed-gif-video,
+        body:not(.modo-swipe-ativo) .main-fenda-total .container-feed .feed-anexos-grid:has(.feed-anexo-item:only-child) .feed-gif-video,
 
-        body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed
-        .feed-anexos-grid:has(.feed-anexo-item:only-child) img,
+        body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed .feed-anexos-grid:has(.feed-anexo-item:only-child) img,
 
-        body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed
-        .feed-anexos-grid:has(.feed-anexo-item:only-child) .feed-gif-video {
+        body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed .feed-anexos-grid:has(.feed-anexo-item:only-child) .feed-gif-video {
             width: auto;
             max-width: 100%;
             height: auto;
@@ -1275,37 +1401,27 @@ body:not(.modo-swipe-ativo) .spotted-card .feed-gif-fallback[hidden] {
 
 @media (max-width: 1024px) and (orientation: landscape) {
 
-    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed
-    .spotted-card .container-img-post,
+    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed .spotted-card .container-img-post,
 
-    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed
-    .spotted-card .container-img-post {
+    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed .spotted-card .container-img-post {
         width: min(100%, 400px);
     }
 
-    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed
-    .spotted-card .container-img-post img,
+    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed .spotted-card .container-img-post img,
 
-    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed
-    .spotted-card .container-img-post .feed-gif-video,
+    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed .spotted-card .container-img-post .feed-gif-video,
 
-    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed
-    .feed-anexos-grid:has(.feed-anexo-item:only-child) img,
+    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed .feed-anexos-grid:has(.feed-anexo-item:only-child) img,
 
-    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed
-    .feed-anexos-grid:has(.feed-anexo-item:only-child) .feed-gif-video,
+    body:not(.modo-swipe-ativo) .main-fenda-total .container-feed .feed-anexos-grid:has(.feed-anexo-item:only-child) .feed-gif-video,
 
-    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed
-    .spotted-card .container-img-post img,
+    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed .spotted-card .container-img-post img,
 
-    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed
-    .spotted-card .container-img-post .feed-gif-video,
+    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed .spotted-card .container-img-post .feed-gif-video,
 
-    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed
-    .feed-anexos-grid:has(.feed-anexo-item:only-child) img,
+    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed .feed-anexos-grid:has(.feed-anexo-item:only-child) img,
 
-    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed
-    .feed-anexos-grid:has(.feed-anexo-item:only-child) .feed-gif-video {
+    body:not(.modo-swipe-ativo) .feed-usuario-fenda .container-feed .feed-anexos-grid:has(.feed-anexo-item:only-child) .feed-gif-video {
         max-height: 180px;
     }
 
