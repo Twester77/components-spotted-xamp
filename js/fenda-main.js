@@ -554,6 +554,127 @@ window.fecharSidebarFenda = function ({ restaurarFoco = true } = {}) {
     }
 };
 
+
+// ==================== FILTROS RETRÁTEIS (GAVETA DE CATEGORIAS) ====================
+// ✨ DJÊ – 2026-11-29 (auditoria a11y / TalkBack):
+//    - Sincroniza inert, aria-hidden e aria-expanded da #gaveta-filtros-swipe
+//      conforme a visibilidade do botão #btn-abrir-filtros (mobile / modo swipe).
+//    - Fecha com Escape devolvendo o foco ao gatilho, sem prender o Tab
+//      (no desktop sem swipe o painel permanece visível inline).
+
+let _filtrosKeyHandler = null;
+
+function _haCamadaSuperiorAosFiltros() {
+    const sidebar = document.getElementById('sidebar-fenda');
+    const perfilDrawer = document.getElementById('perfil-drawer');
+    const nexus = document.getElementById('fenda-nexus');
+    const dialogConfirm = document.getElementById('dialog-confirmacao');
+    const lightboxManual = document.getElementById('modal-lightbox-fenda');
+    const lightboxUniversal = document.getElementById('lightbox-modal');
+    const modalSair = document.getElementById('modal-sair-fenda');
+    const modalPostar = document.getElementById('modal-postar-fenda');
+
+    return Boolean(
+        (sidebar && sidebar.classList.contains('ativa')) ||
+        (perfilDrawer && perfilDrawer.classList.contains('ativa')) ||
+        (nexus && nexus.classList.contains('aberto')) ||
+        (dialogConfirm && dialogConfirm.open) ||
+        lightboxManual ||
+        (lightboxUniversal && lightboxUniversal.style.display !== 'none') ||
+        (modalSair && modalSair.style.display === 'flex') ||
+        (modalPostar && modalPostar.style.display === 'flex')
+    );
+}
+
+function _vincularEscapeFiltros() {
+    if (_filtrosKeyHandler) return;
+    _filtrosKeyHandler = (e) => {
+        if (e.key !== 'Escape' || e.defaultPrevented) return;
+        const gaveta = document.getElementById('gaveta-filtros-swipe');
+        const btn = document.getElementById('btn-abrir-filtros');
+        if (!gaveta || !gaveta.classList.contains('aberto')) return;
+        if (!btn || btn.offsetParent === null) return;
+        if (_haCamadaSuperiorAosFiltros()) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        window.fecharFiltrosMobile({ restaurarFoco: true });
+    };
+    document.addEventListener('keydown', _filtrosKeyHandler, true);
+}
+
+function _desvincularEscapeFiltros() {
+    if (!_filtrosKeyHandler) return;
+    document.removeEventListener('keydown', _filtrosKeyHandler, true);
+    _filtrosKeyHandler = null;
+}
+
+window.sincronizarGavetaFiltros = function () {
+    const gaveta = document.getElementById('gaveta-filtros-swipe');
+    const btn = document.getElementById('btn-abrir-filtros');
+    if (!gaveta) return;
+
+    const gatilhoVisivel = Boolean(btn && btn.offsetParent !== null);
+
+    // Desktop sem swipe: o botão gatilho fica com display:none e os filtros ficam sempre abertos
+    if (!gatilhoVisivel) {
+        gaveta.inert = false;
+        gaveta.setAttribute('aria-hidden', 'false');
+        _desvincularEscapeFiltros();
+        return;
+    }
+
+    const estaAberto = gaveta.classList.contains('aberto');
+    gaveta.inert = !estaAberto;
+    gaveta.setAttribute('aria-hidden', estaAberto ? 'false' : 'true');
+    btn.setAttribute('aria-expanded', estaAberto ? 'true' : 'false');
+
+    if (estaAberto) {
+        _vincularEscapeFiltros();
+    } else {
+        _desvincularEscapeFiltros();
+    }
+};
+
+window.fecharFiltrosMobile = function ({ restaurarFoco = false } = {}) {
+    const gaveta = document.getElementById('gaveta-filtros-swipe');
+    const btn = document.getElementById('btn-abrir-filtros');
+    if (!gaveta) return;
+
+    gaveta.classList.remove('aberto');
+    if (btn && btn.dataset.labelOriginal) {
+        btn.innerHTML = btn.dataset.labelOriginal;
+    }
+
+    window.sincronizarGavetaFiltros();
+
+    if (restaurarFoco && btn && btn.offsetParent !== null && typeof btn.focus === 'function') {
+        btn.focus();
+    }
+};
+
+window.toggleFiltrosMobile = function () {
+    const gaveta = document.getElementById('gaveta-filtros-swipe');
+    const btn = document.getElementById('btn-abrir-filtros');
+    if (!gaveta) return;
+
+    if (gaveta.classList.contains('aberto')) {
+        window.fecharFiltrosMobile({ restaurarFoco: false });
+        return;
+    }
+
+    if (btn && !btn.dataset.labelOriginal) {
+        btn.dataset.labelOriginal = btn.innerHTML;
+    }
+
+    gaveta.classList.add('aberto');
+    if (btn) {
+        btn.innerHTML = '▲ FECHAR FILTROS';
+    }
+
+    window.sincronizarGavetaFiltros();
+};
+
 function abrirModalPost() {
     // 🔓 Destrava o swipe caso esteja bloqueado (ex.: menu de long press não fechado)
     // 🐚 CORRENTE – 2026-10-10 (Sprint 2, Bloco 3.3): SwipeEngine.unlock() não
@@ -2066,6 +2187,20 @@ document.addEventListener("DOMContentLoaded", function () {
     if (typeof HeaderManager !== 'undefined' && HeaderManager.init) {
         HeaderManager.init();
         console.log('[HEADER] HeaderManager inicializado.');
+    }
+
+    // SINCRONIZA A GAVETA DE FILTROS (A11Y / RESIZE / MODO SWIPE)
+    if (typeof window.sincronizarGavetaFiltros === 'function') {
+        window.sincronizarGavetaFiltros();
+
+        let _filtroResizeRaf = null;
+        window.addEventListener('resize', () => {
+            if (_filtroResizeRaf) cancelAnimationFrame(_filtroResizeRaf);
+            _filtroResizeRaf = requestAnimationFrame(() => window.sincronizarGavetaFiltros());
+        });
+
+        const bodyObserver = new MutationObserver(() => window.sincronizarGavetaFiltros());
+        bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
 
 });

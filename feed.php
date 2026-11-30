@@ -108,51 +108,6 @@ include 'includes/barra-busca.php';
         recalcFeedLayout();
     }
 
-    // ==================== TOGGLE FILTROS ====================
-    window.toggleFiltrosMobile = function() {
-        const gaveta = document.getElementById('gaveta-filtros-swipe');
-        const btn = document.getElementById('btn-abrir-filtros');
-        if (gaveta) {
-            const isOpening = !gaveta.classList.contains('aberto');
-            gaveta.classList.toggle('aberto');
-
-            if (isOpening) {
-                // 🔥 ECO-02: Remove inert e atualiza aria
-                gaveta.inert = false;
-                gaveta.setAttribute('aria-hidden', 'false');
-                btn.innerHTML = '<i class="fas fa-times"></i> FECHAR FILTROS';
-                btn.setAttribute('aria-expanded', 'true');
-            } else {
-                // 🔥 ECO-02: Aplica inert e atualiza aria
-                gaveta.inert = true;
-                gaveta.setAttribute('aria-hidden', 'true');
-                btn.innerHTML = '<i class="fas fa-filter"></i> FILTRAR CATEGORIAS';
-                btn.setAttribute('aria-expanded', 'false');
-            }
-        }
-    };
-
-    // 🔥 ECO-02: Sincroniza inert/aria-hidden da gaveta de filtros
-    function syncFiltrosAcessibilidade() {
-        const gaveta = document.getElementById('gaveta-filtros-swipe');
-        if (!gaveta) return;
-        const isSwipe = document.body.classList.contains('modo-swipe-ativo');
-        const isDesktop = window.innerWidth > 768;
-
-        if (isDesktop && !isSwipe) {
-            // No desktop fora do modo swipe, a gaveta é visível por CSS
-            gaveta.inert = false;
-            gaveta.setAttribute('aria-hidden', 'false');
-        } else {
-            // No mobile ou modo swipe, depende da classe .aberto
-            const isAberto = gaveta.classList.contains('aberto');
-            gaveta.inert = !isAberto;
-            gaveta.setAttribute('aria-hidden', isAberto ? 'false' : 'true');
-        }
-    }
-    window.addEventListener('load', syncFiltrosAcessibilidade);
-    window.addEventListener('resize', syncFiltrosAcessibilidade);
-
     // ==================== DECLARAÇÃO GLOBAL ====================
     window._modalAberto = false;
 
@@ -171,6 +126,7 @@ include 'includes/barra-busca.php';
                 background: rgba(0, 0, 0, 0.35);
                 -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
                 padding: 16px; 
+                padding: clamp(12px, 1.5vw, 18px);
                 z-index: 30000; display: none; justify-content: center;
                 justify-content: safe center;
                  /* 🔥 SOLUÇÃO PARA LANDSCAPE E MOBILE: */
@@ -218,7 +174,7 @@ include 'includes/barra-busca.php';
             @keyframes popIn { to { transform: scale(1) translateY(0); } }
             @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-100px) scale(1.3); } }
             @media (max-width: 360px) {
-                .reactions-popup-card { max-width: 290px; padding: 14px 10px 12px 10px; border-radius: 22px; }
+                .reactions-popup-card { max-width: 300px; padding: 14px 10px 12px 10px; border-radius: 22px; }
                 .reactions-grid { grid-template-columns: repeat(4, 1fr); grid-template-rows: auto auto; gap: 2px; max-width: 260px; margin: 0 auto 12px auto; }
                 .reaction-emoji { font-size: clamp(1rem, 4vw, 1.4rem); padding: 4px 1px; border-radius: 12px; }
                 .reactions-actions .action-btn { font-size: 0.75rem; padding: 5px 8px; margin-top:5px; }
@@ -657,12 +613,9 @@ include 'includes/barra-busca.php';
         }, 1500);
     };
 
-    const observerModoSwipe = new MutationObserver(function(mutations) {
+   const observerModoSwipe = new MutationObserver(function(mutations) {
         mutations.forEach(function(mutation) {
             if (mutation.attributeName === 'class') {
-                // 🔥 ECO-02: Sincroniza gaveta de filtros ao entrar/sair do modo swipe
-                syncFiltrosAcessibilidade();
-
                 if (!document.body.classList.contains('modo-swipe-ativo')) {
                     if (typeof configurarPosts === 'function') configurarPosts();
                 }

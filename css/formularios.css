@@ -2107,7 +2107,7 @@ textarea {
     color: var(--texto-primario, #fff);                            /* 🌅 FAGULHA – Fase 2 */
     margin-bottom: 15px;
     font-size: 1.1rem;
-    font-size: clamp(1.1rem, 4cqw, 1.8rem);
+    font-size: clamp(1.2rem, 4cqw, 1.8rem);
     font-weight: 500;
     line-height: 1.3;
 }
