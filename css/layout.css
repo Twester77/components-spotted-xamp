@@ -547,60 +547,99 @@ nav {
     display: none;
 }
 
+/* ============================================================
+   TOOLBAR LATERAL (ACIONADA PELO NEXUS)
+   ============================================================ */
+
 #fenda-toolbar {
     position: fixed;
     right: 0;
     top: 45%;
     transform: translate3d(100%, -50%, 0);
     width: 280px;
-    background: rgba(0, 20, 20, 0.67);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    width: min(280px, 85vw);
+    max-height: 55vh;
+    max-height: 55dvh;
+    background: rgba(0, 20, 20, 0.88);
     border: 1px solid #00ff00;
+    border-right: none;
     border-radius: 15px 0 0 15px;
     transition: transform 0.25s ease-out;
-    z-index: 9995;
+    z-index: 9997;
     padding: 12px;
     color: #00ff00;
     font-family: 'Courier New', monospace;
     display: flex;
     flex-direction: column;
-    /* ===== SCROLL VERTICAL ===== */
-    max-height: 50dvh;
-    /* Altura máxima de 50% da tela */
-
+    box-shadow: -6px 0 20px rgba(0, 0, 0, 0.65);
 }
 
-/* Quando estiver aberta */
 #fenda-toolbar.toolbar-aberta {
     transform: translate3d(0, -50%, 0);
 }
 
-/* O Gatilho (Bússola) */
-.toolbar-trigger {
-    position: fixed;
-    top: 10%;
-    background: #001a1a;
-    border: 1px solid #00ff00;
-    border-radius: 5px 0 0 5px;
-    cursor: pointer;
-    display: none;
+.toolbar-header {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    border-radius: 10px 0 0 10px;
-    font-size: clamp(16px, 16vmin, 26px);
-    width: clamp(40px, 8vmin, 65px);
-    height: clamp(40px, 8vmin, 65px);
-    padding: 6px;
-    box-shadow: 5px 0 10px rgba(0, 0, 0, 0.5);
-    background: #004d40;
-    color: #00ffcc;
-    transform: translateY(-50%);
-    margin: auto;
-
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(0, 255, 204, 0.2);
 }
 
-/* Container dos controles */
+.toolbar-titulo {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 1rem;
+    margin: 0;
+    color: #00ffcc;
+    letter-spacing: 0.5px;
+}
+
+.btn-fechar-toolbar {
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(0, 255, 204, 0.1);
+    border: 1px solid rgba(0, 255, 204, 0.35);
+    color: #00ffcc;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-fechar-toolbar:hover {
+    background: #00ffcc;
+    color: #001a1a;
+    transform: rotate(90deg);
+}
+
+.btn-fechar-toolbar:focus-visible,
+#fenda-toolbar button:focus-visible,
+#fenda-toolbar a:focus-visible {
+    outline: 2px solid #ffbc00;
+    outline: 2px solid var(--texto-dourado, #ffbc00);
+    outline-offset: 2px;
+}
+
+.toolbar-content {
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-height: 45vh;
+    max-height: 45dvh;
+    padding-right: 4px;
+    scrollbar-width: none;
+}
+
+.toolbar-content::-webkit-scrollbar {
+    display: none;
+}
+
 .setup-section {
     display: flex;
     flex-direction: column;
@@ -608,7 +647,24 @@ nav {
     padding: 10px 0;
 }
 
-/* Estilização dos mini botões de som */
+.toolbar-label {
+    display: block;
+    font-size: 0.8rem;
+    color: #00ffcc;
+}
+
+.toolbar-label-seguindo {
+    margin-bottom: 10px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.toolbar-divider {
+    border: 0;
+    border-top: 1px solid rgba(0, 255, 204, 0.2);
+    margin: 12px 0;
+}
+
 .btns-mini {
     display: flex;
     gap: 8px;
@@ -623,9 +679,8 @@ nav {
     padding: 8px;
     border-radius: 4px;
     cursor: pointer;
-    transition: 0.3s;
+    transition: 0.25s;
     flex: 1;
-    /* Faz os botões dividirem o espaço igualmente */
 }
 
 .btns-mini button:hover {
@@ -633,36 +688,75 @@ nav {
     color: #000;
 }
 
-/* Botão de Perfil e Modo Terminal mais destacados */
+.control-item {
+    appearance: none;
+    text-decoration: none;
+}
+
+/* Estilização do Botão de Ir para o Feed na Toolbar */
+.btn-feed-toolbar {
+    width: 100%;
+    margin-top: 8px;
+    color: #fff;
+    color: var(--texto-primario);
+    background: rgba(0, 243, 255, 0.1);
+    /* Ciano suave com transparência */
+    font-family: 'Urbanist', sans-serif;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-feed-toolbar:hover {
+    /* Fallback */
+    background: linear-gradient(165deg, #fc5f21, rgba(155, 90, 185, 0.824));
+    background: var(--laranja-fenda);
+    color: #000;
+    box-shadow: 0 0 8px rgba(255, 99, 71, 0.5);
+    transform: translateY(-2px);
+}
+
+.btn-feed-toolbar,
 .btn-perfil-toolbar,
 #hacker-toggle-lateral {
-    width: 100%;
-    padding: 10px;
-    background: transparent;
-    border: 1px solid #00ffcc;
     border-radius: 8px;
-    color: #00ffcc;
-    font-family: 'Courier New', Courier, monospace;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid #00ffcc;
+    border: 1px solid var(--accent-cyan, #00f3ff);
+    width: 100%;
+    -webkit-user-drag: none;
+    -moz-user-select: none;
+    -webkit-user-select: none;
+    user-select: none;
     font-weight: bold;
-    text-transform: uppercase;
     cursor: pointer;
+}
+
+
+.btn-perfil-toolbar,
+#hacker-toggle-lateral {
+    background: transparent;
+    font-family: 'Courier New', Courier, monospace;
+    text-transform: uppercase;
+    transition: background 0.25s ease, color 0.25s ease;
+    color: #00ffcc;
 }
 
 .btn-perfil-toolbar:hover,
 #hacker-toggle-lateral:hover {
     background: #00ffcc;
     color: #000;
-    transition: 0.3s ease-in-out;
-
 }
 
 .status-section {
-    margin-top: 15px;
+    margin-top: 6px;
     color: #00ffcc;
-    font-weight: bold;
-    font-size: 0.9rem;
-    margin-bottom: 10px;
-    display: block;
+    -moz-user-select: none;
+    -webkit-user-select: none;
+    user-select: none;
+    text-decoration: none;
 }
 
 .status-user {
@@ -674,10 +768,26 @@ nav {
     font-size: 0.9rem;
 }
 
+.status-user-link {
+    color: #fff;
+    text-decoration: none;
+}
+
+.status-user-link:hover {
+    color: #00ffcc;
+    text-decoration: underline;
+}
+
+.status-user-vazio {
+    font-size: 0.8rem;
+    opacity: 0.6;
+}
+
 .status-dot {
     width: 10px;
     height: 10px;
     border-radius: 50%;
+    flex-shrink: 0;
 }
 
 .dot-online {
@@ -689,8 +799,71 @@ nav {
     background-color: #555555;
 }
 
+/* --- ESTRUTURA BASE DOS MODAIS --- */
+.fenda-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.473);
+    background: var(--bg-modal-overlay, rgba(0, 0, 0, 0.47));
+    /* 🐚 CORRENTE – Fase 2 */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.fenda-modal-content {
+    box-shadow: 0 0 20px rgba(255, 188, 0, 0.2);
+    animation: surgimentoModalBase 0.3s ease-out;
+    padding: 15px;
+    max-width: 95%;
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+}
+
+@keyframes surgimentoModalBase {
+    from {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* CLASSES AUXILIARES (ZARPAR) */
+.fenda-modal-icon {
+    font-size: 50px;
+    margin-bottom: 15px;
+}
+
+.fenda-modal-content h2 {
+    color: var(--dourado);
+    color: var(--texto-dourado, var(--dourado, #ffbc00));
+    /* 🐚 FAROL – Fase 2 */
+    margin-bottom: 20px;
+}
+
+.fenda-modal-content p {
+    color: #ccc;
+    /* fallback */
+    color: var(--texto-secundario, #ccc);
+    /* 🐚 FAROL – Fase 2 */
+    margin-bottom: 25px;
+}
+
+.fenda-modal-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
 /*  EX BOTÃO FLUTUANTE (FAB) - AGORA ESTÁ DENTRO DO NEXUS  */
-/* --- BOTÃO FLUTUANTE (FAB) --- */
 .fab-postar {
     position: fixed;
     bottom: 40px;
@@ -728,73 +901,191 @@ nav {
 
 
 body.modal-aberto .fab-postar {
-    display: none;
+    display: none ;
 }
 
-/* --- ESTRUTURA BASE DOS MODAIS --- */
-.fenda-modal-overlay {
+/* ============================================================
+   NEXUS ENGINE (BOTÃO FLUTUANTE DA BÚSSOLA - UNIFICADO)
+   ============================================================ */
+
+/* Container Pai - Fica no canto inferior direito */
+.fenda-nexus {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 9999;
-    background: rgba(0, 0, 0, 0.473);
-    background: var(--bg-modal-overlay, rgba(0, 0, 0, 0.473));
-    /* 🐚 CORRENTE – Fase 2 */
+    bottom: 20%;
+    right: 15px;
+    padding-bottom: 10px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 9996;
     display: flex;
-    justify-content: center;
+    flex-direction: column-reverse;
+    /* Abre para cima */
+    align-items: flex-end;
+    gap: 15px;
+    transition: opacity 0.3s ease;
+}
+
+#fenda-nexus {
+    transition: opacity 0.3s ease;
+}
+
+/* Quando um modal abre, dá um leve fade-out no Nexus para focar no conteúdo */
+body.modal-aberto #fenda-nexus {
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+/* O Botão Principal (A Bússola) */
+.nexus-trigger {
+    width: 50px;
+    height: 50px;
+    width: clamp(46px, 8vmin, 64px);
+    height: clamp(46px, 8vmin, 64px);
+    background: var(--dourado, #ffbc00);
+    background: var(--texto-dourado, var(--dourado, #ffbc00));
+    /* 🐚 FAROL – Fase 2 */
+    color: #111;
+    border-radius: 50%;
+    aspect-ratio: 1 / 1;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    display: flex;
     align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    will-change: transform;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
 
-.fenda-modal-content {
-    box-shadow: 0 0 20px rgba(255, 188, 0, 0.2);
-    animation: surgimentoModalBase 0.3s ease-out;
-    padding: 15px;
-    max-width: 95%;
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
+.nexus-trigger:hover {
+    transform: scale(1.06);
+    box-shadow: 0 6px 18px rgba(255, 188, 0, 0.35);
+}
+
+/* Mantém os pontos cardeais da bússola alinhados enquanto a agulha interna gira */
+.fenda-nexus.aberto .nexus-trigger {
+    transform: rotate(45deg) scale(1.06);
+    box-shadow: 0 0 0 3px rgba(255, 188, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.65);
 }
 
 
-@keyframes surgimentoModalBase {
+.nexus-trigger:focus-visible,
+.nexus-item:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+/* Lista de Ações (O Leque) */
+.nexus-menu {
+    display: none;
+    flex-direction: row-reverse;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    max-width: calc(100vw - 30px);
+}
+
+.fenda-nexus.aberto .nexus-menu {
+    display: flex;
+    animation: surgimentoMenu 0.22s ease-out;
+}
+
+.nexus-item {
+    background: #2c2c2c;
+    background: var(--bg-card, rgba(22, 24, 34, 0.94));
+    border: 1px solid rgba(255, 188, 0, 0.45);
+    padding: 8px 13px;
+    border-radius: 999px;
+    color: #fff;
+    color: var(--texto-primario, #fff);
+    /* 🐚 FAROL – Fase 2 */
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+    white-space: nowrap;
+    text-align: center;
+    font-size: 0.9rem;
+    font-size: clamp(0.85rem, 0.382vw + 0.625rem, 1.05rem);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .nexus-item:hover {
+        background: var(--bg-card-hover, rgba(40, 44, 62, 0.98));
+        border-color: var(--texto-dourado, #ffbc00);
+        transform: translateY(-3px);
+    }
+}
+
+@keyframes surgimentoMenu {
     from {
-        transform: scale(0.8);
         opacity: 0;
+        transform: translateY(20px);
     }
 
     to {
-        transform: scale(1);
         opacity: 1;
+        transform: translateY(0);
     }
 }
 
-/*  CLASSES AUXILIARES  (ZARPAR)  */
-.fenda-modal-icon {
-    font-size: 50px;
-    margin-bottom: 15px;
+/* O botão ativo fica com destaque */
+.nexus-item.active {
+    background: #ffbc00;
+    background: var(--texto-dourado, #ffbc00);
+    color: #111;
+    border: 1px solid #fff;
+    border-color: var(--texto-primario, #fff);
+    box-shadow: 0 0 12px rgba(255, 188, 0, 0.45);
 }
 
-.fenda-modal-content h2 {
-    color: var(--dourado);
-    color: var(--texto-dourado, var(--dourado, #ffbc00));
-    /* 🐚 FAROL – Fase 2 */
-    margin-bottom: 20px;
+#bussola-svg {
+    display: inline-block;
+    vertical-align: middle;
 }
 
-.fenda-modal-content p {
-    color: #ccc;
-    /* fallback */
-    color: var(--texto-secundario, #ccc);
-    /* 🐚 FAROL – Fase 2 */
-    margin-bottom: 25px;
+/* Garante que o SVG fique centralizado no botão */
+.nexus-trigger svg {
+    width: 75%;
+    height: 75%;
+    display: block;
 }
 
-.fenda-modal-buttons {
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
+/* O Ponteiro: Animação suave e origem no centro */
+#ponteiro-bussola {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+
+/* Classes de rotação (que o JS vai aplicar) */
+.girar-0 {
+    transform: rotate(0deg);
+}
+
+/* Norte */
+.girar-90 {
+    transform: rotate(90deg);
+}
+
+/* Leste */
+.girar-180 {
+    transform: rotate(180deg);
+}
+
+/* Sul */
+.girar-270 {
+    transform: rotate(270deg);
+}
+
+/* Oeste */
 
 .btn-ficar-terra {
     flex: 1;
@@ -851,34 +1142,6 @@ body.modal-aberto .fab-postar {
     border-color: #ff5638;
 }
 
-/* Estilização do Botão de Ir para o Feed na Toolbar */
-.btn-feed-toolbar {
-    width: 100%;
-    padding: 8px;
-    background: rgba(0, 243, 255, 0.1);
-    /* Ciano suave com transparência */
-    border: 1px solid var(--accent-cyan, #00f3ff);
-    border-radius: 8px;
-    color: #fff;
-    font-family: 'Urbanist', sans-serif;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-
-}
-
-.btn-feed-toolbar:hover {
-    /* Fallback */
-    background: linear-gradient(165deg, #fc5f21, rgba(155, 90, 185, 0.824));
-    background: var(--laranja-fenda);
-    color: #000;
-    box-shadow: 0 0 15px rgba(255, 99, 71, 0.5);
-    transform: translateY(-2px);
-}
 
 
 /* CORREÇÃO DA SIDEBAR  */
@@ -1697,15 +1960,15 @@ form[action="confirma-login.php"] input[type="password"] {
 .card-boas-vindas-fenda {
     text-align: center;
     color: #fff;
-    color: oklch(100% 0.00011 271.152);
+    color: var(--texto-primario, oklch(100% 0.00011 271.152));
     margin: 25px auto;
-    font-size: clamp(1.2rem, 3vw, 1.6rem);
+    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
 }
 
 /* AJUSTES PARA COMPLEMENTAR O MODO HACKER */
 h2.titulo-home {
     font-size: 1.8rem;
-    font-size: clamp(1.4rem, 1.5vw, 2rem);
+    font-size: clamp(1.4rem, 2vw, 2rem);
     text-align: center;
     margin: 30px auto;
 
@@ -2482,23 +2745,23 @@ textarea[name="bio"] {
         border-radius: 3px;
         background: transparent;
     }
-    
-/* Fallback para navegadores antigos sem suporte a :has() */
-@supports not selector(:has(*)) {
-  body:not(.modo-swipe-ativo) #conteudo-principal .feed-anexos-grid  {
-    display: grid;
-    grid-template-columns: 100px 100px;
-    grid-template-columns: repeat(2, minmax(40px, 100px));
-    gap: 4px;
-    margin: 0;
-    padding: 0; 
-    aspect-ratio: auto;
-    border: none;
-    border-radius: 3px;
-    background: transparent;
-  }
 
-}
+    /* Fallback para navegadores antigos sem suporte a :has() */
+    @supports not selector(:has(*)) {
+        body:not(.modo-swipe-ativo) #conteudo-principal .feed-anexos-grid {
+            display: grid;
+            grid-template-columns: 100px 100px;
+            grid-template-columns: repeat(2, minmax(40px, 100px));
+            gap: 4px;
+            margin: 0;
+            padding: 0;
+            aspect-ratio: auto;
+            border: none;
+            border-radius: 3px;
+            background: transparent;
+        }
+
+    }
 
     .feed-anexos-grid .feed-anexo-item:only-child {
         max-height: 220px;
@@ -2605,12 +2868,12 @@ textarea[name="bio"] {
     }
 
     .sidebar-fenda {
-        display: block ;
-        visibility: visible ;
+        display: block;
+        visibility: visible;
         max-width: 250px;
         max-height: 100vh;
         max-height: 100dvh;
-        position: fixed ;
+        position: fixed;
         top: 0;
         left: 0;
     }
@@ -2618,8 +2881,8 @@ textarea[name="bio"] {
     .sidebar-fenda .menu {
         display: flex;
         flex-direction: column;
-        visibility: visible ;
-        opacity: 1 ;
+        visibility: visible;
+        opacity: 1;
     }
 
     .menu.ativa {
@@ -2932,183 +3195,6 @@ textarea[name="bio"] {
 
 }
 
-
-/* Container Pai - Fica no canto inferior direito */
-.fenda-nexus {
-    position: fixed;
-    bottom: 20%;
-    right: 15px;
-    padding-bottom: 10px;
-    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    z-index: 9996;
-    display: flex;
-    flex-direction: column-reverse;
-    /* Abre para cima */
-    align-items: flex-end;
-    gap: 15px;
-}
-
-#fenda-nexus {
-    transition: opacity 0.3s ease;
-}
-
-/* Quando um modal abre, podemos dar um leve fade-out no Nexus para focar no conteúdo */
-body.modal-aberto #fenda-nexus {
-    opacity: 0.3;
-    pointer-events: none;
-    /* Impede cliques no Nexus enquanto o modal estiver aberto */
-}
-
-
-/* O Botão Principal (O "Leque" fechado) */
-.nexus-trigger {
-    width: 60px;
-    width: clamp(40px, 8vmin, 95px);
-    background: var(--dourado, #ffbc00);
-    background: var(--texto-dourado, var(--dourado, #ffbc00));
-    /* 🐚 FAROL – Fase 2 */
-    border-radius: 50% !important;
-    aspect-ratio: 1/1;
-    border: none;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    will-change: transform;
-    transition: transform 0.3s ease;
-}
-
-/* Estado Aberto - Rotação do botão */
-.fenda-nexus.aberto .nexus-trigger {
-    transform: rotate(45deg);
-}
-
-/* Lista de Ações (O Leque) */
-.nexus-menu {
-    display: none;
-    /* Escondido por padrão */
-    flex-direction: row-reverse;
-    gap: 10px;
-    margin-bottom: 10px;
-    width: fit-content;
-}
-
-.fenda-nexus.aberto .nexus-menu {
-    display: flex;
-    animation: surgimentoMenu 0.3s ease-out;
-}
-
-.nexus-item {
-    background: var(--bg-card, #2c2c2c);
-    /* fica local – marrom específico */
-    border: 1px var(--cor-borda-glow, #00ff00);
-    border-style: none;
-    padding: 7px 10px;
-    border-radius: 8px;
-    color: #fff;
-    /* fallback */
-    color: var(--texto-primario, #fff);
-    /* 🐚 FAROL – Fase 2 */
-    cursor: pointer;
-    -webkit-user-select: none;
-    user-select: none;
-    touch-action: none;
-    -webkit-user-drag: none;
-    -webkit-touch-callout: none;
-    white-space: nowrap;
-    text-align: center;
-    font-size: 0.86rem;
-    font-size: clamp(0.9rem, 0.382vw + 0.625rem, 1.25rem);
-    -webkit-backdrop-filter: blur(1px);
-    backdrop-filter: blur(1px);
-    z-index: 9995;
-
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .nexus-item:hover {
-        background: var(--bg-card-hover);
-        transform: translateY(-6px);
-        transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
-    }
-}
-
-@keyframes surgimentoMenu {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* O botão ativo fica com destaque */
-.nexus-item.active {
-    background: rgba(255, 255, 255, 0.2);
-    /* fica local – alpha específico */
-    border: 1px solid #fff;
-    /* fallback */
-    border: 1px solid var(--texto-primario, #fff);
-    /* 🐚 FAROL – Fase 2 */
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
-    /* Um glow extra */
-}
-
-#bussola-svg {
-    display: inline-block;
-    vertical-align: middle;
-}
-
-/* Garante que o SVG fique centralizado no botão */
-.nexus-trigger svg {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 75%;
-    /* Ocupa 75% do espaço do botão */
-    height: 75%;
-    /* Ocupa 75% do espaço do botão */
-    display: block;
-}
-
-/* O Ponteiro: Animação suave e origem no centro */
-#ponteiro-bussola {
-    transform-box: view-box;
-    transform-origin: 50% 50%;
-    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #ponteiro-bussola {
-        transition: none !important;
-    }
-}
-
-/* Classes de rotação (que o JS vai aplicar) */
-.girar-0 {
-    transform: rotate(0deg);
-}
-
-/* Norte */
-.girar-90 {
-    transform: rotate(90deg);
-}
-
-/* Leste */
-.girar-180 {
-    transform: rotate(180deg);
-}
-
-/* Sul */
-.girar-270 {
-    transform: rotate(270deg);
-}
-
-/* Oeste */
 
 /* Link para Página Especializada ( Achados & Perdidos) */
 .link-pagina-especializada small {
@@ -3632,6 +3718,17 @@ section.sessao-publicar .form-publicar .anexos-grid {
         transition-duration: 0.01ms;
     }
 
+    .nexus-trigger {
+        transition: none;
+    }
+
+    .fenda-nexus.aberto .nexus-trigger {
+        transform: scale(1.06);
+    }
+
+    #ponteiro-bussola {
+        transition: none !important;
+    }
 
     #central-body .item-notif-rapida,
     #central-body .item-notif-rapida-wrap,

@@ -2764,8 +2764,6 @@ body:not(.modo-swipe-ativo) .comunidade-page .spotted-card .reacao-item {
     outline: 2px #ff8c00;
     outline: 2px var(--cor-principal-laranja, #ff8c00);
     outline-offset: 2px;
-    border-color: #ffbc00;                                          /* fallback */
-    border-color: var(--texto-dourado, oklch(83.276% 0.17139 82.036)); /* 🌅 FAGULHA – Fase 2 */
 }
 
 .card-postar-inline .campo-grupo textarea {

@@ -94,19 +94,91 @@ window.mudarTemaNotif = function (valor) {
     });
 };
 
-// ==================== TOOLBAR ====================
+// ==================== TOOLBAR (CONTROLADA PELO NEXUS) ====================
+// ✨ DJÊ – 2026-11-30 (auditoria a11y / ciclo de vida da Toolbar):
+//    - Substituído o toggle simples por abrirToolbar() e fecharToolbar(), já que o
+//      antigo .toolbar-trigger lateral foi ocultado e o painel agora abre via Nexus.
+//    - Sincroniza inert e aria-hidden na #fenda-toolbar fechada para impedir foco
+//      fantasma via Tab ou TalkBack nos links de Seguindo e nos botões de som.
+//    - Adiciona fechamento por Escape (devolvendo foco ao #nexus-trigger), clique
+//      fora (com setTimeout 0 para não colidir com o clique de abertura no Nexus) e
+//      foco inicial no botão #btn-fechar-toolbar.
+
+let _toolbarKeyHandler = null;
+let _toolbarClickOutsideHandler = null;
+let _toolbarOutsideTimer = null;
+
+window.abrirToolbar = function () {
+    const toolbar = document.getElementById('fenda-toolbar');
+    if (!toolbar || toolbar.classList.contains('toolbar-aberta')) return;
+
+    toolbar.inert = false;
+    toolbar.classList.remove('toolbar-fechada');
+    toolbar.classList.add('toolbar-aberta');
+    toolbar.setAttribute('aria-hidden', 'false');
+
+    const btnFechar = document.getElementById('btn-fechar-toolbar');
+    if (btnFechar) btnFechar.focus();
+
+    _toolbarKeyHandler = (e) => {
+        if (e.key === 'Escape' && !e.defaultPrevented) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.fecharToolbar({ restaurarFoco: true });
+        }
+    };
+
+    _toolbarClickOutsideHandler = (e) => {
+        if (!toolbar.contains(e.target) && !e.target.closest('#fenda-nexus')) {
+            window.fecharToolbar({ restaurarFoco: false });
+        }
+    };
+
+    document.addEventListener('keydown', _toolbarKeyHandler, true);
+    clearTimeout(_toolbarOutsideTimer);
+    _toolbarOutsideTimer = setTimeout(() => {
+        if (toolbar.classList.contains('toolbar-aberta')) {
+            document.addEventListener('click', _toolbarClickOutsideHandler, true);
+        }
+    }, 0);
+};
+
+window.fecharToolbar = function ({ restaurarFoco = false } = {}) {
+    const toolbar = document.getElementById('fenda-toolbar');
+    if (!toolbar || !toolbar.classList.contains('toolbar-aberta')) return;
+
+    clearTimeout(_toolbarOutsideTimer);
+    if (_toolbarKeyHandler) {
+        document.removeEventListener('keydown', _toolbarKeyHandler, true);
+        _toolbarKeyHandler = null;
+    }
+    if (_toolbarClickOutsideHandler) {
+        document.removeEventListener('click', _toolbarClickOutsideHandler, true);
+        _toolbarClickOutsideHandler = null;
+    }
+
+    if (restaurarFoco) {
+        const nexusTrigger = document.getElementById('nexus-trigger');
+        if (nexusTrigger && typeof nexusTrigger.focus === 'function') {
+            nexusTrigger.focus();
+        }
+    }
+
+    toolbar.inert = true;
+    toolbar.classList.remove('toolbar-aberta');
+    toolbar.classList.add('toolbar-fechada');
+    toolbar.setAttribute('aria-hidden', 'true');
+};
+
 window.toggleToolbar = function () {
     const toolbar = document.getElementById('fenda-toolbar');
-    const btn = toolbar.querySelector('.toolbar-trigger'); // Pega o botão
-    const icon = document.getElementById('trigger-icon');
-
     if (!toolbar) return;
 
-    const estaAberta = toolbar.classList.toggle('toolbar-aberta');
-
-    // Atualiza o estado de acessibilidade do botão
-    if (btn) btn.setAttribute('aria-expanded', estaAberta);
-
+    if (toolbar.classList.contains('toolbar-aberta')) {
+        window.fecharToolbar({ restaurarFoco: false });
+    } else {
+        window.abrirToolbar();
+    }
 };
 
 // ==================== HACKER MODE ====================
@@ -2259,26 +2331,34 @@ if (modalFechamento) {
     });
 }
 
+
 /* ==========================================================
    NEXUS ENGINE - CONTROLE ROBUSTO (À PROVA DE GLITCHES)
    ========================================================== */
+// ✨ DJÊ – 2026-11-30 (auditoria a11y / navegação por teclado e ciclo de vida):
+//    - Sincroniza inert, aria-hidden e aria-expanded entre #nexus-trigger e #nexus-menu,
+//      impedindo navegação por Tab/TalkBack nos itens do leque enquanto recolhido.
+//    - Adiciona navegação circular pelas setas (ArrowLeft/Right/Up/Down), fechamento
+//      por Escape (devolvendo foco ao gatilho) e fechamento por clique fora.
+//    - Pausa/retoma vídeos GIF do feed (motivo: 'nexus-menu') e respeita
+//      prefers-reduced-motion na rotação do #ponteiro-bussola.
 
-let isAnimating = false; // Flag para impedir cliques rápidos (trava de segurança)
 
-// 1. Executa a ação após um feedback breve da bússola.
+let isAnimating = false;
+
 window.executarAcao = function (btn, graus, callback) {
-    if (isAnimating) return; // Se já está girando, ignora novos cliques até terminar
+    if (isAnimating) return;
 
     const ponteiro = document.getElementById('ponteiro-bussola');
     const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    isAnimating = true; // Bloqueia o sistema durante a animação
+    isAnimating = true;
     marcarBotaoAtivo(btn);
     if (!reduzirMovimento) aplicarRotacao(ponteiro, graus);
 
     const concluirAcao = () => {
         try {
-            toggleNexus();
+            _fecharNexus({ restaurarFoco: false });
             callback();
         } finally {
             isAnimating = false;
@@ -2292,25 +2372,20 @@ window.executarAcao = function (btn, graus, callback) {
     }
 };
 
-// 2. Função de Feedback Visual (Active)
 window.marcarBotaoAtivo = function (btnClicado) {
     document.querySelectorAll('.nexus-item').forEach(item => item.classList.remove('active'));
-    btnClicado.classList.add('active');
+    if (btnClicado) btnClicado.classList.add('active');
 };
 
-
-// 3. Rotação Auxiliar (Manipula apenas as classes)
 function aplicarRotacao(elemento, graus) {
     if (!elemento) return;
     elemento.classList.remove('girar-0', 'girar-90', 'girar-180', 'girar-270');
     elemento.classList.add('girar-' + graus);
 }
 
-// ✨ DJÊ – 2026-11-29 (auditoria a11y): aplica inert, aria-hidden, fechamento
-//    por Escape e devolução de foco ao gatilho no menu rápido Nexus.
-// 4. Toggle do Nexus (Entrada e Reset)
 let _nexusKeyHandler = null;
 let _nexusClickOutsideHandler = null;
+let _nexusFocusOutHandler = null;
 
 function _fecharNexus({ restaurarFoco = false } = {}) {
     const nexus = document.getElementById('fenda-nexus');
@@ -2326,6 +2401,11 @@ function _fecharNexus({ restaurarFoco = false } = {}) {
     if (_nexusClickOutsideHandler) {
         document.removeEventListener('click', _nexusClickOutsideHandler, true);
         _nexusClickOutsideHandler = null;
+    }
+
+    if (_nexusFocusOutHandler) {
+        nexus.removeEventListener('focusout', _nexusFocusOutHandler);
+        _nexusFocusOutHandler = null;
     }
 
     if (restaurarFoco && trigger && typeof trigger.focus === 'function') {
@@ -2360,6 +2440,8 @@ function toggleNexus() {
         return;
     }
 
+    if (document.body.classList.contains('modal-aberto') || window._modalAberto) return;
+
     const menu = document.getElementById('nexus-menu');
     const trigger = document.getElementById('nexus-trigger') || nexus.querySelector('.nexus-trigger');
 
@@ -2382,16 +2464,37 @@ function toggleNexus() {
             e.preventDefault();
             e.stopPropagation();
             _fecharNexus({ restaurarFoco: true });
+            return;
+        }
+
+        if (menu && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+            const itens = Array.from(menu.querySelectorAll('.nexus-item:not([disabled])'));
+            const idx = itens.indexOf(document.activeElement);
+            if (idx === -1 || itens.length === 0) return;
+
+            e.preventDefault();
+            const delta = (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? 1 : -1;
+            const proximo = (idx + delta + itens.length) % itens.length;
+            itens[proximo].focus();
         }
     };
+
     _nexusClickOutsideHandler = (e) => {
         if (!nexus.contains(e.target)) {
             _fecharNexus({ restaurarFoco: false });
         }
     };
 
+    _nexusFocusOutHandler = (e) => {
+        if (e.relatedTarget && !nexus.contains(e.relatedTarget)) {
+            _fecharNexus({ restaurarFoco: false });
+        }
+    };
+
     document.addEventListener('keydown', _nexusKeyHandler, true);
     document.addEventListener('click', _nexusClickOutsideHandler, true);
+    nexus.addEventListener('focusout', _nexusFocusOutHandler);
+    
 }
 window.toggleNexus = toggleNexus;
 

@@ -336,7 +336,7 @@ body:not(.modo-swipe-ativo) .container-feed .spotted-card {
     border: rgba(255, 255, 255, 0.06);
     border: 1px solid var(--borda-sutil, rgba(255, 255, 255, 0.06));
     background: #ff8c00;
-    background: var(--cor-principal-laranja);
+    background: var(--cor-principal-laranja, #ff8c00);
     color: #fff;
     color: var(--texto-primario, #fff);
 }

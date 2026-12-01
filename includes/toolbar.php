@@ -15,22 +15,26 @@ if (isset($_SESSION['usuario_id'])):
     $stmt_toolbar->execute();
     $res_toolbar = $stmt_toolbar->get_result();
 ?>
-    <!-- Adicionado role e label para identificar a barra lateral de ferramentas -->
-    <div id="fenda-toolbar" class="toolbar-fechada" role="region" aria-label="Painel de Controle Lateral">
-    
-    <button type="button" 
-            class="toolbar-trigger" 
-            onclick="toggleToolbar()" 
-            aria-label="Abrir Painel de Controle"
-            aria-expanded="false"> <span id="trigger-icon" aria-hidden="true">🧭</span>
-    </button>
+    <aside id="fenda-toolbar"
+           class="toolbar-fechada"
+           role="region"
+           aria-label="Painel de Atalhos"
+           aria-hidden="true"
+           inert>
+
+        <div class="toolbar-header">
+            <h3 class="toolbar-titulo">Navegação</h3>
+            <button type="button"
+                    id="btn-fechar-toolbar"
+                    class="btn-fechar-toolbar"
+                    onclick="fecharToolbar({ restaurarFoco: true })"
+                    aria-label="Fechar painel de atalhos">✕</button>
+        </div>
 
         <div class="toolbar-content">
-            <h3 style=" font-family: 'JetBrains Mono', monospace; margin-bottom: 15px; text-align: center;">Navegação</h3>
-
             <div class="control-item">
                 <button type="button" onclick="window.location.href='feed.php'" class="btn-feed-toolbar">
-                     IR PRO FEED
+                    IR PRO FEED
                 </button>
             </div>
 
@@ -48,9 +52,8 @@ if (isset($_SESSION['usuario_id'])):
                 </div>
 
                 <div class="control-item">
-                    <label style="font-size: 0.8rem; color: #00ffcc;">Sons da Fenda:</label>
-                    <div class="btns-mini">
-                        <!-- aria-labels adicionados para traduzir o significado de cada emoji ao leitor de áudio -->
+                    <span id="toolbar-sons-label" class="toolbar-label">Sons da Fenda:</span>
+                    <div class="btns-mini" role="group" aria-labelledby="toolbar-sons-label">
                         <button type="button" onclick="mudarSomAmbiente('chuva')" aria-label="Ativar som ambiente de chuva">🌧️</button>
                         <button type="button" onclick="mudarSomAmbiente('oceano')" aria-label="Ativar som ambiente de oceano">🌊</button>
                         <button type="button" onclick="mudarSomAmbiente('off')" aria-label="Desativar som ambiente">🔇</button>
@@ -58,32 +61,29 @@ if (isset($_SESSION['usuario_id'])):
                 </div>
             </div>
 
-            <hr style="border: 0.5px solid rgba(0, 255, 204, 0.2); margin: 15px 0;">
+            <hr class="toolbar-divider">
 
             <div class="status-section">
-                <label style="margin-bottom: 10px; display: block;">Seguindo:</label>
-                <div id="lista-amigos-toolbar">
+                <span id="toolbar-seguindo-label" class="toolbar-label toolbar-label-seguindo">Seguindo:</span>
+                <div id="lista-amigos-toolbar" aria-labelledby="toolbar-seguindo-label">
                     <?php
                     if ($res_toolbar->num_rows > 0):
                         while ($amigo = $res_toolbar->fetch_assoc()):
-                            // Cálculo Online/Offline
                             $ultima = strtotime($amigo['ultima_atividade']);
                             $agora  = time();
                             $diferenca = $agora - $ultima;
                             $status_classe = ($diferenca <= 300) ? 'dot-online' : 'dot-offline';
                             $status_texto = ($diferenca <= 300) ? 'Disponível' : 'Indisponível';
                     ?>
-                            <!-- aria-label informa o status online/offline do usuário antes do nome -->
                             <div class="status-user" aria-label="<?php echo $status_texto; ?>: <?php echo htmlspecialchars($amigo['nome']); ?>">
                                 <span class="status-dot <?php echo $status_classe; ?>" aria-hidden="true"></span>
-                                <!-- 🔥 BLINDAGEM: htmlspecialchars no username na URL -->
-                                <a href="ver-perfil.php?user=<?php echo urlencode($amigo['username']); ?>" style="color: #fff; text-decoration: none;">
+                                <a href="ver-perfil.php?user=<?php echo urlencode($amigo['username']); ?>" class="status-user-link">
                                     <?php echo htmlspecialchars($amigo['nome']); ?>
                                 </a>
                             </div>
                         <?php endwhile; ?>
                     <?php else: ?>
-                        <div class="status-user" style="font-size: 0.8rem; opacity: 0.6;">
+                        <div class="status-user status-user-vazio">
                             Nenhum tripulante seguido.
                         </div>
                     <?php endif; 
@@ -92,5 +92,5 @@ if (isset($_SESSION['usuario_id'])):
                 </div>
             </div>
         </div>
-    </div>
+    </aside>
 <?php endif; ?>

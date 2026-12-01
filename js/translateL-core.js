@@ -1,21 +1,20 @@
 /* ============================================================================
  * translateL-core.js — Protocolo translateL (Swipe Acessível)
  * ============================================================================
- * Versão:    0.1.11-DEBUG (Fase 3 - Instrumentação para TalkBack)
+ * Versão:    0.2.0 (Fase 3 - CSS Declarativo e Fallback Inline)
  * Branch:    feature/translateL-integracao
  * Spec:      docs/arquitetura.md, docs/api.md, docs/acessibilidade.md
  * 
  * 🎯 FILOSOFIA:
- * Este arquivo é o CORE de uma API genérica. Ele NÃO SABE o que é a Fenda,
- * nem o que é um "post-admin-gold". Ele apenas entende o contrato universal
- * de que um card pode ter um "dono" (atributo data-owner="true").
- * Toda a estilização e regra de negócio pertencem aos presets (feed/balanga).
+ * O core é agnóstico. O fallback acessível agora vive DENTRO do card (inline)
+ * e é revelado por CSS puro (:focus-within), eliminando o portal flutuante
+ * imperativo e garantindo compatibilidade com TalkBack/VoiceOver.
  * ============================================================================ */
 
 (function (global) {
     'use strict';
 
-    var VERSION = '0.1.11-DEBUG';
+    var VERSION = '0.2.0';
 
     var STATE = {
         IDLE: 'IDLE', PRESSING: 'PRESSING', DRAGGING: 'DRAGGING',
@@ -94,42 +93,6 @@
 
     var contexts = new WeakMap(), managedCards = new WeakSet(), containerListeners = new WeakSet(), activeByPointer = new Map();
 
-    var isKeyboardNavigation = false;
-    var isPointerDown = false;
-    var globalListenersAttached = false;
-
-    function ensureGlobalListeners() {
-        if (globalListenersAttached) return;
-        globalListenersAttached = true;
-
-        window.addEventListener('keydown', function(e) {
-            if (e.key === 'Tab' || e.keyCode === 9) {
-                isKeyboardNavigation = true;
-                console.log('[TL-DEBUG] keydown Tab detectado');
-            }
-        }, true);
-
-        window.addEventListener('pointerdown', function() {
-            isKeyboardNavigation = false;
-            isPointerDown = true;
-            console.log('[TL-DEBUG] pointerdown: isPointerDown = true');
-        }, { capture: true, passive: true });
-        
-        window.addEventListener('pointerup', function() {
-            setTimeout(function() { 
-                isPointerDown = false; 
-                console.log('[TL-DEBUG] pointerup (após 150ms): isPointerDown = false');
-            }, 150);
-        }, { capture: true, passive: true });
-
-        window.addEventListener('pointercancel', function() {
-            setTimeout(function() { 
-                isPointerDown = false; 
-                console.log('[TL-DEBUG] pointercancel (após 150ms): isPointerDown = false');
-            }, 150);
-        }, { capture: true, passive: true });
-    }
-
     function getContext(card) { return contexts.get(card) || null; }
     function getTopManagedCard(container) {
         if (!container) return null;
@@ -143,8 +106,10 @@
         var style = document.createElement('style');
         style.id = 'translate-l-fallback-css';
         style.textContent = 
-            '#translate-l-portal{position:fixed;z-index:999999;display:none;flex-direction:column;-webkit-transform:translateZ(0);transform:translateZ(0);}' +
-            '.translate-l-fallback{background:rgba(15, 15, 22, 0.98);border:1px solid #ffbc00;border-radius:16px;padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;box-shadow:0 8px 25px rgba(0,0,0,0.6);}' +
+            /* Estado sr-only: oculto visualmente, mas visível na árvore de acessibilidade */
+            '.translate-l-fallback{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;}' +
+            /* Revelação via :focus-within (W3C friendly, sem JS) */
+            '.translate-l-fallback:focus-within{position:absolute;bottom:12px;left:12px;right:12px;z-index:20;width:auto;height:auto;margin:0;overflow:visible;clip:auto;clip-path:none;white-space:normal;background:rgba(15,15,22,0.96);border:1px solid #ffbc00;border-radius:16px;padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;box-shadow:0 8px 25px rgba(0,0,0,0.6);}' +
             '.translate-l-fallback button{background:rgba(255,255,255,0.05);border:1px solid rgba(255,188,0,0.4);border-radius:20px;padding:6px 12px;color:#fff;cursor:pointer;font-family:inherit;font-size:0.85rem;font-weight:500;}' +
             '.translate-l-fallback button:hover{background:rgba(255,188,0,0.2);border-color:#ffbc00;}' +
             '.translate-l-fallback button:focus-visible{outline:2px solid #ffbc00;outline-offset:2px;}' +
@@ -167,16 +132,9 @@
         document.head.appendChild(style);
     }
 
-    function getOrCreatePortal() {
-        var portal = document.getElementById('translate-l-portal');
-        if (!portal) { portal = document.createElement('div'); portal.id = 'translate-l-portal'; document.body.appendChild(portal); }
-        return portal;
-    }
-
     function injectFallback(ctx) {
         if (!ctx.options.accessibility.injectFallback) return;
         ensureFallbackCSS();
-        ensureGlobalListeners();
         
         var card = ctx.card, labels = ctx.options.accessibility.labels;
         var fallback = document.createElement('div');
@@ -210,67 +168,12 @@
             emitAction(ctx, action);
         });
 
-        card.addEventListener('focusin', function(e) {
-            console.log('[TL-DEBUG] focusin disparado!', { target: e.target.tagName, class: e.target.className });
-            
-            if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return;
-            
-            console.log('[TL-DEBUG] Foco chegou no card. Estado atual:', { isPointerDown: isPointerDown });
-            
-            if (isPointerDown) {
-                console.log('[TL-DEBUG] BLOQUEADO: isPointerDown é true. Portal NÃO abre.');
-                return;
-            }
-            
-            console.log('[TL-DEBUG] LIBERADO: Montando portal...');
-            var portal = getOrCreatePortal();
-            portal.innerHTML = ''; portal.appendChild(fallback);
-            
-            portal.style.display = 'flex'; portal.style.visibility = 'hidden';
-            var rect = card.getBoundingClientRect();
-            portal.style.width = rect.width + 'px';
-            
-            var portalRect = portal.getBoundingClientRect();
-            var portalHeight = portalRect.height || 70;
-            var viewportHeight = document.documentElement.clientHeight || window.innerHeight;
-            var viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-            
-            var topPos = rect.bottom - portalHeight - 15;
-            if (topPos + portalHeight > viewportHeight - 10) {
-                topPos = rect.top - portalHeight - 10;
-                if (topPos < 10) topPos = viewportHeight - portalHeight - 15;
-            }
-            
-            var leftPos = rect.left, portalWidth = rect.width;
-            if (leftPos < 10) leftPos = 10;
-            if (leftPos + portalWidth > viewportWidth - 10) { portalWidth = viewportWidth - 20; leftPos = 10; }
-            
-            portal.style.top = topPos + 'px'; portal.style.left = leftPos + 'px'; portal.style.width = portalWidth + 'px';
-            portal.offsetHeight; 
-            portal.style.visibility = 'visible';
-            
-            var firstBtn = fallback.querySelector('button');
-            if (firstBtn) {
-                setTimeout(function() { 
-                    firstBtn.focus(); 
-                    console.log('[TL-DEBUG] Foco enviado para o botão do portal. ActiveElement:', document.activeElement.tagName);
-                }, 50);
-            }
-        });
-        
-        card.setAttribute('tabindex', '0');
-        
-        var hidePortal = function(e) {
-            console.log('[TL-DEBUG] focusout disparado!', { relatedTarget: e.relatedTarget ? e.relatedTarget.tagName : 'null' });
-            var portal = document.getElementById('translate-l-portal');
-            if (portal && !portal.contains(e.relatedTarget) && !card.contains(e.relatedTarget)) {
-                console.log('[TL-DEBUG] Fechando portal (foco saiu).');
-                portal.style.display = 'none';
-            }
-        };
-        fallback.addEventListener('focusout', hidePortal);
-        card.addEventListener('focusout', hidePortal);
+        // Garante que o card tenha contexto de posicionamento para o fallback absoluto
+        if (window.getComputedStyle(card).position === 'static') {
+            card.style.position = 'relative';
+        }
 
+        card.appendChild(fallback);
         ctx.fallbackEl = fallback;
     }
 
@@ -282,15 +185,14 @@
             if (!managedCards.has(card)) continue;
             
             if (card === topCard) {
-                card.setAttribute('tabindex', '0');
-                card.style.outline = 'none';
+                // É o topo: remove restrições, o foco cai nos botões nativos
                 card.removeAttribute('aria-hidden');
                 card.removeAttribute('inert');
             } else {
+                // É card de trás: esconde do Tab e do TalkBack
                 if (card.contains(document.activeElement) && document.activeElement !== document.body) {
                     document.activeElement.blur();
                 }
-                card.setAttribute('tabindex', '-1');
                 card.setAttribute('aria-hidden', 'true');
                 if ('inert' in HTMLElement.prototype) {
                     card.setAttribute('inert', '');
