@@ -144,6 +144,7 @@ include 'includes/barra-busca.php';
                 -webkit-user-select:none; -moz-user-select:none;
                 user-select: none; /* 🔥 CENTRALIZA SEM CORTAR O TOPO NO SCROLL: */
                 margin: auto;
+                margin-inline: auto;
                 touch-action: manipulation; position: relative;
             }
             .reactions-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 10px; }

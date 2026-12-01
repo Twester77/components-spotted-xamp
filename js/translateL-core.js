@@ -47,9 +47,9 @@
         voice: {
             enabled: false, lang: 'pt-BR',
             commands: {
-                right: ['amei', 'curtir', 'like', 'gostei'],
-                left: ['descartar', 'passar', 'próximo', 'nao', 'não'],
-                up: ['comentar', 'fofocar', 'abrir comentários']
+                right: ['amei', 'curtir', 'like', 'gostei', 'direita'],
+                left: ['descartar', 'passar', 'próximo', 'proximo', 'nao', 'não', 'esquerda'],
+                up: ['comentar', 'fofocar', 'abrir comentários', 'abrir comentarios', 'cima']
             }
         }
     };
@@ -125,7 +125,7 @@
             '.translate-l-card{touch-action:none;-ms-touch-action:none;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;cursor:grab;cursor:-webkit-grab;will-change:transform,opacity;-webkit-backface-visibility:hidden;backface-visibility:hidden;}' +
             '.translate-l-card[data-translate-l-scrollable="true"]{touch-action:pan-y;}' +
             '.translate-l-card.translate-l-dragging{cursor:grabbing;cursor:-webkit-grabbing;transition:none;}' +
-            '.translate-l-card.translate-l-transition{transition:transform .4s cubic-bezier(.175,.885,.32,1.275);}' +
+            '.translate-l-card.translate-l-transition{transition:transform 0.4s cubic-bezier(.175,.885,.32,1.275);}' +
             '.translate-l-card.translate-l-long-press{box-shadow:0 4px 10px rgba(255,140,0,.4);background-image:linear-gradient(120deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 60%);background-size:200% 100%;animation:translateLShimmer .6s infinite ease-in-out;}' +
             '@keyframes translateLShimmer{from{background-position:200% 0}to{background-position:-200% 0}}' +
             '@media (prefers-reduced-motion: reduce){.translate-l-card.translate-l-transition{transition-duration:.01ms;}.translate-l-card.translate-l-long-press{animation:none;}}';
@@ -164,7 +164,7 @@
             var btn = closest(e.target, 'button[data-translate-l-action]');
             if (!btn) return;
             var action = btn.getAttribute('data-translate-l-action');
-            if (action === 'voice') { toggleVoice(ctx, btn); emitAction(ctx, 'voice', { listening: ctx.voiceActive }); return; }
+            if (action === 'voice') { emitAction(ctx, 'voice', { listening: !ctx.voiceActive }); return; }
             emitAction(ctx, action);
         });
 
@@ -224,23 +224,43 @@
         var rec = new Rec();
         rec.lang = ctx.options.voice.lang; rec.continuous = false; rec.interimResults = false; rec.maxAlternatives = 1;
         rec.onresult = function (event) {
+            ctx.voiceHandled = true;
             var transcript = event.results[0][0].transcript.toLowerCase().trim();
             var action = parseVoiceCommand(transcript, ctx.options.voice.commands);
             if (action) {
                 announce(ctx, 'Comando reconhecido: ' + transcript);
                 safeCall(ctx.options.hooks.onVoiceCommand, action, ctx.card, ctx.id);
                 emitAction(ctx, action, { via: 'voice', transcript: transcript });
-            } else announce(ctx, 'Comando não reconhecido.');
+            } else announce(ctx, 'Comando não reconhecido: ' + transcript);
         };
-        rec.onerror = function (event) { console.warn('[translateL] Voz erro:', event.error); ctx.voiceActive = false; updateVoiceButton(ctx); };
-        rec.onend = function () { ctx.voiceActive = false; updateVoiceButton(ctx); };
+        rec.onerror = function (event) {
+            console.warn('[translateL] Voz erro:', event.error);
+            ctx.voiceHandled = true;
+            ctx.voiceActive = false;
+            updateVoiceButton(ctx);
+            if (event.error === 'no-speech') announce(ctx, 'Nenhuma fala detectada.');
+            else if (event.error === 'not-allowed') announce(ctx, 'Permissão de microfone negada.');
+            else if (event.error !== 'aborted') announce(ctx, 'Não foi possível ouvir o comando.');
+        };
+        rec.onend = function () {
+            var wasActive = ctx.voiceActive;
+            ctx.voiceActive = false;
+            updateVoiceButton(ctx);
+            if (wasActive && !ctx.voiceHandled) announce(ctx, 'Escuta encerrada.');
+        };
         ctx.recognition = rec;
     }
 
     function toggleVoice(ctx, btnRef) {
         if (!ctx.recognition) { announce(ctx, 'Comando de voz indisponível.'); return; }
-        if (ctx.voiceActive) { try { ctx.recognition.stop(); } catch (e) {} ctx.voiceActive = false; }
-        else { try { ctx.recognition.start(); ctx.voiceActive = true; announce(ctx, 'Ouvindo...'); } catch (e) { ctx.voiceActive = false; } }
+        if (ctx.voiceActive) {
+            ctx.voiceHandled = true;
+            try { ctx.recognition.stop(); } catch (e) {}
+            ctx.voiceActive = false;
+        } else {
+            ctx.voiceHandled = false;
+            try { ctx.recognition.start(); ctx.voiceActive = true; } catch (e) { ctx.voiceActive = false; }
+        }
         updateVoiceButton(ctx, btnRef);
     }
 

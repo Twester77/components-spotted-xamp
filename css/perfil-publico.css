@@ -2384,6 +2384,7 @@ body.modal-aberto .main-perfil-container-publico *::after {
     width: 100%;
     max-width: 35vh;
     max-width: 35dvh;
+    max-height: none;
     gap: 15px;
     overflow: hidden;
     background: rgba(255, 255, 255, 0.02);

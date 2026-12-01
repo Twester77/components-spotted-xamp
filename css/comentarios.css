@@ -1573,13 +1573,14 @@ body.pagina-post .header-principal {
     color: var(--texto-primario, #ffffff);
     /* 🐚 FAROL – Fase 2 */
     transition: background 0.3s;
-    min-width: 70px;
-    min-height: 30px;
+    min-width: 60px;
+    min-height: 28px;
     align-content: center;
+    width: auto;
     max-width: fit-content;
     word-break: break-all;
     font-size: 0.8rem;
-    font-size: clamp(0.75rem, 0.8cqi + 0.63rem, 1.1rem);
+    font-size: clamp(0.76rem, 0.8cqi + 0.63rem, 1.1rem);
     font-weight: bold;
     padding: 3px 8px;
     opacity: 0.77;
