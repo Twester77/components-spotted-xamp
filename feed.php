@@ -149,11 +149,11 @@ include 'includes/barra-busca.php';
             }
             .reactions-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 10px; }
             .reaction-emoji {
-                font-size: clamp(1.1rem, 3.5vw, 1.6rem); padding: 4px 2px; text-align: center;
+                font-size: clamp(1.1rem, 3vw, 1.65rem); padding: 4px 2px; text-align: center;
                 border-radius: 16px; cursor: pointer; transition: all 0.15s ease;
                 background: rgba(255, 255, 255, 0.03); border: 2px solid transparent; line-height: 1.4;
             }
-            .reaction-emoji:hover { background: rgba(255, 255, 255, 0.08); transform: scale(1.12); }
+            .reaction-emoji:hover { background: rgba(255, 255, 255, 0.10); transform: scale(1.12); }
             .reaction-emoji:focus-visible { outline: 2px solid #ffbc00; background: rgba(255, 188, 0, 0.15); border-color: #ffbc00; }
             .reactions-divider { border: none; border-top: 1px solid rgba(255, 255, 255, 0.06); margin: 8px 0 12px 0; }
             .reactions-actions { display: flex; flex-direction: column; gap: 4px; }

@@ -1,30 +1,39 @@
 /* ============================================================================
  * translateL-core.js — Protocolo translateL (Swipe Acessível)
  * ============================================================================
- * Versão:    0.2.0 (Fase 3 - CSS Declarativo e Fallback Inline)
+ * Versão:    0.2.1 (Fase 3.1 — onBeforeSwipe, Voz Contínua e Feedback Programático)
  * Branch:    feature/translateL-integracao
  * Spec:      docs/arquitetura.md, docs/api.md, docs/acessibilidade.md
- * 
+ *
  * 🎯 FILOSOFIA:
- * O core é agnóstico. O fallback acessível agora vive DENTRO do card (inline)
- * e é revelado por CSS puro (:focus-within), eliminando o portal flutuante
- * imperativo e garantindo compatibilidade com TalkBack/VoiceOver.
+ * O core é agnóstico. O fallback acessível vive DENTRO do card (inline) e é
+ * revelado por CSS puro (:focus-within). O hook onBeforeSwipe permite que o
+ * consumidor decida (síncrona ou assincronamente) se uma saída deve prosseguir.
+ *
+ * 🐚 LEGADO (v0.2.0 → v0.2.1):
+ *   - onBeforeSwipe + STATE.PENDING (novo hook async nos 2 caminhos)
+ *   - Voz: continuous=true, interimResults=true, isFinal, teto 8000ms
+ *   - NLP: normalização NFD, word-boundary, aliases fonéticos, comando 'menu'
+ *   - Visual: flashFeedback em saídas programáticas, exitAnimationDuration=450
+ *   - A11y: aria-label="Comandos de voz" (substantivo neutro)
+ *   - preset.feed(): swipe-left descarta (não exclui) — exclusão via long-press
  * ============================================================================ */
 
 (function (global) {
     'use strict';
 
-    var VERSION = '0.2.0';
+    var VERSION = '0.2.1';
 
     var STATE = {
         IDLE: 'IDLE', PRESSING: 'PRESSING', DRAGGING: 'DRAGGING',
         LONG_PRESS: 'LONG_PRESS', MENU: 'MENU', DECIDE: 'DECIDE',
+        PENDING: 'PENDING',
         EXITING: 'EXITING', SPRING_BACK: 'SPRING_BACK', REMOVED: 'REMOVED'
     };
 
     var DEFAULTS = {
         threshold: 120, moveStartThreshold: 10, rotationFactor: 25,
-        scaleOnDrag: 1.02, scaleOnExit: 0.95, exitAnimationDuration: 300,
+        scaleOnDrag: 1.02, scaleOnExit: 0.95, exitAnimationDuration: 450,
         springDuration: 400, longPressDelay: 400, upSwipeTolerance: 80,
         upSwipeBehavior: 'navigate',
         modeClass: null, bodyDraggingClass: 'translate-l-arrastando',
@@ -35,21 +44,23 @@
         injectCoreCSS: 'auto',
         hooks: {
             onSwipeRight: null, onSwipeLeft: null, onSwipeUp: null,
+            onBeforeSwipe: null,
             onLongPress: null, onBeforeLongPress: null, onVoiceCommand: null,
             onDragStart: null, onDragEnd: null, onCardRemoved: null,
             onCardsLoaded: null, onPauseMedia: null, onResumeMedia: null
         },
         accessibility: {
             injectFallback: true, fallbackStrategy: 'sr-only-reveal',
-            labels: { right: 'Curtir', left: 'Descartar', up: 'Comentar', menu: 'Abrir menu de ações', voice: 'Ativar comandos de voz' },
+            labels: { right: 'Curtir', left: 'Descartar', up: 'Comentar', menu: 'Abrir menu de ações', voice: 'Comandos de voz' },
             respectReducedMotion: true
         },
         voice: {
             enabled: false, lang: 'pt-BR',
             commands: {
-                right: ['amei', 'curtir', 'like', 'gostei', 'direita'],
-                left: ['descartar', 'passar', 'próximo', 'proximo', 'nao', 'não', 'esquerda'],
-                up: ['comentar', 'fofocar', 'abrir comentários', 'abrir comentarios', 'cima']
+                right: ['amei', 'curtir', 'like', 'gostei', 'direita', 'laiq', 'lik', 'coracao', 'coração'],
+                left: ['descartar', 'passar', 'proximo', 'próximo', 'nao', 'não', 'esquerda', 'now', 'nou', 'no', 'not'],
+                up: ['comentar', 'fofocar', 'abrir comentarios', 'abrir comentários', 'cima', 'acima', 'sima', 'cimah'],
+                menu: ['menu', 'opcoes', 'opções', 'acoes', 'ações', 'segurar', 'long press']
             }
         }
     };
@@ -91,6 +102,29 @@
     }
     function mergeOptions(userOptions) { return deepMerge(DEFAULTS, userOptions || {}); }
 
+    function normalizarTexto(str) {
+        if (!str) return '';
+        var s = String(str).toLowerCase().trim();
+        if (s.normalize) {
+            try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+        }
+        return s;
+    }
+
+    function matchesWordBoundary(text, needle) {
+        if (!needle) return false;
+        var idx = text.indexOf(needle);
+        while (idx !== -1) {
+            var before = idx === 0 ? ' ' : text.charAt(idx - 1);
+            var after = (idx + needle.length >= text.length) ? ' ' : text.charAt(idx + needle.length);
+            var isWordBefore = /[a-z0-9]/i.test(before);
+            var isWordAfter = /[a-z0-9]/i.test(after);
+            if (!isWordBefore && !isWordAfter) return true;
+            idx = text.indexOf(needle, idx + 1);
+        }
+        return false;
+    }
+
     var contexts = new WeakMap(), managedCards = new WeakSet(), containerListeners = new WeakSet(), activeByPointer = new Map();
 
     function getContext(card) { return contexts.get(card) || null; }
@@ -105,10 +139,8 @@
         if (document.getElementById('translate-l-fallback-css')) return;
         var style = document.createElement('style');
         style.id = 'translate-l-fallback-css';
-        style.textContent = 
-            /* Estado sr-only: oculto visualmente, mas visível na árvore de acessibilidade */
+        style.textContent =
             '.translate-l-fallback{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;}' +
-            /* Revelação via :focus-within (W3C friendly, sem JS) */
             '.translate-l-fallback:focus-within{position:absolute;bottom:12px;left:12px;right:12px;z-index:20;width:auto;height:auto;margin:0;overflow:visible;clip:auto;clip-path:none;white-space:normal;background:rgba(15,15,22,0.96);border:1px solid #ffbc00;border-radius:16px;padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;box-shadow:0 8px 25px rgba(0,0,0,0.6);}' +
             '.translate-l-fallback button{background:rgba(255,255,255,0.05);border:1px solid rgba(255,188,0,0.4);border-radius:20px;padding:6px 12px;color:#fff;cursor:pointer;font-family:inherit;font-size:0.85rem;font-weight:500;}' +
             '.translate-l-fallback button:hover{background:rgba(255,188,0,0.2);border-color:#ffbc00;}' +
@@ -121,7 +153,7 @@
         if (document.getElementById('translate-l-core-css')) return;
         var style = document.createElement('style');
         style.id = 'translate-l-core-css';
-        style.textContent = 
+        style.textContent =
             '.translate-l-card{touch-action:none;-ms-touch-action:none;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;cursor:grab;cursor:-webkit-grab;will-change:transform,opacity;-webkit-backface-visibility:hidden;backface-visibility:hidden;}' +
             '.translate-l-card[data-translate-l-scrollable="true"]{touch-action:pan-y;}' +
             '.translate-l-card.translate-l-dragging{cursor:grabbing;cursor:-webkit-grabbing;transition:none;}' +
@@ -135,13 +167,13 @@
     function injectFallback(ctx) {
         if (!ctx.options.accessibility.injectFallback) return;
         ensureFallbackCSS();
-        
+
         var card = ctx.card, labels = ctx.options.accessibility.labels;
         var fallback = document.createElement('div');
         fallback.className = 'translate-l-fallback';
         fallback.setAttribute('role', 'group');
         fallback.setAttribute('aria-label', 'Ações do card');
-        
+
         var acoes = [
             { action: 'right', label: labels.right, text: '💖 ' + labels.right },
             { action: 'left', label: labels.left, text: '🗑️ ' + labels.left },
@@ -151,7 +183,7 @@
         if (HAS.speechRecognition && ctx.options.voice.enabled) {
             acoes.push({ action: 'voice', label: labels.voice, text: '🎤 Voz', pressed: 'false' });
         }
-        
+
         acoes.forEach(function (item) {
             var btn = document.createElement('button');
             btn.type = 'button'; btn.setAttribute('data-translate-l-action', item.action);
@@ -159,7 +191,7 @@
             if (item.action === 'voice') btn.setAttribute('aria-pressed', item.pressed);
             fallback.appendChild(btn);
         });
-        
+
         fallback.addEventListener('click', function (e) {
             var btn = closest(e.target, 'button[data-translate-l-action]');
             if (!btn) return;
@@ -168,7 +200,6 @@
             emitAction(ctx, action);
         });
 
-        // Garante que o card tenha contexto de posicionamento para o fallback absoluto
         if (window.getComputedStyle(card).position === 'static') {
             card.style.position = 'relative';
         }
@@ -183,13 +214,11 @@
         for (var i = 0; i < children.length; i++) {
             var card = children[i];
             if (!managedCards.has(card)) continue;
-            
+
             if (card === topCard) {
-                // É o topo: remove restrições, o foco cai nos botões nativos
                 card.removeAttribute('aria-hidden');
                 card.removeAttribute('inert');
             } else {
-                // É card de trás: esconde do Tab e do TalkBack
                 if (card.contains(document.activeElement) && document.activeElement !== document.body) {
                     document.activeElement.blur();
                 }
@@ -222,32 +251,77 @@
         if (!HAS.speechRecognition) { console.info('[translateL] SpeechRecognition indisponível.'); return; }
         var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
         var rec = new Rec();
-        rec.lang = ctx.options.voice.lang; rec.continuous = false; rec.interimResults = false; rec.maxAlternatives = 1;
-        rec.onresult = function (event) {
-            ctx.voiceHandled = true;
-            var transcript = event.results[0][0].transcript.toLowerCase().trim();
-            var action = parseVoiceCommand(transcript, ctx.options.voice.commands);
-            if (action) {
-                announce(ctx, 'Comando reconhecido: ' + transcript);
-                safeCall(ctx.options.hooks.onVoiceCommand, action, ctx.card, ctx.id);
-                emitAction(ctx, action, { via: 'voice', transcript: transcript });
-            } else announce(ctx, 'Comando não reconhecido: ' + transcript);
+        rec.lang = ctx.options.voice.lang;
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.maxAlternatives = 5;
+
+        rec.onstart = function () {
+            ctx.voiceHandled = false;
+            if (ctx.voiceTimer) { clearTimeout(ctx.voiceTimer); ctx.voiceTimer = null; }
+            ctx.voiceTimer = setTimeout(function () {
+                if (ctx.voiceActive) {
+                    console.info('[translateL] Voz: teto de 8000ms atingido, encerrando.');
+                    try { rec.stop(); } catch (e) {}
+                }
+            }, 8000);
         };
+
+        rec.onresult = function (event) {
+            if (ctx.voiceHandled) return;
+            var commands = ctx.options.voice.commands;
+            var action = null, transcriptEscolhido = '', lastUnrecognized = '';
+
+            for (var r = event.resultIndex; r < event.results.length; r++) {
+                var result = event.results[r];
+                if (!result || !result.isFinal) continue;
+                for (var i = 0; i < result.length; i++) {
+                    var alt = result[i];
+                    if (!alt || !alt.transcript) continue;
+                    var a = parseVoiceCommand(alt.transcript, commands);
+                    if (a) { action = a; transcriptEscolhido = alt.transcript; break; }
+                }
+                if (action) break;
+                lastUnrecognized = (result[0] && result[0].transcript) || '';
+            }
+
+            if (action) {
+                ctx.voiceHandled = true;
+                announce(ctx, 'Comando reconhecido: ' + transcriptEscolhido);
+                safeCall(ctx.options.hooks.onVoiceCommand, action, ctx.card, ctx.id);
+                emitAction(ctx, action, { via: 'voice', transcript: transcriptEscolhido });
+                try { rec.stop(); } catch (e) {}
+            } else if (lastUnrecognized) {
+                console.info('[translateL] Voz não reconhecida (aguardando):', lastUnrecognized);
+            }
+        };
+
+        rec.onspeechend = function () {
+            console.info('[translateL] Voz: onspeechend disparado.');
+        };
+        rec.onsoundend = function () {
+            console.info('[translateL] Voz: onsoundend disparado.');
+        };
+
         rec.onerror = function (event) {
             console.warn('[translateL] Voz erro:', event.error);
             ctx.voiceHandled = true;
             ctx.voiceActive = false;
+            if (ctx.voiceTimer) { clearTimeout(ctx.voiceTimer); ctx.voiceTimer = null; }
             updateVoiceButton(ctx);
             if (event.error === 'no-speech') announce(ctx, 'Nenhuma fala detectada.');
             else if (event.error === 'not-allowed') announce(ctx, 'Permissão de microfone negada.');
             else if (event.error !== 'aborted') announce(ctx, 'Não foi possível ouvir o comando.');
         };
+
         rec.onend = function () {
+            if (ctx.voiceTimer) { clearTimeout(ctx.voiceTimer); ctx.voiceTimer = null; }
             var wasActive = ctx.voiceActive;
             ctx.voiceActive = false;
             updateVoiceButton(ctx);
             if (wasActive && !ctx.voiceHandled) announce(ctx, 'Escuta encerrada.');
         };
+
         ctx.recognition = rec;
     }
 
@@ -272,12 +346,80 @@
     }
 
     function parseVoiceCommand(transcript, commands) {
-        var lower = transcript.toLowerCase(), dirs = ['right', 'left', 'up'];
+        var lower = normalizarTexto(transcript);
+        if (!lower) return null;
+        var dirs = ['up', 'left', 'right', 'menu'];
+
         for (var i = 0; i < dirs.length; i++) {
             var list = commands[dirs[i]] || [];
-            for (var j = 0; j < list.length; j++) { if (lower.indexOf(list[j]) !== -1) return dirs[i]; }
+            for (var j = 0; j < list.length; j++) {
+                if (normalizarTexto(list[j]) === lower) return dirs[i];
+            }
+        }
+        for (var k = 0; k < dirs.length; k++) {
+            var list2 = commands[dirs[k]] || [];
+            for (var l = 0; l < list2.length; l++) {
+                var n1 = normalizarTexto(list2[l]);
+                if (n1 && matchesWordBoundary(lower, n1)) return dirs[k];
+            }
+        }
+        for (var m = 0; m < dirs.length; m++) {
+            var list3 = commands[dirs[m]] || [];
+            for (var n = 0; n < list3.length; n++) {
+                var n2 = normalizarTexto(list3[n]);
+                if (n2 && lower.indexOf(n2) !== -1) return dirs[m];
+            }
         }
         return null;
+    }
+
+    function flashFeedback(ctx, direction, duration) {
+        var sels = ctx.options.feedbackSelectors;
+        if (!sels) return;
+        var sel = sels[direction];
+        if (!sel) return;
+        var root = (ctx.options.feedbackPosition === 'container') ? ctx.card.parentElement : document;
+        if (!root) return;
+        var el = root.querySelector(sel);
+        if (!el) return;
+        var reduceMotion = ctx.options.accessibility.respectReducedMotion && prefersReducedMotion();
+        try { el.style.transition = 'none'; el.style.opacity = '1'; } catch (e) { return; }
+        setTimeout(function () {
+            try {
+                el.style.transition = reduceMotion ? 'none' : ('opacity ' + Math.max(120, Math.floor((duration || 450) * 0.5)) + 'ms ease-in');
+                el.style.opacity = '0';
+            } catch (e) {}
+        }, reduceMotion ? 100 : Math.max(80, Math.floor((duration || 450) * 0.3)));
+    }
+
+    function runBeforeSwipeHook(ctx, direction, onProceed) {
+        var hook = ctx.options.hooks.onBeforeSwipe;
+        if (typeof hook !== 'function') { onProceed(); return; }
+
+        var previousState = ctx.state;
+        ctx.state = STATE.PENDING;
+        var result;
+        try { result = hook(ctx.card, ctx.id, direction); }
+        catch (err) {
+            console.error('[translateL] onBeforeSwipe error:', err);
+            if (ctx.state === STATE.PENDING) { ctx.state = previousState; onProceed(); }
+            return;
+        }
+
+        if (result && typeof result.then === 'function') {
+            result.then(function (val) {
+                if (ctx.state !== STATE.PENDING) return;
+                if (val === false) { enterSpringBack(ctx); }
+                else { onProceed(); }
+            }).catch(function (err) {
+                console.error('[translateL] onBeforeSwipe promise error:', err);
+                if (ctx.state === STATE.PENDING) enterSpringBack(ctx);
+            });
+        } else if (result === false) {
+            enterSpringBack(ctx);
+        } else {
+            onProceed();
+        }
     }
 
     function onContainerPointerDown(e) {
@@ -349,49 +491,58 @@
     function enterDecide(ctx) {
         ctx.state = STATE.DECIDE;
         var dx = ctx.currentX, dy = ctx.currentY, opts = ctx.options;
-        if (dx > opts.threshold) enterExiting(ctx, 'right', 800, dy);
-        else if (dx < -opts.threshold) enterExiting(ctx, 'left', -800, dy);
-        else if (dy < -opts.threshold && Math.abs(dx) < opts.upSwipeTolerance) enterUpAction(ctx);
-        else enterSpringBack(ctx);
+        if (dx > opts.threshold) {
+            runBeforeSwipeHook(ctx, 'right', function () { enterExiting(ctx, 'right', 800, dy); });
+        } else if (dx < -opts.threshold) {
+            runBeforeSwipeHook(ctx, 'left', function () { enterExiting(ctx, 'left', -800, dy); });
+        } else if (dy < -opts.threshold && Math.abs(dx) < opts.upSwipeTolerance) {
+            runBeforeSwipeHook(ctx, 'up', function () { enterUpAction(ctx); });
+        } else {
+            enterSpringBack(ctx);
+        }
     }
 
-    function enterUpAction(ctx) {
-        var opts = ctx.options;
-        if (opts.upSwipeBehavior === 'swipe') {
-            enterExiting(ctx, 'up', 0, -800);
+    function enterUpAction(ctx, opts) {
+        var programmatic = opts && opts.programmatic === true;
+        var cardOpts = ctx.options;
+        if (cardOpts.upSwipeBehavior === 'swipe') {
+            enterExiting(ctx, 'up', 0, -800, opts);
             return;
         }
 
-        var reduceMotion = opts.accessibility.respectReducedMotion && prefersReducedMotion();
-        var duration = reduceMotion ? 0 : opts.exitAnimationDuration;
-        ctx.card.classList.remove(opts.dragClass);
-        if (opts.bodyDraggingClass) document.body.classList.remove(opts.bodyDraggingClass);
-        
-        resetFeedback(ctx); 
+        var reduceMotion = cardOpts.accessibility.respectReducedMotion && prefersReducedMotion();
+        var duration = reduceMotion ? 0 : cardOpts.exitAnimationDuration;
+        ctx.card.classList.remove(cardOpts.dragClass);
+        if (cardOpts.bodyDraggingClass) document.body.classList.remove(cardOpts.bodyDraggingClass);
+
+        resetFeedback(ctx);
+        if (programmatic) flashFeedback(ctx, 'up', duration);
 
         var targetY = ctx.currentY - 40;
         ctx.card.style.transition = 'transform ' + duration + 'ms ease-out, opacity ' + duration + 'ms';
-        ctx.card.style.transform = 'translate(calc(-50% + ' + ctx.currentX + 'px), calc(-50% + ' + targetY + 'px)) rotate(0deg) scale(' + opts.scaleOnDrag + ')';
-        safeCall(opts.hooks.onDragEnd, ctx.card, 'up');
-        safeCall(opts.hooks.onSwipeUp, ctx.card, ctx.id);
+        ctx.card.style.transform = 'translate(calc(-50% + ' + ctx.currentX + 'px), calc(-50% + ' + targetY + 'px)) rotate(0deg) scale(' + cardOpts.scaleOnDrag + ')';
+        safeCall(cardOpts.hooks.onDragEnd, ctx.card, 'up');
+        safeCall(cardOpts.hooks.onSwipeUp, ctx.card, ctx.id);
         ctx.state = STATE.SPRING_BACK;
         setTimeout(function () {
             if (ctx.state === STATE.SPRING_BACK) {
                 resetTransform(ctx);
-                safeCall(opts.hooks.onResumeMedia, ctx.card);
-                setTimeout(function () { if (ctx.state === STATE.SPRING_BACK) { ctx.state = STATE.IDLE; ctx.pointerId = null; ctx.card.style.transition = ''; } }, opts.springDuration + 50);
+                safeCall(cardOpts.hooks.onResumeMedia, ctx.card);
+                setTimeout(function () { if (ctx.state === STATE.SPRING_BACK) { ctx.state = STATE.IDLE; ctx.pointerId = null; ctx.card.style.transition = ''; } }, cardOpts.springDuration + 50);
             }
         }, duration + 20);
     }
 
-    function enterExiting(ctx, direction, exitX, exitY) {
+    function enterExiting(ctx, direction, exitX, exitY, opts) {
+        var programmatic = opts && opts.programmatic === true;
         ctx.state = STATE.EXITING;
         var reduceMotion = ctx.options.accessibility.respectReducedMotion && prefersReducedMotion();
         var duration = reduceMotion ? 0 : ctx.options.exitAnimationDuration;
         ctx.card.style.pointerEvents = 'none';
         ctx.card.classList.remove(ctx.options.dragClass);
         if (ctx.options.bodyDraggingClass) document.body.classList.remove(ctx.options.bodyDraggingClass);
-        resetFeedback(ctx); 
+        resetFeedback(ctx);
+        if (programmatic) flashFeedback(ctx, direction, duration);
         var rotate = (exitX / ctx.options.rotationFactor).toFixed(1);
         ctx.card.style.transition = 'transform ' + duration + 'ms ease-out, opacity ' + duration + 'ms';
         ctx.card.style.transform = 'translate(calc(-50% + ' + exitX + 'px), calc(-50% + ' + exitY + 'px)) rotate(' + rotate + 'deg) scale(' + ctx.options.scaleOnExit + ')';
@@ -444,7 +595,7 @@
         if (!sels) return;
         var root = (ctx.options.feedbackPosition === 'container') ? ctx.card.parentElement : document;
         if (!root) return;
-        [sels.right, sels.left, sels.up].forEach(function(sel) { if (sel) { var el = root.querySelector(sel); if (el) el.style.opacity = '0'; } });
+        [sels.right, sels.left, sels.up].forEach(function (sel) { if (sel) { var el = root.querySelector(sel); if (el) el.style.opacity = '0'; } });
     }
 
     function applyTransform(ctx) {
@@ -482,23 +633,31 @@
             var existing = contexts.get(card);
             if (existing) { existing.options = mergeOptions(userOptions); return existing; }
             var opts = mergeOptions(userOptions);
-            var ctx = { card: card, id: String(id), options: opts, state: STATE.IDLE, pointerId: null, startX: 0, startY: 0, currentX: 0, currentY: 0, longPressTimer: null, longPressTimeout: null, moveDetected: false, voiceActive: false, recognition: null, fallbackEl: null, rafId: null };
+            var ctx = {
+                card: card, id: String(id), options: opts, state: STATE.IDLE,
+                pointerId: null, startX: 0, startY: 0, currentX: 0, currentY: 0,
+                longPressTimer: null, longPressTimeout: null, moveDetected: false,
+                voiceActive: false, voiceHandled: false, voiceTimer: null,
+                recognition: null, fallbackEl: null, rafId: null
+            };
             contexts.set(card, ctx); managedCards.add(card);
             if (opts.injectCoreCSS !== 'never') { ensureCoreEngineCSS(); card.classList.add('translate-l-card'); }
             injectFallback(ctx);
             if (opts.voice.enabled && HAS.speechRecognition) setupVoice(ctx);
-            
-            card.addEventListener('translate-l-action', function(e) {
+
+            card.addEventListener('translate-l-action', function (e) {
                 var action = e.detail.action;
-                if (ctx.state !== STATE.IDLE) return; 
-                if (action === 'right') enterExiting(ctx, 'right', 800, 0);
-                else if (action === 'left') enterExiting(ctx, 'left', -800, 0);
-                else if (action === 'up') enterUpAction(ctx);
-                else if (action === 'menu') {
+                if (ctx.state !== STATE.IDLE) return;
+                if (action === 'right') {
+                    runBeforeSwipeHook(ctx, 'right', function () { enterExiting(ctx, 'right', 800, 0, { programmatic: true }); });
+                } else if (action === 'left') {
+                    runBeforeSwipeHook(ctx, 'left', function () { enterExiting(ctx, 'left', -800, 0, { programmatic: true }); });
+                } else if (action === 'up') {
+                    runBeforeSwipeHook(ctx, 'up', function () { enterUpAction(ctx, { programmatic: true }); });
+                } else if (action === 'menu') {
                     var isOwner = ctx.card.getAttribute('data-owner') === 'true' || ctx.card.dataset.owner === 'true';
                     safeCall(ctx.options.hooks.onLongPress, ctx.card, ctx.id, isOwner);
-                } 
-                else if (action === 'voice') {
+                } else if (action === 'voice') {
                     toggleVoice(ctx);
                 }
             });
@@ -511,6 +670,7 @@
         destroy: function (card) {
             var ctx = contexts.get(card); if (!ctx) return;
             TranslateL.stop(card);
+            if (ctx.voiceTimer) { clearTimeout(ctx.voiceTimer); ctx.voiceTimer = null; }
             if (ctx.recognition) { try { ctx.recognition.stop(); } catch (e) {} ctx.recognition = null; }
             if (ctx.fallbackEl && ctx.fallbackEl.parentNode) ctx.fallbackEl.parentNode.removeChild(ctx.fallbackEl);
             card.classList.remove('translate-l-card', 'translate-l-dragging', 'translate-l-transition', 'translate-l-long-press', 'translate-l-fallback-open');
@@ -523,6 +683,7 @@
             if (ctx.longPressTimer) { clearTimeout(ctx.longPressTimer); ctx.longPressTimer = null; }
             if (ctx.rafId) { cAF(ctx.rafId); ctx.rafId = null; }
             if (ctx.pointerId != null) activeByPointer.delete(ctx.pointerId);
+            if (ctx.voiceTimer) { clearTimeout(ctx.voiceTimer); ctx.voiceTimer = null; }
             resetTransform(ctx); enterIdle(ctx);
         },
         rebind: function (container, userOptions) {
@@ -548,7 +709,9 @@
             upSwipeBehavior: 'navigate',
             hooks: {
                 onSwipeRight: function (card, id) { if (typeof window.enviarReacao === 'function') { try { var p = window.enviarReacao(id, 'amei'); if (p && p.catch) p.catch(noop); } catch (e) { console.error(e); } } },
-                onSwipeLeft: function (card, id) { if (card.getAttribute('data-owner') === 'true' && typeof window.confirmarExclusao === 'function') window.confirmarExclusao(id); },
+                // v0.2.1: swipe-left em post próprio apenas descarta o card da pilha.
+                // A exclusão de fato fica no menu de long press ("Expurgar da Fenda").
+                onSwipeLeft: function (card, id) {},
                 onSwipeUp: function (card, id) { window.location.href = 'comentarios-post.php?id=' + encodeURIComponent(id) + '#fofocar'; },
                 onLongPress: function (card, id, isOwner) { if (typeof window.mostrarMenuAcoes === 'function') window.mostrarMenuAcoes(id, isOwner, card); },
                 onBeforeLongPress: function (card, id) { if (typeof window.forcarParadaSwipe === 'function') window.forcarParadaSwipe(); },
@@ -556,7 +719,7 @@
                 onResumeMedia: function (card) { if (typeof window.retomarVideosGifDoCard === 'function') window.retomarVideosGifDoCard(card); },
                 onCardRemoved: function () { if (typeof window.abastecerPilhaFenda === 'function') window.abastecerPilhaFenda(); }
             },
-            accessibility: { labels: { right: 'Curtir', left: 'Descartar', up: 'Comentar', menu: 'Abrir menu de ações', voice: 'Ativar comandos de voz' } },
+            accessibility: { labels: { right: 'Curtir', left: 'Descartar', up: 'Comentar', menu: 'Abrir menu de ações', voice: 'Comandos de voz' } },
             voice: { enabled: true, lang: 'pt-BR' }
         };
         return deepMerge(preset, userOverrides);
@@ -574,7 +737,7 @@
                 onBeforeLongPress: function (card, id) { if (typeof window.forcarParadaSwipe === 'function') window.forcarParadaSwipe(); },
                 onCardRemoved: function () { if (typeof window.btAbastecerPilha === 'function') window.btAbastecerPilha(); }
             },
-            accessibility: { labels: { right: 'Vou', left: 'Não vou', up: 'Talvez', menu: 'Abrir menu do evento', voice: 'Ativar comandos de voz' } },
+            accessibility: { labels: { right: 'Vou', left: 'Não vou', up: 'Talvez', menu: 'Abrir menu do evento', voice: 'Comandos de voz' } },
             voice: { enabled: true, lang: 'pt-BR' }
         };
         return deepMerge(preset, userOverrides);
