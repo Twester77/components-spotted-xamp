@@ -2523,6 +2523,20 @@ window.exibirConfirmacao = function (mensagem, titulo = '⚠️ Confirmação') 
             return;
         }
 
+        if (typeof dialog.show !== 'function') {
+            dialog.show = function () {
+                this.setAttribute('open', '');
+                this.open = true;
+            };
+        }
+
+        if (typeof dialog.close !== 'function') {
+            dialog.close = function () {
+                this.removeAttribute('open');
+                this.open = false;
+            };
+        }
+
         const elementoAnterior = document.activeElement;
         document.getElementById('dialog-titulo').textContent = titulo;
         document.getElementById('dialog-mensagem').textContent = mensagem;

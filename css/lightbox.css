@@ -25,6 +25,7 @@
     padding: clamp(10px, 3vmin, 25px);
     box-sizing: border-box;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
     align-items: safe center;
@@ -51,6 +52,7 @@
     container-type: inline-size;
     container-name: lightbox-conteudo;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     animation: lightboxEntrada 0.25s ease-out;
 }
@@ -66,6 +68,7 @@
 
 /* 3. BOTÃO FECHAR (X) */
 .lightbox-fechar-btn {
+    position: -webkit-sticky;
     position: sticky;
     float: right;
     top: 10px;
@@ -231,6 +234,7 @@
     gap: clamp(10px, 2cqi, 20px);
     padding: 15px 10px;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
     scrollbar-color: #74ffff;                                      /* 🎨 ciano específico do scrollbar — cor de marca */
 }

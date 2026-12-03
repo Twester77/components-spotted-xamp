@@ -99,6 +99,7 @@
     padding: 15px;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    grid-gap: 20px;
     gap: 20px;
     max-width: 1600px;
     margin: 20px auto;
@@ -771,6 +772,7 @@ span.data-post {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-auto-rows: minmax(28px, auto);
+    grid-gap: 4px;
     gap: 4px;
     width: fit-content;
     /* Ajusta-se ao conteúdo, mas não ultrapassa o container */
@@ -959,6 +961,33 @@ span.data-post {
     gap: 12px;
 }
 
+/* IDE Copilot | 2026-12-03: Mantem espaçamento em Flexbox quando gap nao existe no Safari antigo. */
+@supports not (gap: 1px) {
+    .filtros-container > * {
+        margin: 4px;
+    }
+
+    .card-header > * + * {
+        margin-left: 8px;
+    }
+
+    .card-body > * + * {
+        margin-top: 5px;
+    }
+
+    .category-tag > * + * {
+        margin-left: 5px;
+    }
+
+    .container-pilulas-reacoes > * + * {
+        margin-left: 8px;
+    }
+
+    .footer-links > * {
+        margin: 6px;
+    }
+}
+
 .btn-reagir,
 .btn-fofocar,
 .reacao-wrapper {
@@ -1101,6 +1130,7 @@ span.data-post {
     align-items: center;
     grid-template-columns: repeat(2, minmax(70px, 100px));
     grid-template-columns: repeat(2, minmax(15cqi, 25cqi));
+    grid-gap: 15px;
     gap: 15px;
     margin-top: 5px;
     overflow: hidden;
@@ -1118,6 +1148,7 @@ span.data-post {
     grid-template-columns: repeat(2, minmax(15cqi, 26cqi));
     grid-template-rows: auto;
     border-radius: 8px;
+    grid-gap: 8px;
     gap: 8px;
     width: 100%;
     max-height: none;
@@ -1307,6 +1338,7 @@ body:not(.modo-swipe-ativo) .spotted-card .feed-gif-fallback[hidden] {
     .feed-anexos-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(80px, 1fr));
+        grid-gap: 6px;
         gap: 6px;
     }
 

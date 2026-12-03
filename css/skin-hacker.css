@@ -2055,6 +2055,27 @@
     overflow-wrap: anywhere;
 }
 
+/* IDE Copilot | 2026-12-03: Evita cortar linhas do boot em viewports de 320px. */
+@media (max-width: 320px) {
+    .boot-text {
+        width: 100%;
+        max-width: 100%;
+        padding: 0 10px;
+        box-sizing: border-box;
+    }
+
+    .boot-text p {
+        display: block;
+        max-width: 100%;
+        overflow: visible;
+        overflow-wrap: break-word;
+        word-break: break-word;
+        white-space: normal;
+        border-right: 0;
+        animation: none;
+    }
+}
+
 .bios-bar {
     height: 20px;
     border: 1px solid #0f0;

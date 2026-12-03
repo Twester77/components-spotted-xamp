@@ -13,6 +13,8 @@ planejamento
 .env*
 !.env.example
 relatorios
+relatorios/*
+!relatorios/nota-compatibilidade-iphone5c-adiada.md
 comentarios
 /css-legado
 uploads/cache-local

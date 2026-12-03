@@ -12,6 +12,7 @@
 .layout-wrapper {
     display: grid;
     grid-template-rows: auto 1fr auto;
+    height: 100vh;
     height: 100dvh;
     height: var(--app-height);
     width: 100%;
@@ -47,6 +48,7 @@
    BARRA DE AÇÕES FIXA (NOVO HEADER)
    ================================================== */
 .header-actions-fixo {
+    position: -webkit-sticky;
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -235,6 +237,7 @@
 .lista-scrollavel {
     overflow-y: auto;
     flex: 1;
+    min-height: 0;
     -webkit-overflow-scrolling: touch;
     scroll-snap-type: y mandatory;
     scroll-snap-align: start;
@@ -846,6 +849,7 @@
     line-height: 1.4;
     white-space: pre-wrap;
     word-break: break-word;
+    overflow-wrap: break-word;
     overflow-wrap: anywhere;
     width: 100%;
     margin: 0;
@@ -1313,6 +1317,7 @@ select#vibe-comentario {
    OUTROS ELEMENTOS (mantidos)
    ================================================== */
 .btn-voltar-fenda {
+    position: -webkit-sticky;
     position: sticky;
     top: 0;
     z-index: 10;
@@ -1668,6 +1673,7 @@ body.pagina-post .header-principal {
 @media (orientation: landscape) {
     .fenda-estatica-context .container-img-post {
         max-height: 100vh;
+        min-height: 100vh;
         min-height: 100dvh;
         width: 100%;
         display: flex;
@@ -1940,11 +1946,23 @@ body.pagina-post .header-principal {
     font-size: clamp(0.87rem, 2.2cqi, 1rem);
     font-weight: bold;
     flex: 1;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     /* Removemos o max-width fixo para permitir que o nome se expanda até o limite da bolha */
     max-width: fit-content;
+    max-width: 100%;
     width: 100%;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+/* IDE Copilot | 2026-12-03: Mantem identificadores longos dentro da largura do balao. */
+.comentario-item .comentario-autor,
+.comentario-item .comentario-texto {
+    max-width: 100%;
+    overflow-wrap: break-word;
     word-break: break-word;
 }
 
@@ -1954,6 +1972,7 @@ body.pagina-post .header-principal {
     /* Força sempre 2 colunas dinâmicas (50% do espaço disponível cada) */
     grid-template-columns: repeat(2, minmax(50px, 120px));
     grid-template-columns: repeat(2, minmax(12cqi, 25cqh));
+    grid-gap: 5px;
     gap: 5px;
     padding: 4px 0;
     /* SOLUÇÃO CHAVE: O container abraça estritamente o tamanho das imagens */
@@ -2058,4 +2077,74 @@ body.pagina-post .header-principal {
 
 .faixa-destaque.ativo {
     opacity: 1;
+}
+
+/* IDE Copilot | 2026-12-03: Substitui flex gap por margens no Safari antigo. */
+@supports not (gap: 1px) {
+    .header-actions-fixo > * + *,
+    .header-miniatura > * + *,
+    .miniatura-conteudo > * + * {
+        margin-left: 12px;
+    }
+
+    .miniatura-info > * + * {
+        margin-top: 2px;
+    }
+
+    .header-actions-container > * + * {
+        margin-left: 8px;
+    }
+
+    .header-action-btn > * + * {
+        margin-left: 6px;
+    }
+
+    .fenda-estatica-context .reacoes-gravadas > * {
+        margin: 3px;
+    }
+
+    .sessao-fofoca-focada > * + * {
+        margin-top: 6px;
+    }
+
+    .textarea-wrapper > * + * {
+        margin-left: 6px;
+    }
+
+    .comentario-linha > * + * {
+        margin-left: 6px;
+    }
+
+    .comentario-linha-proprio > * + * {
+        margin-left: 0;
+        margin-right: 6px;
+    }
+
+    .comentario-item > * + * {
+        margin-top: 4px;
+    }
+
+    .comentario-meta > * + * {
+        margin-left: 6px;
+    }
+
+    .comentario-rodape > * + * {
+        margin-left: 4px;
+    }
+
+    .comentario-menu-item > * + * {
+        margin-left: 10px;
+    }
+
+    .gaveta-opcoes > * + * {
+        margin-top: 8px;
+    }
+
+    .customizacao-rapida > * {
+        margin: 6px;
+    }
+
+    .btn-attach-opcao > * + * {
+        margin-left: 8px;
+    }
 }
