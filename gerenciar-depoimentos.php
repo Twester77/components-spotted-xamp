@@ -52,7 +52,7 @@ include 'includes/navbar.php';
                     // 🔥 AVATAR DO AUTOR COM FALLBACK CENTRALIZADO (substitui obterUrlImagem)
                     $avatar = obterUrlComFallback($dep['foto'] ?? null, 'uploads/ui/default_masculino.webp', $b2, true);
                     
-                    $data = date('d/m/Y H:i', strtotime($dep['data_criacao']));
+                    $data = exibirDataHoraBrasil($dep['data_criacao']);
                     $mensagem = nl2br(htmlspecialchars($dep['mensagem']));
                 ?>
                     <div class="depoimento-pendente-item" data-id="<?= $dep['id'] ?>">

@@ -310,6 +310,61 @@ $classes_finais = trim($ativar_modo_app ? "$classe_pref $classe_tema $classe_est
         </script>
     <?php endif; ?>
 
+    <?php
+    // IDE Copilot | 2026-12-03: Exibe feedbacks de sessao uma vez e preserva o estado do post inline.
+    $flash_erro_post = is_string($_SESSION['erro_post'] ?? null) ? $_SESSION['erro_post'] : '';
+    $mensagens_flash = [];
+    $chaves_flash = [
+        'erro_post' => 'erro',
+        'sucesso_post' => 'sucesso',
+        'erro_depoimento' => 'erro',
+        'sucesso_depoimento' => 'sucesso',
+        'erro_evento' => 'erro',
+        'sucesso_evento' => 'sucesso',
+        'erro_comunidade' => 'erro',
+        'sucesso_comunidade' => 'sucesso',
+    ];
+
+    foreach ($chaves_flash as $chave => $tipo) {
+        if (!isset($_SESSION[$chave])) {
+            continue;
+        }
+
+        $mensagem = $_SESSION[$chave];
+        unset($_SESSION[$chave]);
+
+        if (is_string($mensagem) && trim($mensagem) !== '') {
+            $mensagens_flash[] = [$mensagem, $tipo];
+        }
+    }
+
+    if (isset($_SESSION['toast_mensagem'])) {
+        $mensagem = $_SESSION['toast_mensagem'];
+        $tipo = $_SESSION['toast_tipo'] ?? 'info';
+        unset($_SESSION['toast_mensagem'], $_SESSION['toast_tipo']);
+
+        if (is_string($mensagem) && trim($mensagem) !== '') {
+            $tipo = in_array($tipo, ['erro', 'sucesso', 'info'], true) ? $tipo : 'info';
+            $mensagens_flash[] = [$mensagem, $tipo];
+        }
+    }
+    ?>
+
+    <?php if ($mensagens_flash): ?>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const mensagensFlash = <?php echo json_encode($mensagens_flash, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+                mensagensFlash.forEach(([mensagem, tipo], indice) => {
+                    setTimeout(() => {
+                        if (typeof window.exibirBalaoFenda === 'function') {
+                            window.exibirBalaoFenda(mensagem, tipo);
+                        }
+                    }, indice * 2800);
+                });
+            });
+        </script>
+    <?php endif; ?>
+
     <!-- ============================================================
          SUPABASE SDK E FUNÇÕES DE AUTENTICAÇÃO (GLOBAL)
          ============================================================ -->

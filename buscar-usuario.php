@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth_check.php';
+require_once __DIR__ . '/includes/upload_engine.php';
 
 // ============================================================
 // 1. VALIDAÇÃO DA BUSCA
@@ -52,14 +53,12 @@ include 'includes/navbar.php';
         <?php if (!empty($busca)): ?>
             <?php if (count($resultados) > 0): ?>
                 <?php foreach ($resultados as $user): 
-                    $foto = !empty($user['foto']) 
-                        ? "uploads/" . htmlspecialchars($user['foto'], ENT_QUOTES, 'UTF-8') 
-                        : "uploads/ui/default_masculino.webp";
+                    $foto = obterUrlComFallback($user['foto'] ?? null, 'uploads/ui/default_masculino.webp');
                 ?>
                     <a href="ver-perfil.php?user=<?php echo urlencode($user['username']); ?>" 
                        style="text-decoration: none; color: inherit;">
                         <div class="user-card">
-                            <img src="<?php echo $foto; ?>" 
+                            <img src="<?php echo htmlspecialchars($foto, ENT_QUOTES, 'UTF-8'); ?>"
                                  class="avatar-busca" 
                                  alt="Avatar de <?php echo htmlspecialchars($user['nome'], ENT_QUOTES, 'UTF-8'); ?>">
                             <div>

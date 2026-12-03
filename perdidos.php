@@ -174,7 +174,7 @@ include 'includes/bolhas.php';
                                 <small class="usuario-perdido">@<?php echo !empty($linha['username']) ? htmlspecialchars($linha['username'], ENT_QUOTES, 'UTF-8') : "Anônimo"; ?></small>
                             </span>
                             <span class="data-post">
-                                <time datetime="<?php echo date('Y-m-d', strtotime($linha['data_post'])); ?>"><?php echo date('d/m', strtotime($linha['data_post'])); ?></time>
+                                <time datetime="<?php echo exibirDataHoraBrasil($linha['data_post'], 'Y-m-d'); ?>"><?php echo exibirDataHoraBrasil($linha['data_post'], 'd/m'); ?></time>
                             </span>
                             <div style="clear: both;"></div>
                         </div>
@@ -235,62 +235,8 @@ include 'includes/bolhas.php';
 </main>
 
 <script>
-    // ============================================================
-    // 🔥 BALÃO DE FALA – DEFINIDO LOCALMENTE
-    // ============================================================
-    function exibirBalao(mensagem, tipo, elementoRef, duracao = 2500) {
-        const balaoAntigo = document.querySelector('.balao-fenda');
-        if (balaoAntigo) balaoAntigo.remove();
-
-        const balao = document.createElement('div');
-        balao.className = 'balao-fenda ' + tipo;
-
-        const icones = {
-            sucesso: '✅',
-            erro: '❌',
-            info: 'ℹ️'
-        };
-        const icone = document.createElement('span');
-        icone.className = 'balao-icone';
-        icone.textContent = icones[tipo] || '💬';
-        balao.appendChild(icone);
-
-        const texto = document.createElement('span');
-        texto.textContent = mensagem;
-        balao.appendChild(texto);
-
-        if (elementoRef) {
-            const rect = elementoRef.getBoundingClientRect();
-            let top = rect.top - 10;
-            let left = rect.left + rect.width / 2 - 50;
-            const balaoWidth = Math.min(300, window.innerWidth * 0.8);
-            if (left + balaoWidth > window.innerWidth - 20) {
-                left = window.innerWidth - balaoWidth - 20;
-            }
-            if (left < 20) left = 20;
-            if (rect.top < 60) {
-                top = rect.bottom + 10;
-            } else {
-                top = rect.top - 60;
-            }
-            balao.style.top = top + 'px';
-            balao.style.left = left + 'px';
-            balao.style.maxWidth = balaoWidth + 'px';
-        } else {
-            balao.style.top = '50%';
-            balao.style.left = '50%';
-            balao.style.transform = 'translate(-50%, -50%)';
-        }
-
-        document.body.appendChild(balao);
-
-        setTimeout(() => {
-            if (balao.parentNode) {
-                balao.style.opacity = '0';
-                setTimeout(() => balao.remove(), 300);
-            }
-        }, duracao);
-    }
+    // IDE Copilot | 2026-12-03: Usa o balao global, que ja controla o z-index das sobreposicoes.
+    const exibirBalao = (...args) => window.exibirBalaoFenda(...args);
 
     // ============================================================
     // 🔥 GERENCIADOR DE ANEXOS (4 itens)

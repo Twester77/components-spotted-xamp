@@ -149,7 +149,7 @@ while ($membro = $res->fetch_assoc()) {
     // 🔥 AVATAR COM FALLBACK CENTRALIZADO (substitui obterUrlImagem)
     $avatar = obterUrlComFallback($membro['foto'] ?? null, 'uploads/ui/default_masculino.webp', $b2, true);
     
-    $data = date('d/m/Y', strtotime($membro['data_entrada']));
+    $data = exibirDataHoraBrasil($membro['data_entrada'], 'd/m/Y');
     $is_self = ($membro['usuario_id'] == $usuario_id);
     $is_criador_alvo = ($membro['papel'] === 'criador');
     $is_banido = ($membro['status'] === 'banido');

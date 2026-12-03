@@ -202,6 +202,7 @@ function btCalcularStatus($data_evento)
     return 'agendado';
 }
 $status = btCalcularStatus($evento['data_evento']);
+$evento_data_exibicao = (new DateTime($evento['data_evento'], new DateTimeZone('America/Sao_Paulo')))->format(DateTime::ATOM);
 
 // Resposta do usuário logado
 $resposta_usuario = '';
@@ -270,7 +271,7 @@ if (empty($_SESSION['csrf_token'])) {
         <div class="bt-detalhes-meta">
             <span><i class="fas fa-map-pin"></i> <?= htmlspecialchars($evento['local'] ?? 'Local a definir') ?></span>
             <?php // Copilot (VS Code) — 2026-10-02: data_evento é armazenada como horário local, não UTC. ?>
-            <span><i class="fas fa-calendar-alt"></i> <?= date('d/m/Y H:i', strtotime($evento['data_evento'])) ?></span>
+            <span><i class="fas fa-calendar-alt"></i> <?= exibirDataHoraBrasil($evento_data_exibicao) ?></span>
             <span><i class="fas fa-user"></i> Criado por @<?= htmlspecialchars($evento['criador_username'] ?? 'Anônimo') ?></span>
         </div>
         <div class="bt-detalhes-descricao"><?= nl2br(htmlspecialchars($evento['descricao'] ?? '')) ?></div>

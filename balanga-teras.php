@@ -117,7 +117,8 @@ $stmt_com->close();
 
 <!-- Integração Protocolo translateL (Fase 2.3) -->
 <script src="<?= asset_versao('js/translateL-core.js') ?>"></script>
-<link rel="stylesheet" href="<?= asset_versao('css/translateL.css') ?>">
+<!-- IDE Copilot | 2026-12-03: Mantem o case do caminho igual ao arquivo rastreado para deploy Linux. -->
+<link rel="stylesheet" href="<?= asset_versao('css/translatel.css') ?>">
 
 <script>
     // ============================================================

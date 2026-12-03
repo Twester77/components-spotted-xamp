@@ -167,7 +167,7 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
         }
 
         // Se houver erro no formulário, mantém aberto
-        <?php if (isset($_SESSION['erro_post'])): ?>
+        <?php if (!empty($flash_erro_post) || isset($_SESSION['erro_post'])): ?>
             document.addEventListener('DOMContentLoaded', function() {
                 const conteudo = document.getElementById('postar-inline-conteudo');
                 const icon = document.getElementById('toggle-postar-icon');
@@ -202,51 +202,8 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
         window._PostAnexosInicializado = true;
         console.log('[card-postar] Primeira inicialização. Criando instância...');
 
-        // ============================================================
-        // 🔥 FUNÇÃO DO BALÃO DE FALA (contextual)
-        // ============================================================
-        function exibirBalao(mensagem, tipo, elementoRef, duracao = 2500) {
-            const balaoAntigo = document.querySelector('.balao-fenda');
-            if (balaoAntigo) balaoAntigo.remove();
-
-            const balao = document.createElement('div');
-            balao.className = 'balao-fenda ' + tipo;
-
-            const icones = {
-                sucesso: '✅',
-                erro: '❌',
-                info: 'ℹ️'
-            };
-            const icone = document.createElement('span');
-            icone.className = 'balao-icone';
-            icone.textContent = icones[tipo] || '💬';
-            balao.appendChild(icone);
-
-            const texto = document.createElement('span');
-            texto.textContent = mensagem;
-            balao.appendChild(texto);
-
-            if (elementoRef) {
-                const rect = elementoRef.getBoundingClientRect();
-                const top = rect.top - 10;
-                const left = rect.left + rect.width / 2 - 50;
-                balao.style.top = (top - 60) + 'px';
-                balao.style.left = Math.max(10, left) + 'px';
-            } else {
-                balao.style.top = '50%';
-                balao.style.left = '50%';
-                balao.style.transform = 'translate(-50%, -50%)';
-            }
-
-            document.body.appendChild(balao);
-
-            setTimeout(() => {
-                if (balao.parentNode) {
-                    balao.style.opacity = '0';
-                    setTimeout(() => balao.remove(), 300);
-                }
-            }, duracao);
-        }
+        // IDE Copilot | 2026-12-03: Usa o balao global, que ja controla o z-index das sobreposicoes.
+        const exibirBalao = (...args) => window.exibirBalaoFenda(...args);
 
         // ============================================================
         // ELEMENTOS (com verificação de existência)
@@ -281,6 +238,8 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
         // ============================================================
         const PostAnexos = {
             anexos: [],
+            // IDE Copilot | 2026-12-03: Reserva vagas enquanto a compressao assincrona esta em andamento.
+            _pendentes: 0,
             maxItems: 4,
             gridElement: gridElement,
 
@@ -291,6 +250,11 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
                     file: file ? file.name : 'N/A'
                 });
                 console.log('[PostAnexos] Estado atual:', this.anexos.map(a => a.tipo + (a.url ? ' (GIF)' : ' (IMG)')));
+
+                if (this.anexos.length + this._pendentes >= this.maxItems) {
+                    exibirBalao(`Máximo de ${this.maxItems} anexos por post.`, 'erro', btnPublicar);
+                    return false;
+                }
 
                 if (tipo === 'imagem' && file) {
                     const maxSize = 2 * 1024 * 1024;
@@ -308,6 +272,7 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
 
                     // 🔥 COMPRESSÃO: aplica se a função existir (global)
                     if (typeof window.comprimirImagemClientSide === 'function') {
+                        this._pendentes++;
                         try {
                             const blobComprimido = await window.comprimirImagemClientSide(file, 0.7, 1200, 1200);
                             const nomeBase = file.name.replace(/\.[^.]+$/, '') + '.webp';
@@ -316,7 +281,8 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
                             console.log(`[PostAnexos] Imagem comprimida: ${(file.size / 1024).toFixed(1)} KB`);
                         } catch (err) {
                             console.warn('[PostAnexos] Falha na compressão, usando original:', err);
-                            // mantém o original
+                        } finally {
+                            this._pendentes--;
                         }
                     } else {
                         console.warn('[PostAnexos] comprimirImagemClientSide não encontrada, usando original.');

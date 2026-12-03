@@ -127,43 +127,8 @@ unset($_SESSION['erro_evento']);
 </main>
 
 <script>
-    // ============================================================
-    // 🔥 BALÃO DE FALA
-    // ============================================================
-    function exibirBalao(mensagem, tipo, elementoRef, duracao = 2500) {
-        const balaoAntigo = document.querySelector('.balao-fenda');
-        if (balaoAntigo) balaoAntigo.remove();
-
-        const balao = document.createElement('div');
-        balao.className = 'balao-fenda ' + tipo;
-        const icones = { sucesso: '✅', erro: '❌', info: 'ℹ️' };
-        const icone = document.createElement('span');
-        icone.className = 'balao-icone';
-        icone.textContent = icones[tipo] || '💬';
-        balao.appendChild(icone);
-        const texto = document.createElement('span');
-        texto.textContent = mensagem;
-        balao.appendChild(texto);
-
-        if (elementoRef) {
-            const rect = elementoRef.getBoundingClientRect();
-            const top = rect.top - 10;
-            const left = rect.left + rect.width / 2 - 50;
-            balao.style.top = (top - 60) + 'px';
-            balao.style.left = Math.max(10, left) + 'px';
-        } else {
-            balao.style.top = '50%';
-            balao.style.left = '50%';
-            balao.style.transform = 'translate(-50%, -50%)';
-        }
-        document.body.appendChild(balao);
-        setTimeout(() => {
-            if (balao.parentNode) {
-                balao.style.opacity = '0';
-                setTimeout(() => balao.remove(), 300);
-            }
-        }, duracao);
-    }
+    // IDE Copilot | 2026-12-03: Usa o balao global, que ja controla o z-index das sobreposicoes.
+    const exibirBalao = (...args) => window.exibirBalaoFenda(...args);
 
     // ============================================================
     // 🔥 PRÉVIA DA CAPA
@@ -188,12 +153,14 @@ unset($_SESSION['erro_evento']);
     // ============================================================
     const EventoAnexos = {
         anexos: [],
+        // IDE Copilot | 2026-12-03: Reserva vagas enquanto a compressao assincrona esta em andamento.
+        _pendentes: 0,
         maxItems: 4,
         gridElement: document.getElementById('anexos-grid-evento'),
 
         async adicionar(file, tipo = 'imagem', url = null) {
             // 🔥 VALIDA LIMITE GLOBAL
-            if (this.anexos.length >= this.maxItems) {
+            if (this.anexos.length + this._pendentes >= this.maxItems) {
                 exibirBalao(`Limite de ${this.maxItems} anexos atingido.`, 'erro', document.getElementById('btn-criar-evento'));
                 return false;
             }
@@ -215,6 +182,7 @@ unset($_SESSION['erro_evento']);
                 // 🔥 COMPRESSÃO
                 let fileToAdd = file;
                 if (typeof window.comprimirImagemClientSide === 'function') {
+                    this._pendentes++;
                     try {
                         const blobComprimido = await window.comprimirImagemClientSide(file, 0.7, 1200, 1200);
                         const nomeBase = file.name.replace(/\.[^.]+$/, '') + '.webp';
@@ -223,6 +191,8 @@ unset($_SESSION['erro_evento']);
                         console.log(`[EventoAnexos] Imagem comprimida: ${(fileToAdd.size / 1024).toFixed(1)} KB`);
                     } catch (err) {
                         console.warn('[EventoAnexos] Falha na compressão, usando original:', err);
+                    } finally {
+                        this._pendentes--;
                     }
                 }
                 this.anexos.push({

@@ -79,7 +79,7 @@ while ($sol = $res->fetch_assoc()) {
     // 🔥 AVATAR DO SOLICITANTE COM FALLBACK CENTRALIZADO (substitui obterUrlImagem)
     $avatar = obterUrlComFallback($sol['foto'] ?? null, 'uploads/ui/default_masculino.webp', $b2, true);
     
-    $data = date('d/m/Y H:i', strtotime($sol['data_entrada']));
+    $data = exibirDataHoraBrasil($sol['data_entrada']);
     $comunidade_link = 'comunidade.php?id=' . $sol['comunidade_id'] . '#solicitacoes';
     
     echo '<div class="solicitacao-central-item" data-usuario="' . $sol['usuario_id'] . '" data-comunidade="' . $sol['comunidade_id'] . '">';

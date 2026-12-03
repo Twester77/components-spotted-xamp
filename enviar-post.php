@@ -137,7 +137,7 @@ $stmt_log_rate->close();
 // ============================================================
 // 2. CAPTURA DOS DADOS DO FORMULÁRIO
 // ============================================================
-$mensagem      = $_POST['mensagem'] ?? '';
+$mensagem      = is_string($_POST['mensagem'] ?? null) ? $_POST['mensagem'] : '';
 $categoria     = $_POST['categoria'] ?? 'anonimo';
 $subcategoria  = $_POST['subcategoria'] ?? '';
 $usuario_id    = $_SESSION['usuario_id'];
@@ -216,6 +216,58 @@ if ($comunidade_id !== null) {
         }
     }
     error_log("[enviar-post] ✅ Usuário $usuario_id validado na comunidade $comunidade_id");
+}
+
+// IDE Copilot | 2026-12-03: Valida texto e midia antes de iniciar uploads ou persistir o post.
+$tem_anexo_enviado = false;
+if (isset($_FILES['anexos']['name'], $_FILES['anexos']['error']) && is_array($_FILES['anexos']['name']) && is_array($_FILES['anexos']['error'])) {
+    foreach ($_FILES['anexos']['name'] as $indice => $nome_arquivo) {
+        if (
+            is_string($nome_arquivo) && trim($nome_arquivo) !== '' &&
+            ($_FILES['anexos']['error'][$indice] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK
+        ) {
+            $tem_anexo_enviado = true;
+            break;
+        }
+    }
+}
+
+if (
+    !$tem_anexo_enviado && isset($_FILES['imagem']) &&
+    ($_FILES['imagem']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK &&
+    is_string($_FILES['imagem']['name'] ?? null) && trim($_FILES['imagem']['name']) !== ''
+) {
+    $tem_anexo_enviado = true;
+}
+
+$gif_urls_recebidos = isset($_POST['gif_urls']) && is_array($_POST['gif_urls']) ? $_POST['gif_urls'] : [];
+$tem_gif_valido = false;
+foreach ($gif_urls_recebidos as $gif_url_recebido) {
+    if (is_string($gif_url_recebido) && validarUrlGiphy(trim($gif_url_recebido))) {
+        $tem_gif_valido = true;
+        break;
+    }
+}
+
+$erro_validacao_post = null;
+if (trim($mensagem) === '' && !$tem_anexo_enviado && !$tem_gif_valido) {
+    $erro_validacao_post = 'Escreva algo ou adicione uma imagem/GIF.';
+} elseif (mb_strlen($mensagem, 'UTF-8') > 600) {
+    $erro_validacao_post = 'O texto do post deve ter no máximo 600 caracteres.';
+}
+
+if ($erro_validacao_post !== null) {
+    if ($is_ajax) {
+        http_response_code(422);
+        ob_clean();
+        echo json_encode(['status' => 'error', 'message' => $erro_validacao_post]);
+        exit();
+    }
+
+    $_SESSION['erro_post'] = $erro_validacao_post;
+    $destino = $comunidade_id !== null ? "comunidade.php?id=$comunidade_id" : 'feed.php';
+    header("Location: " . $destino);
+    exit();
 }
 
 // ============================================================

@@ -68,7 +68,7 @@ if (!empty($_POST['honeypot'])) {
 // ============================================================
 // 3. RATE LIMITING (por IP) – com INSERT IGNORE
 // ============================================================
-$ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+$ip = obterIPReal();
 $rate_limit = 5;
 $time_window = 3600;
 

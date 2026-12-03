@@ -49,7 +49,8 @@ include 'includes/barra-busca.php';
 <?php if ($ativar_modo_app): ?>
     <!-- Integração Protocolo translateL (Fase 2.2) -->
     <script src="<?= asset_versao('js/translateL-core.js') ?>"></script>
-    <link rel="stylesheet" href="<?= asset_versao('css/translateL.css') ?>">
+    <!-- IDE Copilot | 2026-12-03: Mantem o case do caminho igual ao arquivo rastreado para deploy Linux. -->
+    <link rel="stylesheet" href="<?= asset_versao('css/translatel.css') ?>">
 <?php endif; ?>
 
 <script>

@@ -161,7 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // 2.2 CSRF Token (falha → registra tentativa)
     // ============================================================
     if (!isset($_POST['csrf_token'], $_SESSION['csrf_token']) || !hash_equals((string)$_SESSION['csrf_token'], (string)$_POST['csrf_token'])) {
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+        $ip = obterIPReal();
         registrarTentativaFalha($ip, $conn);
         http_response_code(403);
         echo json_encode(['erro' => 'Token de segurança inválido.']);
@@ -172,7 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // 2.3 Honeypot (falha → registra tentativa)
     // ============================================================
     if (!empty($_POST['honeypot'])) {
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+        $ip = obterIPReal();
         registrarTentativaFalha($ip, $conn);
         http_response_code(400);
         echo json_encode(['erro' => 'Bot detectado.']);
@@ -182,7 +182,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // ============================================================
     // 2.4 Verifica rate limit (APENAS para tentativas falhas)
     // ============================================================
-    $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    $ip = obterIPReal();
     $rate_limit = 20; // 🔥 AUMENTADO PARA 20 VOTOS POR HORA
 
     $conn->query("CREATE TABLE IF NOT EXISTS rate_limiter_avaliacoes (

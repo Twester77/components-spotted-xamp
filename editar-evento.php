@@ -236,43 +236,8 @@ include 'includes/bolhas.php';
         }
     };
 
-    // ============================================================
-    // 1. BALÃO DE FALA (contextual)
-    // ============================================================
-    function exibirBalao(mensagem, tipo, elementoRef, duracao = 2500) {
-        const balaoAntigo = document.querySelector('.balao-fenda');
-        if (balaoAntigo) balaoAntigo.remove();
-
-        const balao = document.createElement('div');
-        balao.className = 'balao-fenda ' + tipo;
-        const icones = { sucesso: '✅', erro: '❌', info: 'ℹ️' };
-        const icone = document.createElement('span');
-        icone.className = 'balao-icone';
-        icone.textContent = icones[tipo] || '💬';
-        balao.appendChild(icone);
-        const texto = document.createElement('span');
-        texto.textContent = mensagem;
-        balao.appendChild(texto);
-
-        if (elementoRef) {
-            const rect = elementoRef.getBoundingClientRect();
-            const top = rect.top - 10;
-            const left = rect.left + rect.width / 2 - 50;
-            balao.style.top = (top - 60) + 'px';
-            balao.style.left = Math.max(10, left) + 'px';
-        } else {
-            balao.style.top = '50%';
-            balao.style.left = '50%';
-            balao.style.transform = 'translate(-50%, -50%)';
-        }
-        document.body.appendChild(balao);
-        setTimeout(() => {
-            if (balao.parentNode) {
-                balao.style.opacity = '0';
-                setTimeout(() => balao.remove(), 300);
-            }
-        }, duracao);
-    }
+    // IDE Copilot | 2026-12-03: Usa o balao global, que ja controla o z-index das sobreposicoes.
+    const exibirBalao = (...args) => window.exibirBalaoFenda(...args);
 
     // ============================================================
     // 2. PRÉVIA DA CAPA
