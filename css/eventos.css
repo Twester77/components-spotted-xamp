@@ -2434,7 +2434,7 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
     }
 
     .bt-empilhado #bt-container-eventos .bt-card {
-        width: 90%;
+        width: 100%;
         max-width: 300px;
         padding: 8px;
     }
@@ -2465,7 +2465,7 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
         gap: 8px;
         min-height: 0;
         max-height: min(45vh, calc(100vh - var(--altura-estimada-header) - 30px));
-        padding: 6px 8px;
+        padding: 5px 8px;
         overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior: contain;
@@ -2510,6 +2510,7 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
     #bt-container-eventos {
         grid-template-columns: minmax(0, 1fr);
         max-width: 1100px;
+        margin: auto;
         margin-inline: auto;
     }
 

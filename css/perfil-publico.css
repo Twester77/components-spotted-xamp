@@ -2581,6 +2581,7 @@ body.modal-aberto .main-perfil-container-publico *::after {
         width: min(100%, 100%);
         max-height: none;
         overflow: visible;
+        margin: auto;
         margin-inline: auto;
     }
 
@@ -2588,6 +2589,7 @@ body.modal-aberto .main-perfil-container-publico *::after {
         width: 100%;
         max-width: 100%;
         height: auto;
+        margin: auto;
         margin-inline: auto;
         object-fit: contain;
     }

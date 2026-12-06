@@ -47,9 +47,10 @@ include 'includes/barra-busca.php';
 </div>
 
 <?php if ($ativar_modo_app): ?>
-    <!-- Integração Protocolo translateL (Fase 2.2) -->
+    <!-- Integração Protocolo translateL (v0.2.2) -->
     <script src="<?= asset_versao('js/translateL-core.js') ?>"></script>
-    <link rel="stylesheet" href="<?= asset_versao('css/translateL.css') ?>">
+    <script src="<?= asset_versao('js/translateL-voice-controller.js') ?>"></script>
+    <link rel="stylesheet" href="<?= asset_versao('css/translatel.css') ?>">
 <?php endif; ?>
 
 <script>
@@ -614,7 +615,7 @@ include 'includes/barra-busca.php';
         }, 1500);
     };
 
-   const observerModoSwipe = new MutationObserver(function(mutations) {
+    const observerModoSwipe = new MutationObserver(function(mutations) {
         mutations.forEach(function(mutation) {
             if (mutation.attributeName === 'class') {
                 if (!document.body.classList.contains('modo-swipe-ativo')) {
@@ -631,6 +632,19 @@ include 'includes/barra-busca.php';
     // ==================== INICIALIZAÇÃO ====================
     initGridLongPress();
     carregarFeedGeral(false);
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (!window.TranslateLVoiceController) return;
+        var containerFeed = feedContainer || document.querySelector('.container-feed');
+        if (!containerFeed) return;
+
+        window._fendaVoiceCtrl = new TranslateLVoiceController({
+            container: containerFeed,
+            preset: TranslateL.presets.feed(),
+            inactivityMs: 15000
+        });
+        window._fendaVoiceCtrl.attach();
+    });
 </script>
 
 <?php include 'includes/footer.php'; ?>

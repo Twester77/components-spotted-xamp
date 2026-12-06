@@ -1495,9 +1495,9 @@ body.menu-aberto .bt-card[class*="vibe-"] {
 
     body.modo-swipe-ativo .container-feed.feed-empilhado .spotted-card .reacoes-gravadas .reacao-item {
         font-size: 0.82rem;
-        font-size: clamp(0.86rem, 2.5cqi, 1.1rem);
+        font-size: clamp(0.86rem, 2.5cqi, 1.15rem);
         padding: 4px 8px;
-        padding: clamp(0.3em, 1.2cqi, 0.5em) clamp(0.5em, 1.6cqi, 0.8em);
+        padding: clamp(0.3em, 1.2cqi, 0.5em) clamp(0.5em, 1.5cqi, 0.78em);
     }
 
     @supports selector(:has(*)) {
@@ -1515,7 +1515,7 @@ body.menu-aberto .bt-card[class*="vibe-"] {
             /* 🛡️ Fallback clássico */
             width: 86vw;
             max-width: 920px;
-            min-height: 27vh;
+            min-height: 30vh;
             max-height: 85vh;
             /* 🚀 Moderno */
             width: min(86vw, 920px);
