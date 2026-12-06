@@ -1949,7 +1949,8 @@ input[type="color"]:focus-visible {
 
 /* Mantendo os inputs visíveis no escuro */
 form[action="confirma-login.php"] input[type="email"],
-form[action="confirma-login.php"] input[type="password"] {
+form[action="confirma-login.php"] input[type="password"],
+form[action="confirma-login.php"] input[type="text"] {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 187, 0, 0.288);
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
@@ -2445,6 +2446,7 @@ input[type="checkbox" i] {
 /* 4. Estilo dos Inputs para não vazarem */
 input[type="text"],
 input[type="password"],
+input[type="senha"],
 select,
 textarea {
     width: 100%;
@@ -2480,6 +2482,7 @@ textarea {
 input[type="text"]:focus-visible,
 input[type="email"]:focus-visible,
 input[type="password"]:focus-visible,
+input[type="senha"]:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 .campo-grupo input[type="text"]:focus-visible,
@@ -2864,7 +2867,9 @@ textarea[name="bio"] {
     }
 
     #form-comentario {
-        padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: 10px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    
     }
 
     .sidebar-fenda {

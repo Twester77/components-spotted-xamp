@@ -281,8 +281,8 @@ body.modal-aberto .main-perfil-container-publico *::after {
     /* fallback moderno */
     color: var(--bg-page-dark, oklch(0% 0 0));
     /* 🌅 FAGULHA – Fase 2 */
-    width: clamp(20px, 2.5cqi, 35px);
-    height: clamp(20px, 2.5cqi, 35px);
+    width: clamp(20px, 2.5cqi, 36px);
+    height: clamp(20px, 2.5cqi, 36px);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -2254,6 +2254,7 @@ body.modal-aberto .main-perfil-container-publico *::after {
     position: fixed;
     top: 0;
     left: 0;
+    inset: 0; /* substitui top/left/width/height com mais segurança */
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.65);
@@ -2262,20 +2263,23 @@ body.modal-aberto .main-perfil-container-publico *::after {
     /* 🌅 FAGULHA – Fase 2 */
     z-index: 99999;
     display: none;
-    align-items: flex-start;
+    justify-content: center;
     justify-content: safe center;
-    padding-top: 25vh;
-    padding-top: clamp(15%, 25dvh, 45%);
-    padding-left: 15px;
-    padding-right: 15px;
+    padding: 16px; 
+    padding: clamp(12px, 1.5vw, 18px);
+    overflow-y: auto;
+    touch-action: pan-y;          /* garante rolagem vertical imediata */ 
     box-sizing: border-box;
 }
 
 .modal-depoimento-content {
+    display: flex;
+    flex-direction: column;
+    margin: auto;
+    margin-block: auto;
+    margin-inline: auto;
     background: rgba(20, 20, 30, 0.92);
     /* fallback */
-    background: oklch(19.623% 0.02004 284.397 / 0.92);
-    /* fallback moderno */
     background: var(--bg-modal-content, oklch(19.623% 0.02004 284.397 / 0.92));
     /* 🌅 FAGULHA – Fase 2 */
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -2283,7 +2287,8 @@ body.modal-aberto .main-perfil-container-publico *::after {
     border: 1px solid var(--borda-media, rgba(255, 255, 255, 0.08));
     /* 🌅 FAGULHA – Fase 2 */
     border-radius: 20px;
-    max-width: 550px;
+    max-width: 600px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     width: 100%;
     max-height: 75vh;
     overflow-y: auto;
@@ -2292,7 +2297,7 @@ body.modal-aberto .main-perfil-container-publico *::after {
     box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6);
     /* 🎨 sombra específica do modal */
     animation: modalDepoimentoIn 0.25s ease-out;
-    align-self: flex-start;
+    align-self: center;
 }
 
 .modal-depoimento-content::-webkit-scrollbar {

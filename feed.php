@@ -65,7 +65,7 @@ include 'includes/barra-busca.php';
         var larguraAlvo = isLandscape ?
             Math.min(vw * 0.82, 800) :
             Math.min(vw * 0.68, 390);
-        var larguraMinima = isLandscape ? 240 : 235;
+        var larguraMinima = isLandscape ? 280 : 250;
         var cardWidth = Math.round(Math.min(larguraDisponivel, Math.max(larguraMinima, larguraAlvo)));
 
         var maxCardHeight = isLandscape ? Math.round(Math.min(vh * 0.85, 550)) : Math.round(Math.min(vh * 0.92, 700));
@@ -73,7 +73,7 @@ include 'includes/barra-busca.php';
         var cardPadding = Math.round(Math.min(32, Math.max(12, cardWidth * 0.05)));
         var fontSize = Math.max(0.9, Math.min(cardWidth / 230, 1.5));
         var fontSizeUser = Math.max(0.7, Math.min(cardWidth / 600, 0.95));
-        var fontSizeCategory = Math.max(0.82, Math.min(cardWidth / 480, 1.15));
+        var fontSizeCategory = Math.max(0.85, Math.min(cardWidth / 480, 1.4));
         var textMaxHeight = Math.round(Math.max(80, cardWidth * 0.25));
         var avatarSize = Math.round(Math.max(38, Math.min(cardWidth * 0.12, 56)));
         var innerDynamicHeight = Math.round(maxCardHeight * 0.55);
@@ -138,8 +138,8 @@ include 'includes/barra-busca.php';
             .reactions-popup-overlay.active { display: flex; }
             .reactions-popup-card {
                 background: rgba(20, 20, 32, 0.95); border: 1px solid rgba(255, 188, 0, 0.3);
-                border-radius: 28px; padding: 20px 16px 18px 16px; max-width: 500px; width: 100%;
-                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7); transform: scale(0.95) translateY(10px);
+                border-radius: 24px; padding: 20px 16px 18px 16px; max-width: 500px; width: 100%;
+                box-shadow: 0 12px 25px rgba(0, 0, 0, 0.7); transform: scale(0.95) translateY(10px);
                 animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
                 -webkit-user-select:none; -moz-user-select:none;
                 user-select: none; /* 🔥 CENTRALIZA SEM CORTAR O TOPO NO SCROLL: */
@@ -175,13 +175,13 @@ include 'includes/barra-busca.php';
             @keyframes popIn { to { transform: scale(1) translateY(0); } }
             @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-100px) scale(1.3); } }
             @media (max-width: 360px) {
-                .reactions-popup-card { max-width: 300px; padding: 14px 10px 12px 10px; border-radius: 22px; }
+                .reactions-popup-card { max-width: 300px; padding: 14px 10px 12px 10px; border-radius: 14px; }
                 .reactions-grid { grid-template-columns: repeat(4, 1fr); grid-template-rows: auto auto; gap: 2px; max-width: 260px; margin: 0 auto 12px auto; }
                 .reaction-emoji { font-size: clamp(1rem, 4vw, 1.4rem); padding: 4px 1px; border-radius: 12px; }
                 .reactions-actions .action-btn { font-size: 0.75rem; padding: 5px 8px; margin-top:5px; }
             }
             @media (max-width: 480px) {
-                .reactions-popup-card { padding: 16px 12px 14px 12px; border-radius: 22px; }
+                .reactions-popup-card { padding: 16px 12px 14px 12px; border-radius: 18px; }
                 .reaction-emoji { font-size: clamp(1.1rem, 4vw, 1.6rem); padding: 4px 1px; }
                 .plus-one-anim { font-size: 1.8rem; }
             }

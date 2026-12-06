@@ -1428,10 +1428,10 @@ body.menu-aberto .bt-card[class*="vibe-"] {
         width: -moz-fit-content;
         width: fit-content;
         /* 🛡️ Fallback clássico */
-        min-width: 42vw;
+        min-width: 50vw;
         max-width: 82vw;
         /* 🚀 Moderno */
-        min-width: clamp(240px, 42vw, 340px);
+        min-width: clamp(280px, 50vw, 380px); /* acompanha o mínimo de 280px  definido no JS */
         max-width: min(var(--card-width, 82vw), 760px, calc(100vw - 24px));
     }
 
@@ -1521,7 +1521,7 @@ body.menu-aberto .bt-card[class*="vibe-"] {
             width: min(86vw, 920px);
             max-width: min(86vw, 920px);
             height: auto;
-            min-height: 27svh;
+            min-height: 25svh;
             max-height: min(85dvh, 740px);
             overflow: hidden;
         }

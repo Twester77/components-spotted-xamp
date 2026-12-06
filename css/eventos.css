@@ -1373,7 +1373,7 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
     scrollbar-width: thin;
     justify-content: center;
     justify-content: safe center;
-    scrollbar-color: #70cde4;
+    scrollbar-color: #70cde4 #1a1a1a;
     scroll-behavior: smooth;
 }
 
@@ -1407,15 +1407,15 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
     border-radius: 12px;
     padding: 10px 14px;
     margin-bottom: 15px;
-    border-left: 3px solid var(--bt-dourado, #ffbc00);            /* fallback */
-    border-left: 3px solid var(--texto-dourado, var(--bt-dourado, #ffbc00)); /* 🐚 FAROL – Fase 2 */
+    border: 2px solid rgba(255, 255, 255, 0.02);
+    border-left: 2px solid #ffbc00;            /* fallback */
+    border-left: 2px solid var(--bt-dourado, #ffbc00); /* 🐚 FAROL – Fase 2 */
     transition: background 0.2s;
 }
 
 .bt-comentario-item:hover {
     background: rgba(255, 255, 255, 0.12);                       /* fallback local */
-    background: var(--bg-input-hover, rgba(255, 255, 255, 0.12)); 
-
+    background: var(--bg-input-hover, rgba(255, 255, 255, 0.14)); 
 }
 
 .bt-comentario-meta {
@@ -1442,15 +1442,16 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
     display: flex;
     align-items: center;
     flex-shrink: 0;
-    border: 1px solid var(--bt-borda-sutil);
+    border: 2px solid rgba(255, 188, 0, 0.3);                      /* fallback */
+    border: 1px solid var(--bt-borda-sutil);                      /* 🐚 FAROL – Fase 2 */
 }
 
 .bt-comentario-autor {
     font-weight: 600;
-    color: var(--bt-dourado);                                     /* fallback */
+    color: #ffbc00;                                     /* fallback */
     color: var(--texto-dourado, var(--bt-dourado, #ffbc00));      /* 🐚 FAROL – Fase 2 */
-    font-size: 0.85rem;
-    font-size: clamp(0.8rem, 1.5vw, 1.05rem);
+    font-size: 0.86rem;
+    font-size: clamp(0.82rem, 1.5vw, 1.05rem);
 }
 
 .bt-comentario-data {
@@ -1484,7 +1485,8 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
 /* Formulário de comentário (página de detalhes) */
 .bt-form-comentario {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
+    vertical-align: middle;
     gap: 10px;
     max-width: 650px;
     resize: vertical;
@@ -1500,7 +1502,8 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
 }
 
 #bt-form-comentario {
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: 8px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
 }
 
 .bt-textarea-container {
@@ -1509,7 +1512,8 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
 
 .bt-textarea-chat {
     width: 100%;
-    padding: 8px 0;
+    padding: 8px 16px;
+    align-items: center;
     background: transparent;
     border: none;
     color: #fff;                                                  /* fallback */
@@ -2382,7 +2386,7 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
     }
 
     .bt-btn-enviar {
-        background: #ffbc00;
+        background: #ffa600;
     }
 }
 
