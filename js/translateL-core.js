@@ -1,8 +1,8 @@
 /* ============================================================================
  * translateL-core.js — Protocolo translateL (Swipe Acessível)
  * ============================================================================
- * Versão:    0.2.2 (Fase 3.2 — API de Controlador Externo, voiceLock e Global Live)
- * Branch:    feature/translateL-v0.2.2
+ * Versão:    0.2.3 (Fase 3.3 — Sinônimos Genéricos e getTopManagedCard)
+ * Branch:    feature/translateL-v0.2.3
  * Spec:      docs/arquitetura.md, docs/api.md, docs/acessibilidade.md
  *
  * 🎯 FILOSOFIA:
@@ -10,18 +10,20 @@
  * revelado por CSS puro (:focus-within). O hook onBeforeSwipe permite que o
  * consumidor decida (síncrona ou assincronamente) se uma saída deve prosseguir.
  *
- * 🐚 LEGADO (v0.2.1 → v0.2.2):
- *   - API pública para VoiceController: getState, getTopIdleCard, emit,
- *     parseVoiceCommand, getDefaults, announceGlobal, voiceLock
+ * 🐚 LEGADO (v0.2.1 → v0.2.3):
+ *   - API pública para VoiceController: getState, getTopManagedCard,
+ *     getTopIdleCard, emit, parseVoiceCommand, getDefaults, announceGlobal,
+ *     voiceLock
  *   - voiceLock(true) encerra recognitions individuais ativos (_stopVoiceIfActive)
  *   - onSwipeCancelled + evento 'translate-l-swipe-cancelled' (bubbles: true)
  *   - accessibility.labels aceita string ou função label(card)
+ *   - DEFAULTS.voice.commands ampliado com aliases agnósticos de navegação
  * ============================================================================ */
 
 (function (global) {
     'use strict';
 
-    var VERSION = '0.2.2';
+    var VERSION = '0.2.3';
 
     var STATE = {
         IDLE: 'IDLE', PRESSING: 'PRESSING', DRAGGING: 'DRAGGING',
@@ -56,10 +58,24 @@
         voice: {
             enabled: false, lang: 'pt-BR',
             commands: {
-                right: ['amei', 'curtir', 'like', 'gostei', 'direita', 'laiq', 'lik', 'coracao', 'coração'],
-                left: ['descartar', 'passar', 'proximo', 'próximo', 'nao', 'não', 'esquerda', 'now', 'nou', 'no', 'not'],
-                up: ['comentar', 'fofocar', 'abrir comentarios', 'abrir comentários', 'cima', 'acima', 'sima', 'cimah'],
-                menu: ['menu', 'opcoes', 'opções', 'acoes', 'ações', 'segurar', 'long press']
+                right: [
+                    'amei', 'curtir', 'like', 'gostei', 'direita', 'laiq', 'lik',
+                    'coracao', 'coração', 'aprovar', 'aceitar'
+                ],
+                left: [
+                    'descartar', 'passar', 'proximo', 'próximo', 'nao', 'não',
+                    'esquerda', 'now', 'nou', 'no', 'not',
+                    'remover', 'tirar', 'excluir'
+                ],
+                up: [
+                    'comentar', 'fofocar', 'abrir comentarios', 'abrir comentários',
+                    'ver comentarios', 'ver comentários',
+                    'cima', 'acima', 'sima', 'cimah'
+                ],
+                menu: [
+                    'menu', 'opcoes', 'opções', 'acoes', 'ações', 'segurar', 'long press',
+                    'mais opcoes', 'mais opções'
+                ]
             }
         }
     };
@@ -774,6 +790,9 @@
         getState: function (card) {
             var ctx = contexts.get(card);
             return ctx ? ctx.state : null;
+        },
+        getTopManagedCard: function (container) {
+            return getTopManagedCard(container);
         },
         getTopIdleCard: function (container) {
             if (!container) return null;

@@ -1,8 +1,8 @@
 /* ============================================================================
  * translateL-voice-controller.js — Controlador da Pilha Ativa
  * ============================================================================
- * Versão:    1.0 (companion da v0.2.2 — com hotfix B3 de pilha vazia)
- * Branch:    feature/translateL-v0.2.2
+ * Versão:    1.1 (companion da v0.2.3 — P1/P2/P3 + adendos Djê/Pylo)
+ * Branch:    feature/translateL-v0.2.3
  * Spec:      docs/api.md §Controller, docs/acessibilidade.md §Voice Controller
  *
  * 🎯 FILOSOFIA:
@@ -12,13 +12,14 @@
  * swipe ou por inatividade (15s padrão). Respeita echo do TTS do TalkBack.
  * Quando a pilha esvazia, oferece recarga por voz e devolve o foco ao radar.
  *
- * 🐚 COMO USAR:
- *   var ctrl = new TranslateLVoiceController({
- *       container: document.querySelector('.container-feed'),
- *       preset: TranslateL.presets.feed(),
- *       inactivityMs: 15000
- *   });
- *   ctrl.attach();
+ * 🐚 v0.2.3:
+ *   - P1: botão flutuante sobe dinamicamente quando o card gerenciado focado
+ *         exibe .translate-l-fallback (getBoundingClientRect + CSS var,
+ *         clamp 24..innerHeight-64)
+ *   - P2: _hasOpenDialog() estrito (dialog[open] + role dialog/alertdialog
+ *         com aria-modal). Guard no _onEnd. MutationObserver expandido.
+ *   - P3: disarmAliases (sem "parar"), reloadAliases expandido, echo tokens
+ *         protegendo os labels do próprio botão e limpeza de pontuação.
  * ============================================================================ */
 
 (function (global) {
@@ -40,9 +41,22 @@
         echoTokens: [
             'ativado', 'desativado', 'comandos de voz',
             'interruptor', 'interruptor, ativado', 'interruptor, desativado',
-            'comandos de voz, interruptor, ativado', 'comandos de voz, interruptor, desativado'
+            'comandos de voz, interruptor, ativado', 'comandos de voz, interruptor, desativado',
+            'navegacao por voz', 'navegação por voz',
+            'parar navegacao', 'parar navegação',
+            'parar navegacao botao', 'parar navegacao, botao',
+            'parar navegacao interruptor', 'parar navegacao, interruptor'
         ],
-        reloadAliases: ['recarregar', 'atualizar', 'mais', 'mais cards', 'novos cards', 'carregar mais', 'buscar mais'],
+        reloadAliases: [
+            'recarregar', 'atualizar', 'mais', 'mais cards', 'novos cards',
+            'carregar mais', 'buscar mais',
+            'recarregar pilha', 'reload', 'dar reload', 'confirmar reload',
+            'reempilhar', 'encher pilha'
+        ],
+        disarmAliases: [
+            'desativar voz', 'parar navegacao', 'parar navegação',
+            'desligar microfone', 'fechar microfone'
+        ],
         reloadPollIntervalMs: 200,
         reloadPollMaxAttempts: 30,
         buttonSelector: null,
@@ -73,13 +87,18 @@
         this.recognition = null;
         this.inactivityTimer = null;
         this.reloadCheckInterval = null;
+        this.mutationDebounce = null;
+        this.resizeDebounce = null;
         this.armTimestamp = 0;
         this.observer = null;
         this.button = null;
         this.emptyStackAnnounced = false;
-        this._onBodyClassChange = this._onBodyClassChange.bind(this);
+        this._lastDisarmReason = null;
+        this._onMutation = this._onMutation.bind(this);
         this._onButtonClick = this._onButtonClick.bind(this);
         this._onSwipeCancelled = this._onSwipeCancelled.bind(this);
+        this._onDocumentFocusChange = this._onDocumentFocusChange.bind(this);
+        this._onResize = this._onResize.bind(this);
     }
 
     VoiceController.prototype.attach = function () {
@@ -93,12 +112,22 @@
         }
         this._attachButton();
         this.opts.container.addEventListener('translate-l-swipe-cancelled', this._onSwipeCancelled);
+        document.addEventListener('focusin', this._onDocumentFocusChange, true);
+        document.addEventListener('focusout', this._onDocumentFocusChange, true);
+        global.addEventListener('resize', this._onResize);
+        global.addEventListener('orientationchange', this._onResize);
+
         if (typeof MutationObserver === 'function') {
-            this.observer = new MutationObserver(this._onBodyClassChange);
-            this.observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+            this.observer = new MutationObserver(this._onMutation);
+            this.observer.observe(document.body, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['open', 'aria-modal', 'aria-hidden', 'hidden', 'inert', 'style', 'class']
+            });
         }
         this._syncButtonVisibility();
-        console.info('[voiceController] v1.0 anexado.');
+        console.info('[voiceController] v1.1 anexado.');
         return true;
     };
 
@@ -132,6 +161,7 @@
         this.state = STATE.ON;
         this.armTimestamp = Date.now();
         this.emptyStackAnnounced = false;
+        this._lastDisarmReason = null;
         this._resetInactivity();
 
         try {
@@ -155,6 +185,7 @@
     VoiceController.prototype.disarm = function (reason) {
         if (this.state !== STATE.ON) return;
         this.state = STATE.OFF;
+        this._lastDisarmReason = reason || 'manual';
         this._clearTimers();
         if (this.recognition) {
             try { this.recognition.stop(); } catch (e) {}
@@ -182,6 +213,16 @@
         if (this.opts.container && this._onSwipeCancelled) {
             try { this.opts.container.removeEventListener('translate-l-swipe-cancelled', this._onSwipeCancelled); } catch (e) {}
         }
+        try {
+            document.removeEventListener('focusin', this._onDocumentFocusChange, true);
+            document.removeEventListener('focusout', this._onDocumentFocusChange, true);
+            global.removeEventListener('resize', this._onResize);
+            global.removeEventListener('orientationchange', this._onResize);
+        } catch (e) {}
+        if (this.mutationDebounce) { clearTimeout(this.mutationDebounce); this.mutationDebounce = null; }
+        if (this.resizeDebounce) { clearTimeout(this.resizeDebounce); this.resizeDebounce = null; }
+        if (document.body) document.body.classList.remove('translate-l-fallback-visible');
+        if (document.documentElement) document.documentElement.style.removeProperty('--translate-l-voice-btn-bottom');
         if (this.button) {
             this.button.removeEventListener('click', this._onButtonClick);
             if (this.button.parentNode) this.button.parentNode.removeChild(this.button);
@@ -208,14 +249,17 @@
         btn.setAttribute('aria-label', this.opts.buttonLabelOff);
         btn.textContent = this.opts.buttonLabelOff;
         btn.style.cssText = [
-            'position:fixed', 'bottom:24px', 'right:18px', 'z-index:9999',
+            'position:fixed',
+            'bottom:var(--translate-l-voice-btn-bottom, 24px)',
+            'right:18px', 'z-index:9999',
             'display:none', 'align-items:center', 'gap:6px',
             'padding:10px 16px', 'border-radius:24px',
             'border:1px solid #ffd900', 'background:rgba(24, 24, 36, 0.96)',
             'color:#fff', 'font-family:inherit', 'font-size:0.92rem',
             'font-size:clamp(0.88rem, 2cqi, 1.2rem)',
             'font-weight:600', 'cursor:pointer',
-            'box-shadow:0 4px 16px rgba(0,0,0,0.5)'
+            'box-shadow:0 4px 16px rgba(0,0,0,0.5)',
+            'transition:bottom 0.2s ease'
         ].join(';');
         btn.addEventListener('click', this._onButtonClick);
         document.body.appendChild(btn);
@@ -242,21 +286,107 @@
         if (!visible && this.state === STATE.ON) this.disarm('modo-swipe desativado');
     };
 
-    VoiceController.prototype._onBodyClassChange = function () {
-        this._syncButtonVisibility();
+    // P2 (v0.2.3): MutationObserver com debounce de 100ms.
+    VoiceController.prototype._onMutation = function () {
+        var self = this;
+        if (this.mutationDebounce) clearTimeout(this.mutationDebounce);
+        this.mutationDebounce = setTimeout(function () {
+            self.mutationDebounce = null;
+            self._syncButtonVisibility();
+            if (self.state === STATE.ON && !self._isContextAllowed()) {
+                self.disarm('dialogo-aberto');
+            }
+        }, 100);
+    };
+
+    // P1 (v0.2.3 + adendo Djê): localiza .translate-l-fallback visível do card gerenciado atualmente focado.
+    VoiceController.prototype._findVisibleFallback = function () {
+        var el = document.activeElement;
+        var managedCard = null;
+        while (el && el !== document.body && el !== document.documentElement) {
+            if (typeof TranslateL.getState === 'function' && TranslateL.getState(el) !== null) {
+                managedCard = el;
+                break;
+            }
+            el = el.parentElement;
+        }
+        if (!managedCard) return null;
+        var fallback = managedCard.querySelector('.translate-l-fallback');
+        if (!fallback || fallback.getClientRects().length === 0) return null;
+        return fallback;
+    };
+
+    // P1 (v0.2.3): observa foco no card gerenciado para ajustar posição do botão flutuante.
+    VoiceController.prototype._onDocumentFocusChange = function () {
+        var self = this;
+        setTimeout(function () {
+            var fallback = self._findVisibleFallback();
+            if (fallback) document.body.classList.add('translate-l-fallback-visible');
+            else document.body.classList.remove('translate-l-fallback-visible');
+            self._updateVoiceBtnBottom();
+        }, 0);
+    };
+
+    // P1 (v0.2.3): recalcula --translate-l-voice-btn-bottom em resize/orientation.
+    VoiceController.prototype._onResize = function () {
+        var self = this;
+        if (this.resizeDebounce) clearTimeout(this.resizeDebounce);
+        this.resizeDebounce = setTimeout(function () {
+            self.resizeDebounce = null;
+            self._updateVoiceBtnBottom();
+        }, 100);
+    };
+
+    // P1 (v0.2.3): calcula bottom dinâmico a partir do fallback visível no card focado.
+    VoiceController.prototype._updateVoiceBtnBottom = function () {
+        if (!this.button) return;
+        var root = document.documentElement;
+        if (!root) return;
+        var fallback = this._findVisibleFallback();
+        if (!fallback) {
+            root.style.removeProperty('--translate-l-voice-btn-bottom');
+            return;
+        }
+        var rect = fallback.getBoundingClientRect();
+        var distance = global.innerHeight - rect.top + 12;
+        var minBottom = 24;
+        var maxBottom = Math.max(minBottom, global.innerHeight - 64);
+        var bottomValue = Math.max(minBottom, Math.min(distance, maxBottom));
+        root.style.setProperty('--translate-l-voice-btn-bottom', bottomValue + 'px');
     };
 
     VoiceController.prototype._onSwipeCancelled = function () {
         this.emptyStackAnnounced = false;
+        // N3 (v0.2.3): se o último motivo de disarm foi diálogo aberto,
+        // não duplicar o anúncio "Ação cancelada." logo após "desativada".
+        if (this._lastDisarmReason === 'dialogo-aberto') {
+            this._lastDisarmReason = null;
+            return;
+        }
         TranslateL.announceGlobal('Ação cancelada.');
+    };
+
+    // P2 (v0.2.3): filtro estrito — só dialog[open] + role dialog/alertdialog aria-modal.
+    // role="alert" e role="status" ficam de fora (evita falso positivo com toasts).
+    VoiceController.prototype._hasOpenDialog = function () {
+        var dialogs = document.querySelectorAll(
+            'dialog[open], [role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]'
+        );
+        for (var i = 0; i < dialogs.length; i++) {
+            var el = dialogs[i];
+            if (el.closest && el.closest('[inert], [hidden], [aria-hidden="true"]')) continue;
+            var cs = global.getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+            return true;
+        }
+        return false;
     };
 
     VoiceController.prototype._isContextAllowed = function () {
         if (!document.body.classList.contains('modo-swipe-ativo')) return false;
         if (document.body.classList.contains('modal-aberto')) return false;
         if (global._modalAberto) return false;
-        var dlg = document.getElementById('dialog-confirmacao');
-        if (dlg && dlg.open) return false;
+        if (this._hasOpenDialog()) return false;
         return true;
     };
 
@@ -298,13 +428,19 @@
                 var transcript = String(alt.transcript).trim();
                 var norm = this._normalize(transcript);
 
+                // 1. Echo window (1000ms após arm()).
                 if (Date.now() - this.armTimestamp < this.opts.echoWindowMs && this._isEcho(norm)) {
                     console.info('[voiceController] eco ignorado:', transcript);
                     continue;
                 }
 
-                // v0.2.2 hotfix (B3): se a pilha está vazia, qualquer comando que não seja
-                // reload cai em "empty stack mode"; reload dispara na primeira tentativa.
+                // 2. Disarm por voz (prioridade máxima — desliga mesmo com pilha vazia).
+                if (this._isDisarmAlias(norm)) {
+                    this.disarm('comando-voz');
+                    return;
+                }
+
+                // 3. Empty stack: reload de primeira ou "pilha encerrada".
                 if (this._countManagedCards() === 0) {
                     if (this._isReloadAlias(norm)) {
                         if (!this.emptyStackAnnounced) {
@@ -318,6 +454,7 @@
                     return;
                 }
 
+                // 4. Comando normal de navegação.
                 var action = parseFn.call(null, transcript, commands);
                 if (action) {
                     this._dispatch(action, transcript);
@@ -332,11 +469,16 @@
         if (!container) return;
 
         var topCard = null;
-        for (var i = 0; i < container.children.length; i++) {
-            var el = container.children[i];
-            if (TranslateL.getState(el) !== null) {
-                topCard = el;
-                break;
+        if (typeof TranslateL.getTopManagedCard === 'function') {
+            topCard = TranslateL.getTopManagedCard(container);
+        }
+        if (!topCard) {
+            for (var i = 0; i < container.children.length; i++) {
+                var el = container.children[i];
+                if (TranslateL.getState(el) !== null) {
+                    topCard = el;
+                    break;
+                }
             }
         }
 
@@ -447,13 +589,21 @@
         return false;
     };
 
+    VoiceController.prototype._isDisarmAlias = function (norm) {
+        if (!norm) return false;
+        for (var i = 0; i < this.opts.disarmAliases.length; i++) {
+            if (this._normalize(this.opts.disarmAliases[i]) === norm) return true;
+        }
+        return false;
+    };
+
     VoiceController.prototype._normalize = function (str) {
         if (!str) return '';
         var s = String(str).toLowerCase().trim();
         if (s.normalize) {
             try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
         }
-        return s;
+        return s.replace(/[^\w\s-]/g, ' ').replace(/\s+/g, ' ').trim();
     };
 
     VoiceController.prototype._isEcho = function (norm) {
@@ -485,7 +635,12 @@
         var self = this;
         if (this.state !== STATE.ON) return;
         setTimeout(function () {
-            if (self.state === STATE.ON && self.recognition) {
+            if (self.state !== STATE.ON) return;
+            if (!self._isContextAllowed()) {
+                self.disarm('contexto-bloqueado');
+                return;
+            }
+            if (self.recognition) {
                 try { self.recognition.start(); } catch (e) {
                     self.disarm('rearme falhou');
                 }

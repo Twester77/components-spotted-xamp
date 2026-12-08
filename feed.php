@@ -47,7 +47,7 @@ include 'includes/barra-busca.php';
 </div>
 
 <?php if ($ativar_modo_app): ?>
-    <!-- Integração Protocolo translateL (v0.2.2) -->
+    <!-- Integração Protocolo translateL (v0.2.3) -->
     <script src="<?= asset_versao('js/translateL-core.js') ?>"></script>
     <script src="<?= asset_versao('js/translateL-voice-controller.js') ?>"></script>
     <link rel="stylesheet" href="<?= asset_versao('css/translatel.css') ?>">
@@ -450,6 +450,34 @@ include 'includes/barra-busca.php';
     const btnLoad = document.getElementById('btn-load-more');
     const feedContainer = document.querySelector('.container-feed');
 
+    // v0.2.3 — vocabulário contextual da Fenda (deepMerge substitui arrays; manter defaults + extras).
+    const presetFeedFenda = window.TranslateL ? TranslateL.presets.feed({
+        voice: {
+            commands: {
+                right: [
+                    'amei', 'curtir', 'like', 'gostei', 'direita', 'laiq', 'lik',
+                    'coracao', 'coração', 'aprovar', 'aceitar'
+                ],
+                left: [
+                    'descartar', 'passar', 'proximo', 'próximo', 'nao', 'não',
+                    'esquerda', 'now', 'nou', 'no', 'not',
+                    'remover', 'tirar', 'excluir',
+                    'remover da pilha', 'tirar da pilha'
+                ],
+                up: [
+                    'comentar', 'fofocar', 'abrir comentarios', 'abrir comentários',
+                    'ver comentarios', 'ver comentários',
+                    'cima', 'acima', 'sima', 'cimah'
+                ],
+                menu: [
+                    'menu', 'opcoes', 'opções', 'acoes', 'ações', 'segurar', 'long press',
+                    'mais opcoes', 'mais opções',
+                    'expurgar'
+                ]
+            }
+        }
+    }) : null;
+
     function carregarFeedGeral(reset = false) {
         if (loadingMore) return;
         loadingMore = true;
@@ -497,7 +525,7 @@ include 'includes/barra-busca.php';
                         feedContainer.insertAdjacentHTML('beforeend', data);
 
                         if (typeof window.inicializarVideosGifFeed === 'function') window.inicializarVideosGifFeed(feedContainer);
-                        if (window.TranslateL) TranslateL.rebind(feedContainer, TranslateL.presets.feed());
+                        if (window.TranslateL) TranslateL.rebind(feedContainer, presetFeedFenda);
                         if (typeof configurarPosts === 'function' && !document.body.classList.contains('modo-swipe-ativo')) configurarPosts();
 
                         const novosCards = Array.from(feedContainer.children).slice(qtdAntes);
@@ -640,7 +668,13 @@ include 'includes/barra-busca.php';
 
         window._fendaVoiceCtrl = new TranslateLVoiceController({
             container: containerFeed,
-            preset: TranslateL.presets.feed(),
+            preset: presetFeedFenda,
+            reloadAliases: [
+                'recarregar', 'atualizar', 'mais', 'mais cards', 'novos cards',
+                'carregar mais', 'buscar mais', 'recarregar pilha', 'reload',
+                'dar reload', 'confirmar reload', 'reempilhar', 'encher pilha',
+                'radar de maracutaia'
+            ],
             inactivityMs: 15000
         });
         window._fendaVoiceCtrl.attach();

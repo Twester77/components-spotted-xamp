@@ -2,9 +2,9 @@
  * translateL.css — Protocolo translateL (Swipe Acessível)
  * ============================================================================
  *
- * Versão:  0.2.0
+ * Versão:  0.2.3
  * Spec:    docs/acessibilidade.md §2-§3, docs/compatibilidade.md §3
- * Autor:   Instância Concha
+ * Autor:   Instância Concha (atualizado na v0.2.3)
  *
  * Estratégia de 3 camadas (docs/arquitetura.md §3):
  *   Camada 1 — Gating de input (física do navegador, não estética)
@@ -86,7 +86,7 @@
     -moz-user-select: none;
     user-select: none;
     touch-action: none;
-    -webkit-touch-callout:none;
+    -webkit-touch-callout: none;
     -webkit-user-drag: none;
     animation: translateLShimmer 0.6s infinite ease-in-out;
 }
@@ -245,4 +245,20 @@
 @keyframes translateLVoicePulse {
     0%, 100% { box-shadow: 0 0 0 0 rgba(255, 75, 75, 0.4); }
     50%      { box-shadow: 0 0 0 6px rgba(255, 75, 75, 0); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+ * CONTROLADOR DE VOZ FLUTUANTE (v0.2.3 — P1)
+ * ═══════════════════════════════════════════════════════════════════ */
+
+/* Sobe dinamicamente via --translate-l-voice-btn-bottom quando .translate-l-fallback abre */
+.translate-l-voice-controller-btn {
+    bottom: var(--translate-l-voice-btn-bottom, 24px);
+    transition: bottom 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .translate-l-voice-controller-btn {
+        transition: none !important;
+    }
 }
