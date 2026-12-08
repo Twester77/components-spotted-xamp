@@ -1709,8 +1709,8 @@ form[action="confirma-login.php"] .input-senha-wrapper .senha-container input#se
 }
 
 .area-texto-vivo:focus-within {
-    border-color: var(--dourado, #ffbc00);                          /* fallback */
-    border-color: var(--texto-dourado, var(--dourado, #ffbc00));   /* 🌅 FAGULHA – Fase 2 */
+    border-color:  #ff9900;    /* fallback */
+    border-color: var(--cor-principal-laranja, #ff9900);   /* 🌅 FAGULHA – Fase 2 */
 }
 
 #mensagem-vivo {
@@ -1735,6 +1735,7 @@ form[action="confirma-login.php"] .input-senha-wrapper .senha-container input#se
 
 #mensagem-vivo::placeholder {
     color: #a1a1a1;                                                 /* 🎨 cinza-placeholder específico */
+    COLOR: var(--texto-terciario, #a1a1a1);                           /* 🌅 FAGULHA – Fase 2 */
     font-style: italic;
 }
 
@@ -1826,6 +1827,17 @@ form[action="confirma-login.php"] .input-senha-wrapper .senha-container input#se
     border-color: var(--dourado, #ffbc00);                          /* fallback */
     border-color: var(--texto-dourado, var(--dourado, #ffbc00));   /* 🌅 FAGULHA – Fase 2 */
     background-color: rgba(255, 188, 0, 0.04);                      /* 🎨 dourado com alpha específico */
+}
+
+.campo-categoria-vivo select:focus-visible {
+    outline: 3px solid var(--texto-dourado, #ffbc00);
+    outline-offset: 3px;
+    border-color: var(--texto-dourado, #ffbc00);
+}
+
+#modal-postar-fenda.modal-postar-foco-visivel :focus {
+    outline: 3px solid var(--texto-dourado, #ffbc00);
+    outline-offset: 3px;
 }
 
 .campo-categoria-vivo select option {
@@ -1937,6 +1949,12 @@ form[action="confirma-login.php"] .input-senha-wrapper .senha-container input#se
     color: oklch(75.332% 0.17358 60.488);                          /* fallback moderno */
     color: var(--cor-principal-laranja, oklch(75.332% 0.17358 60.488)); /* 🌅 FAGULHA – Fase 2 */
     transform: scale(1.03);
+}
+
+#form-perdidos .acoes-esquerda label[for="imagem-perdidos"]:focus-visible {
+    outline: 2px solid #ffbc00;
+    outline: 2px solid var(--texto-dourado, #ffbc00);
+    outline-offset: 3px;
 }
 
 .btn-acao-vivo i {

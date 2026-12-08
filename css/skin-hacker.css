@@ -207,6 +207,7 @@
     transform: scale(1.15);
     /* Texto branco para o emoji brilhar */
     color: #fff;
+
 }
 
 /* 4. O POPUP GRANDE (Long Press) */
@@ -214,7 +215,7 @@
     position: relative;
     border: 1px solid var(--hacker-green);
     background: #031403;
-    box-shadow: 0 0 10px rgba(0, 255, 65, 0.2);
+    box-shadow: 0 0 8px rgba(0, 255, 65, 0.2);
     overflow: hidden;
 }
 
@@ -281,7 +282,7 @@
     border-right: 1px dashed color-mix(in srgb, var(--glass-bg, var(--hacker-green)) 18%, transparent) !important;
     border-left: 1px dashed color-mix(in srgb, var(--glass-bg, var(--hacker-green)) 18%, transparent) !important;
     border-radius: 8px ;
-    box-shadow:none;
+    box-shadow: none;
 }
 
 /* Moldura inferior padrão */
@@ -293,13 +294,14 @@
     gap: 0.3em;
     width: 100%;
     min-width: 0;
+    line-height: 1.25;
     color: var(--hacker-green);
     font-size: 0.85rem;
-    line-height: 1.25;
-    font: clamp(0.82rem, 3.6cqi, 1rem)/1.2 var(--hacker-font, monospace);
+    font: clamp(0.82rem, 3.6cqi, 1rem)/1.25 var(--hacker-font, monospace);
+    font-weight: 600;
     white-space: nowrap;
 }
-
+ 
 [data-theme="hacker"] .spotted-card .hacker-card-terminal-frame{
     margin-bottom: 0.45rem;
 
@@ -342,16 +344,15 @@
 }
 
 
-
 [data-theme="hacker"] .spotted-card.perdidos .hacker-card-terminal-label::before {
     content: "[ PROTOCOLO: GET_$ITEM ]";
     color: #fcf809;
 }
+
 [data-theme="hacker"] .spotted-card.perdidos .hacker-card-terminal-corner,
 [data-theme="hacker"] .spotted-card.perdidos  .hacker-card-terminal-rule {
     color: #fcf809;
 }
-
 
 
 [data-theme="hacker"] .spotted-card.tenho-ranco .hacker-card-terminal-label::before {
@@ -386,21 +387,21 @@
 
 [data-theme="hacker"] .spotted-card.academico .hacker-card-terminal-label::before {
     content: "[ ARQUIVO_CIENTÍFICO ]";
-    color: #b00bda;
+    color: #cf0fffcf;
 }
 [data-theme="hacker"] .spotted-card.academico .hacker-card-terminal-corner,
 [data-theme="hacker"] .spotted-card.academico .hacker-card-terminal-rule {
-    color: #b00bda;
+    color: #cf0fffcf;
 }
 
 
 [data-theme="hacker"] .spotted-card.caronas .hacker-card-terminal-label::before {
     content: "[ CARONAS: SELECT * FROM unifev ]";
-    color: #969dc4;
+    color: #aab1da;
 }
 [data-theme="hacker"] .spotted-card.caronas  .hacker-card-terminal-corner,
 [data-theme="hacker"] .spotted-card.caronas  .hacker-card-terminal-rule {
-    color: #969dc4;
+    color: #aab1da;
 }
 
 
@@ -417,11 +418,11 @@
 
 [data-theme="hacker"] .spotted-card.comunidade .hacker-card-terminal-label::before {
     content: "[ COMMUNITY_LINK ]";
-    color: #ffffffbe;
+    color: #ffffffc0;
 }
 [data-theme="hacker"] .spotted-card.comunidade  .hacker-card-terminal-corner,
 [data-theme="hacker"] .spotted-card.comunidade  .hacker-card-terminal-rule {
-    color: #ffffffbe;
+    color: #ffffffc0;
 }
 
 

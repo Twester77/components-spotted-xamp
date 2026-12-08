@@ -71,9 +71,10 @@ $classe_presenca = ($id_meu == 1) ? 'perfil-gold' : '';
                         <span style="color: white; font-weight: bold; font-size: 1.3rem;">BEM-VINDO À FENDA!</span>
                     </div>
                 <?php endif; ?>
-                <label id="label-capa" class="btn-mudar-capa">
+                <!-- IDE Copilot — 2026-12-07: uploads de capa/avatar entram no Tab e ativam o input por Enter/Espaço via fenda-main.js. -->
+                <label id="label-capa" for="input-capa-perfil" class="btn-mudar-capa" tabindex="0" role="button" aria-label="Alterar imagem de capa">
                     <i class="fas fa-camera" aria-hidden="true"></i>
-                    <input type="file" name="capa" style="display:none;" aria-labelledby="label-capa">
+                    <input type="file" id="input-capa-perfil" name="capa" style="display:none;" aria-labelledby="label-capa">
                 </label>
             </div>
         </div>
@@ -81,9 +82,9 @@ $classe_presenca = ($id_meu == 1) ? 'perfil-gold' : '';
         <div class="avatar-wrapper">
             <img src="<?php echo $foto_atual; ?>" class="img-avatar-perfil" alt="Sua foto de avatar"
                 onerror="this.src='uploads/ui/fallback-avatar.webp';">
-            <label id="label-avatar" class="btn-mudar-avatar">
+            <label id="label-avatar" for="input-avatar-perfil" class="btn-mudar-avatar" tabindex="0" role="button" aria-label="Alterar foto do avatar">
                 <i class="fas fa-pencil-alt" aria-hidden="true"></i>
-                <input type="file" name="foto" style="display:none;" aria-labelledby="label-avatar">
+                <input type="file" id="input-avatar-perfil" name="foto" style="display:none;" aria-labelledby="label-avatar">
             </label>
         </div>
 
@@ -104,7 +105,7 @@ $classe_presenca = ($id_meu == 1) ? 'perfil-gold' : '';
                     placeholder="Como quer ser chamado no feed?"
                     pattern="[a-zA-ZÀ-ÿ\s]{2,25}" minlength="2" maxlength="25"
                     title="Digite um nome válido de 2 a 25 letras." required
-                    autocomplete="name">
+                    autocomplete="name" aria-describedby="nome-helper">
                 <small id="nome-helper" style="display:block; margin-top:5px;">
                     Apenas letras e espaços. De 2 a 25 caracteres. Sem números nem símbolos.
                 </small>
@@ -119,6 +120,7 @@ $classe_presenca = ($id_meu == 1) ? 'perfil-gold' : '';
                         pattern="[a-z0-9_\.]{5,18}" minlength="5" maxlength="18"
                         title="Apenas letras minúsculas, números, underline (_) ou ponto (.). Sem espaços! (De 5 a 18 caracteres)"
                         oninput="this.value = this.value.toLowerCase().replace(/\s/g, '')" required
+                        aria-describedby="username-helper"
                         autocomplete="username">
                 </div>
                 <small id="username-helper" style="display:block; margin-top:5px;">
@@ -165,36 +167,36 @@ $classe_presenca = ($id_meu == 1) ? 'perfil-gold' : '';
 
                     <span style="font-size: 0.9rem; color: #888; color:oklch(0.6268 0 0); font-weight: bold; text-transform: uppercase;">Som Ambiente</span>
                     <div class="audio-choices-container">
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_trilha'] == 'chuva') ? 'active' : '' ?>" data-som="chuva" onclick="mudarSomAmbiente('chuva')">Chuva</button>
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_trilha'] == 'ondas') ? 'active' : '' ?>" data-som="ondas" onclick="mudarSomAmbiente('ondas')">Oceano</button>
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_trilha'] == 'off') ? 'active' : '' ?>" data-som="off" onclick="mudarSomAmbiente('off')">Mudo</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_trilha'] == 'chuva') ? 'active' : '' ?>" data-som="chuva" aria-pressed="<?= ($dados['pref_som_trilha'] == 'chuva') ? 'true' : 'false' ?>" onclick="mudarSomAmbiente('chuva')">Chuva</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_trilha'] == 'ondas') ? 'active' : '' ?>" data-som="ondas" aria-pressed="<?= ($dados['pref_som_trilha'] == 'ondas') ? 'true' : 'false' ?>" onclick="mudarSomAmbiente('ondas')">Oceano</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_trilha'] == 'off') ? 'active' : '' ?>" data-som="off" aria-pressed="<?= ($dados['pref_som_trilha'] == 'off') ? 'true' : 'false' ?>" onclick="mudarSomAmbiente('off')">Mudo</button>
                     </div>
 
                     <div style="margin: 10px 0; border-top: 1px solid rgba(255,255,255,0.05);"></div>
 
                     <span style="font-size: 0.9rem; color: #888; font-weight: bold; text-transform: uppercase;">Notificações</span>
                     <div class="audio-choices-container">
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'padrao') ? 'active' : '' ?>" data-notif="padrao" onclick="mudarTemaNotif('padrao')"><i class="fas fa-dot-circle"></i> Padrão</button>
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'cs') ? 'active' : '' ?>" data-notif="cs" onclick="mudarTemaNotif('cs')"><i class="fas fa-crosshairs"></i> CS</button>
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'resident') ? 'active' : '' ?>" data-notif="resident" onclick="mudarTemaNotif('resident')"><i class="fas fa-biohazard"></i> RE</button>
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'off') ? 'active' : '' ?>" data-notif="off" onclick="mudarTemaNotif('off')"><i class="fas fa-bell-slash"></i> Mudo</button>
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'starwars') ? 'active' : '' ?>" data-notif="starwars" onclick="mudarTemaNotif('starwars')"><i class="fas fa-jedi"></i> Star Wars</button>
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'mario') ? 'active' : '' ?>" data-notif="mario" onclick="mudarTemaNotif('mario')"><img src="imagensfoto/mushroom.png" width="18" style="vertical-align: middle;"> Mario</button>
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'pokemon') ? 'active' : '' ?>" data-notif="pokemon" onclick="mudarTemaNotif('pokemon')"><img src="imagensfoto/pokebola.png" width="18" style="vertical-align: middle;"> Pokémon</button>
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'digimon') ? 'active' : '' ?>" data-notif="digimon" onclick="mudarTemaNotif('digimon')"><img src="imagensfoto/digivice.png" width="20" style="vertical-align: middle;"> Digimon</button>
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'dbz') ? 'active' : '' ?>" data-notif="dbz" onclick="mudarTemaNotif('dbz')"><img src="imagensfoto/esferas-nuvem.png" width="20" style="vertical-align: middle;"> DBZ</button>
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'naruto') ? 'active' : '' ?>" data-notif="naruto" onclick="mudarTemaNotif('naruto')"><img src="imagensfoto/kunai.png" width="20" style="vertical-align: middle;"> Naruto</button>
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'streetfighter') ? 'active' : '' ?>" data-notif="streetfighter" onclick="mudarTemaNotif('streetfighter')"><i class="fa-solid fa-hand-fist"></i> Street Fighter</button>
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'desgraca1') ? 'active' : '' ?>" data-notif="desgraca1" onclick="mudarTemaNotif('desgraca1')"><i class="fa-solid fa-triangle-exclamation"></i> Desgraça</button>
-                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'desgraca2') ? 'active' : '' ?>" data-notif="desgraca2" onclick="mudarTemaNotif('desgraca2')"><i class="fa-solid fa-skull"></i> Quero dormir</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'padrao') ? 'active' : '' ?>" data-notif="padrao" aria-pressed="<?= ($dados['pref_som_notif'] == 'padrao') ? 'true' : 'false' ?>" onclick="mudarTemaNotif('padrao')"><i class="fas fa-dot-circle" aria-hidden="true"></i> Padrão</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'cs') ? 'active' : '' ?>" data-notif="cs" aria-pressed="<?= ($dados['pref_som_notif'] == 'cs') ? 'true' : 'false' ?>" onclick="mudarTemaNotif('cs')"><i class="fas fa-crosshairs" aria-hidden="true"></i> CS</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'resident') ? 'active' : '' ?>" data-notif="resident" aria-pressed="<?= ($dados['pref_som_notif'] == 'resident') ? 'true' : 'false' ?>" onclick="mudarTemaNotif('resident')"><i class="fas fa-biohazard" aria-hidden="true"></i> RE</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'off') ? 'active' : '' ?>" data-notif="off" aria-pressed="<?= ($dados['pref_som_notif'] == 'off') ? 'true' : 'false' ?>" onclick="mudarTemaNotif('off')"><i class="fas fa-bell-slash" aria-hidden="true"></i> Mudo</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'starwars') ? 'active' : '' ?>" data-notif="starwars" aria-pressed="<?= ($dados['pref_som_notif'] == 'starwars') ? 'true' : 'false' ?>" onclick="mudarTemaNotif('starwars')"><i class="fas fa-jedi" aria-hidden="true"></i> Star Wars</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'mario') ? 'active' : '' ?>" data-notif="mario" aria-pressed="<?= ($dados['pref_som_notif'] == 'mario') ? 'true' : 'false' ?>" onclick="mudarTemaNotif('mario')"><img src="imagensfoto/mushroom.png" width="18" style="vertical-align: middle;" alt=""> Mario</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'pokemon') ? 'active' : '' ?>" data-notif="pokemon" aria-pressed="<?= ($dados['pref_som_notif'] == 'pokemon') ? 'true' : 'false' ?>" onclick="mudarTemaNotif('pokemon')"><img src="imagensfoto/pokebola.png" width="18" style="vertical-align: middle;" alt=""> Pokémon</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'digimon') ? 'active' : '' ?>" data-notif="digimon" aria-pressed="<?= ($dados['pref_som_notif'] == 'digimon') ? 'true' : 'false' ?>" onclick="mudarTemaNotif('digimon')"><img src="imagensfoto/digivice.png" width="20" style="vertical-align: middle;" alt=""> Digimon</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'dbz') ? 'active' : '' ?>" data-notif="dbz" aria-pressed="<?= ($dados['pref_som_notif'] == 'dbz') ? 'true' : 'false' ?>" onclick="mudarTemaNotif('dbz')"><img src="imagensfoto/esferas-nuvem.png" width="20" style="vertical-align: middle;" alt=""> DBZ</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'naruto') ? 'active' : '' ?>" data-notif="naruto" aria-pressed="<?= ($dados['pref_som_notif'] == 'naruto') ? 'true' : 'false' ?>" onclick="mudarTemaNotif('naruto')"><img src="imagensfoto/kunai.png" width="20" style="vertical-align: middle;" alt=""> Naruto</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'streetfighter') ? 'active' : '' ?>" data-notif="streetfighter" aria-pressed="<?= ($dados['pref_som_notif'] == 'streetfighter') ? 'true' : 'false' ?>" onclick="mudarTemaNotif('streetfighter')"><i class="fa-solid fa-hand-fist" aria-hidden="true"></i> Street Fighter</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'desgraca1') ? 'active' : '' ?>" data-notif="desgraca1" aria-pressed="<?= ($dados['pref_som_notif'] == 'desgraca1') ? 'true' : 'false' ?>" onclick="mudarTemaNotif('desgraca1')"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Desgraça</button>
+                        <button type="button" class="btn-audio-choice <?= ($dados['pref_som_notif'] == 'desgraca2') ? 'active' : '' ?>" data-notif="desgraca2" aria-pressed="<?= ($dados['pref_som_notif'] == 'desgraca2') ? 'true' : 'false' ?>" onclick="mudarTemaNotif('desgraca2')"><i class="fa-solid fa-skull" aria-hidden="true"></i> Quero dormir</button>
                     </div>
 
                     <div style="margin: 10px 0; border-top: 1px solid rgba(255,255,255,0.05);"></div>
 
                     <span style="font-size: 0.9rem; color: #888; font-weight: bold; text-transform: uppercase;">(De)feitos Visuais</span>
                     <div class="audio-choices-container">
-                        <button type="button" class="btn-audio-choice btn-bolhas-on <?= ($dados['pref_bolhas'] == 1) ? 'active' : '' ?>" onclick="setBolhasLocal(1)"> Bolhas On</button>
-                        <button type="button" class="btn-audio-choice btn-bolhas-off <?= ($dados['pref_bolhas'] == 0) ? 'active' : '' ?>" onclick="setBolhasLocal(0)"> Desligar</button>
+                        <button type="button" class="btn-audio-choice btn-bolhas-on <?= ($dados['pref_bolhas'] == 1) ? 'active' : '' ?>" aria-pressed="<?= ($dados['pref_bolhas'] == 1) ? 'true' : 'false' ?>" onclick="setBolhasLocal(1)"> Bolhas On</button>
+                        <button type="button" class="btn-audio-choice btn-bolhas-off <?= ($dados['pref_bolhas'] == 0) ? 'active' : '' ?>" aria-pressed="<?= ($dados['pref_bolhas'] == 0) ? 'true' : 'false' ?>" onclick="setBolhasLocal(0)"> Desligar</button>
                     </div>
                 </div>
             </div>
@@ -202,8 +204,8 @@ $classe_presenca = ($id_meu == 1) ? 'perfil-gold' : '';
             <div style="margin: 10px 0; border-top: 1px solid rgba(255,255,255,0.05);"></div>
 
             <div class="campo-grupo">
-                <label>Vibe da Aura</label>
-                <select name="pref_vibe_padrao" class="input-fenda">
+                <label for="pref_vibe_padrao">Vibe da Aura</label>
+                <select name="pref_vibe_padrao" id="pref_vibe_padrao" class="input-fenda">
                     <option value="vibe-glass" <?php echo ($vibe_default == 'vibe-glass') ? 'selected' : ''; ?>>Padrão (Vidro)</option>
                     <option value="vibe-neon" <?php echo ($vibe_default == 'vibe-neon') ? 'selected' : ''; ?>>Neon (Preto Profundo)</option>
                     <option value="vibe-dark" <?php echo ($vibe_default == 'vibe-dark') ? 'selected' : ''; ?>>Dark (Eigengrau)</option>

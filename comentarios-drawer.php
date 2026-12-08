@@ -98,10 +98,13 @@ if (isset($_SESSION['usuario_id'])) {
 try { $b2 = B2Client::getInstance(); } catch (Exception $e) { $b2 = null; }
 
 $post_esta_ativo = ($check_post && $check_post['status'] === 'ativo');
+$drawer_id_prefix = 'drawer-' . (int)$id . '-' . bin2hex(random_bytes(5));
+$drawer_script_base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+$giphy_script_url = ($drawer_script_base === '' ? '' : $drawer_script_base) . '/js/fenda-giphy.js';
 ?>
 
 <div class="layout-wrapper" id="drawer-comentarios-wrapper" style="display: flex; flex-direction: column;">
-    <main class="lista-scrollavel" id="conteudo-rolavel">
+    <main class="lista-scrollavel" id="<?= $drawer_id_prefix ?>-conteudo-rolavel">
         <div class="fenda-estatica-context"></div>
         
         <div class="lista-comentarios-social">
@@ -195,58 +198,59 @@ $post_esta_ativo = ($check_post && $check_post['status'] === 'ativo');
 
     <?php if ($post_esta_ativo): ?>
         <footer class="fixed-input" style="position: relative; flex-shrink: 0;">
-            <section class="sessao-fofoca-focada" id="fofocar">
+            <section class="sessao-fofoca-focada" id="<?= $drawer_id_prefix ?>-fofocar">
                 <!-- GRID DE ANEXOS -->
-                <div id="anexos-grid" class="anexos-grid" style="display: none;" aria-label="Anexos selecionados"></div>
+                <div id="<?= $drawer_id_prefix ?>-anexos-grid" class="anexos-grid" style="display: none;" aria-label="Anexos selecionados"></div>
                 
                 <div class="textarea-wrapper">
-                    <button type="button" id="btn-attach-gaveta" class="btn-attach-gaveta" title="Anexar arquivo ou GIF" aria-label="Anexar arquivo ou GIF" aria-expanded="false" aria-controls="gaveta-opcoes">
+                    <button type="button" id="<?= $drawer_id_prefix ?>-btn-attach-gaveta" class="btn-attach-gaveta" title="Anexar arquivo ou GIF" aria-label="Anexar arquivo ou GIF" aria-expanded="false" aria-controls="<?= $drawer_id_prefix ?>-gaveta-opcoes">
                         <i class="fas fa-paperclip" aria-hidden="true"></i>
                     </button>
                     <div class="textarea-container">
-                        <div id="resposta-indicador" class="resposta-indicador" role="status" aria-live="polite">
+                        <div id="<?= $drawer_id_prefix ?>-resposta-indicador" class="resposta-indicador" role="status" aria-live="polite">
                             <i class="fas fa-reply" aria-hidden="true"></i>
-                            <strong id="texto-nome-resposta">...</strong>
-                            <button type="button" class="cancelar-resposta" onclick="cancelarResposta()" aria-label="Cancelar resposta">✕</button>
+                            <strong id="<?= $drawer_id_prefix ?>-texto-nome-resposta">...</strong>
+                            <button type="button" class="cancelar-resposta" onclick="cancelarResposta()" aria-label="Cancelar resposta"><span aria-hidden="true">✕</span></button>
                         </div>
-                        <textarea name="comentario" class="textarea-chat" placeholder="Digite sua mensagem..." aria-label="Digite sua mensagem" maxlength="500" id="comentario-textarea"></textarea>
-                        <span id="char-count" class="char-counter-inline" aria-label="Caracteres restantes">500</span>
+                        <textarea name="comentario" class="textarea-chat" placeholder="Digite sua mensagem..." aria-label="Digite sua mensagem" maxlength="500" id="<?= $drawer_id_prefix ?>-comentario-textarea"></textarea>
+                        <span id="<?= $drawer_id_prefix ?>-char-count" class="char-counter-inline" aria-label="Caracteres restantes">500</span>
                     </div>
-                    <button type="submit" form="form-comentario" id="btn-enviar-chat" class="btn-enviar-chat" aria-label="Enviar comentário">
+                    <button type="submit" form="<?= $drawer_id_prefix ?>-form-comentario" id="<?= $drawer_id_prefix ?>-btn-enviar-chat" class="btn-enviar-chat" aria-label="Enviar comentário">
                         <i class="fas fa-paper-plane" aria-hidden="true"></i>
                     </button>
                 </div>
                 
                 <!-- GAVETA DE OPÇÕES -->
-                <div id="gaveta-opcoes" class="gaveta-opcoes" aria-hidden="true" inert>
-                    <button type="button" id="btn-toggle-gaveta" class="btn-toggle-gaveta">
+                <!-- IDE Copilot — 2026-12-07: Estilo rotula o select; Imagem é botão nativo e a gaveta fecha com Esc devolvendo foco. -->
+                <div id="<?= $drawer_id_prefix ?>-gaveta-opcoes" class="gaveta-opcoes" aria-hidden="true" inert>
+                    <label for="<?= $drawer_id_prefix ?>-vibe-comentario" class="btn-toggle-gaveta">
                         <i class="fas fa-palette" aria-hidden="true"></i> Estilo
-                    </button>
+                    </label>
                     <div class="customizacao-rapida">
-                        <select name="pref_vibe_comentario" id="vibe-comentario" class="input-mini" aria-label="Estilo visual do comentário">
+                        <select name="pref_vibe_comentario" id="<?= $drawer_id_prefix ?>-vibe-comentario" class="input-mini" aria-label="Estilo visual do comentário">
                             <option value="vibe-glass" <?php echo ($vibe_default == 'vibe-glass') ? 'selected' : ''; ?>>Glass</option>
                             <option value="vibe-neon" <?php echo ($vibe_default == 'vibe-neon') ? 'selected' : ''; ?>>Neon</option>
                             <option value="vibe-dark" <?php echo ($vibe_default == 'vibe-dark') ? 'selected' : ''; ?>>Dark</option>
                             <option value="vibe-light" <?php echo ($vibe_default == 'vibe-light') ? 'selected' : ''; ?>>Light</option>
                             <option value="vibe-ads" <?php echo ($vibe_default == 'vibe-ads') ? 'selected' : ''; ?>>ADS (Overclock)</option>
                         </select>
-                        <input type="color" name="pref_cor_borda" id="cor-borda" class="color-mini" value="<?php echo $cor_default; ?>" aria-label="Cor da borda do comentário">
+                        <input type="color" name="pref_cor_borda" id="<?= $drawer_id_prefix ?>-cor-borda" class="color-mini" value="<?php echo $cor_default; ?>" aria-label="Cor da borda do comentário">
                     </div>
-                    <button type="button" id="btn-anexar-img" class="btn-attach-opcao"><i class="fas fa-image" aria-hidden="true"></i> Imagem</button>
-                    <button type="button" id="btn-gif" class="btn-attach-opcao" onclick="window.setGiphyTarget('gif-url-comentario'); abrirGiphyModal();">
+                    <button type="button" id="<?= $drawer_id_prefix ?>-btn-anexar-img" class="btn-attach-opcao" aria-label="Anexar imagem ao comentário" aria-controls="<?= $drawer_id_prefix ?>-input-img-comentario"><i class="fas fa-image" aria-hidden="true"></i> Imagem</button>
+                    <button type="button" id="<?= $drawer_id_prefix ?>-btn-gif" class="btn-attach-opcao btn-gif" aria-label="Buscar GIFs ou stickers para comentário">
                         <i class="fas fa-grin-tongue-squint" aria-hidden="true"></i> GIF/Sticker
                     </button>
                 </div>
                 
-                <input type="file" name="imagem_comentario" id="input-img-comentario" accept="image/*" style="display:none;">
-                <form action="enviar-comentario.php" method="POST" enctype="multipart/form-data" class="form-chat" id="form-comentario" style="display: none;">
+                <input type="file" name="imagem_comentario" id="<?= $drawer_id_prefix ?>-input-img-comentario" accept="image/*" style="display:none;">
+                <form action="enviar-comentario.php" method="POST" enctype="multipart/form-data" class="form-chat" id="<?= $drawer_id_prefix ?>-form-comentario" style="display: none;">
                     <input type="hidden" name="id_mensagem" value="<?php echo $id; ?>">
-                    <input type="hidden" name="parent_id" id="input_parent_id" value="">
-                    <input type="hidden" name="pref_vibe_comentario" id="hidden-vibe" value="">
-                    <input type="hidden" name="pref_cor_borda" id="hidden-cor" value="">
-                    <textarea name="comentario" id="hidden-textarea"></textarea>
-                    <input type="hidden" name="csrf_token" id="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
-                    <input type="hidden" name="gif_url" id="gif-url-comentario" value="">
+                    <input type="hidden" name="parent_id" id="<?= $drawer_id_prefix ?>-input_parent_id" value="">
+                    <input type="hidden" name="pref_vibe_comentario" id="<?= $drawer_id_prefix ?>-hidden-vibe" value="">
+                    <input type="hidden" name="pref_cor_borda" id="<?= $drawer_id_prefix ?>-hidden-cor" value="">
+                    <textarea name="comentario" id="<?= $drawer_id_prefix ?>-hidden-textarea"></textarea>
+                    <input type="hidden" name="csrf_token" id="<?= $drawer_id_prefix ?>-csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
+                    <input type="hidden" name="gif_url" id="<?= $drawer_id_prefix ?>-gif-url-comentario" value="">
                 </form>
                 <input type="text" name="honeypot" class="honeypot" tabindex="-1" autocomplete="off" style="display: none !important; position: absolute; left: -9999px;">
             </section>
@@ -264,6 +268,14 @@ $post_esta_ativo = ($check_post && $check_post['status'] === 'ativo');
 
 (function inicializarDrawerJS() {
     console.log('[DRAWER] Iniciando JS interno...');
+    if (typeof window._drawerDocClick === 'function') {
+        document.removeEventListener('click', window._drawerDocClick);
+        window._drawerDocClick = null;
+    }
+    if (typeof window._drawerGifHandler === 'function') {
+        document.removeEventListener('gifSelecionado', window._drawerGifHandler);
+        window._drawerGifHandler = null;
+    }
     if (window._drawerJSInitialized) {
         if (window._drawerPollingInterval) {
             clearInterval(window._drawerPollingInterval);
@@ -276,6 +288,9 @@ $post_esta_ativo = ($check_post && $check_post['status'] === 'ativo');
         AnexosManager.init();
     }
 
+    const DRAWER_ID_PREFIX = <?= json_encode($drawer_id_prefix) ?>;
+    const GIF_TARGET_ID = `${DRAWER_ID_PREFIX}-gif-url-comentario`;
+    const GIPHY_SCRIPT_URL = <?= json_encode($giphy_script_url, JSON_UNESCAPED_SLASHES) ?>;
     const wrapper = document.getElementById('drawer-comentarios-wrapper');
     if (!wrapper) return;
 
@@ -285,22 +300,59 @@ $post_esta_ativo = ($check_post && $check_post['status'] === 'ativo');
     const POST_ID = <?php echo (int)$id; ?>;
     const IS_CASCATA = <?= json_encode($pref_estilo_comentario === 'cascata') ?>;
     const campoTexto = wrapper.querySelector('.textarea-chat');
-    const contadorChar = wrapper.querySelector('#char-count');
+    const contadorChar = wrapper.querySelector(`#${DRAWER_ID_PREFIX}-char-count`);
     const btnEnviar = wrapper.querySelector('.btn-enviar-chat');
     const btnGaveta = wrapper.querySelector('.btn-attach-gaveta');
-    const gaveta = wrapper.querySelector('#gaveta-opcoes');
-    const inputFile = wrapper.querySelector('#input-img-comentario');
-    const hiddenVibe = wrapper.querySelector('#hidden-vibe');
-    const hiddenCor = wrapper.querySelector('#hidden-cor');
-    const hiddenTextarea = wrapper.querySelector('#hidden-textarea');
-    const selectVibe = wrapper.querySelector('#vibe-comentario');
-    const inputCor = wrapper.querySelector('#cor-borda');
-    const form = wrapper.querySelector('#form-comentario');
-    const inputParent = wrapper.querySelector('#input_parent_id');
-    const indicador = wrapper.querySelector('#resposta-indicador');
-    const textoNome = wrapper.querySelector('#texto-nome-resposta');
+    const gaveta = wrapper.querySelector(`#${DRAWER_ID_PREFIX}-gaveta-opcoes`);
+    const inputFile = wrapper.querySelector(`#${DRAWER_ID_PREFIX}-input-img-comentario`);
+    const hiddenVibe = wrapper.querySelector(`#${DRAWER_ID_PREFIX}-hidden-vibe`);
+    const hiddenCor = wrapper.querySelector(`#${DRAWER_ID_PREFIX}-hidden-cor`);
+    const hiddenTextarea = wrapper.querySelector(`#${DRAWER_ID_PREFIX}-hidden-textarea`);
+    const selectVibe = wrapper.querySelector(`#${DRAWER_ID_PREFIX}-vibe-comentario`);
+    const inputCor = wrapper.querySelector(`#${DRAWER_ID_PREFIX}-cor-borda`);
+    const form = wrapper.querySelector(`#${DRAWER_ID_PREFIX}-form-comentario`);
+    const inputParent = wrapper.querySelector(`#${DRAWER_ID_PREFIX}-input_parent_id`);
+    const indicador = wrapper.querySelector(`#${DRAWER_ID_PREFIX}-resposta-indicador`);
+    const textoNome = wrapper.querySelector(`#${DRAWER_ID_PREFIX}-texto-nome-resposta`);
+    const gifInput = wrapper.querySelector(`#${GIF_TARGET_ID}`);
     
     let gavetaAberta = false;
+
+    function carregarGiphy() {
+        if (typeof window.abrirGiphyModal === 'function' && typeof window.setGiphyTarget === 'function') {
+            return Promise.resolve();
+        }
+        if (!window._fendaGiphyLoadPromise) {
+            window._fendaGiphyLoadPromise = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = GIPHY_SCRIPT_URL;
+                script.onload = () => {
+                    if (typeof window.abrirGiphyModal === 'function' && typeof window.setGiphyTarget === 'function') {
+                        resolve();
+                    } else {
+                        reject(new Error('O seletor GIPHY carregou sem expor as funções esperadas.'));
+                    }
+                };
+                script.onerror = () => reject(new Error(`Não foi possível carregar ${GIPHY_SCRIPT_URL}.`));
+                document.head.appendChild(script);
+            }).catch((error) => {
+                window._fendaGiphyLoadPromise = null;
+                throw error;
+            });
+        }
+        return window._fendaGiphyLoadPromise;
+    }
+
+    // IDE Copilot — 2026-12-07: Mantém o nome acessível do seletor sincronizado com o estilo atualmente escolhido.
+    function atualizarAriaLabelEstilo() {
+        if (!selectVibe) return;
+        const opcao = selectVibe.options[selectVibe.selectedIndex];
+        if (opcao) selectVibe.setAttribute('aria-label', `Estilo visual do comentário: ${opcao.textContent.trim()}`);
+    }
+    if (selectVibe) {
+        atualizarAriaLabelEstilo();
+        selectVibe.addEventListener('change', atualizarAriaLabelEstilo);
+    }
 
     function verificarConteudo() {
         if (typeof AnexosManager !== 'undefined' && AnexosManager.verificarConteudo) {
@@ -309,7 +361,6 @@ $post_esta_ativo = ($check_post && $check_post['status'] === 'ativo');
         }
         const temTexto = campoTexto && campoTexto.value.trim().length > 0;
         const temImagem = inputFile && inputFile.files && inputFile.files.length > 0;
-        const gifInput = wrapper.querySelector('input[name="gif_url"]');
         const temGif = gifInput && gifInput.value !== '';
         const temMidia = temImagem || temGif;
         if (temTexto || temMidia) {
@@ -341,19 +392,53 @@ $post_esta_ativo = ($check_post && $check_post['status'] === 'ativo');
             gaveta.setAttribute('aria-hidden', gavetaAberta ? 'false' : 'true');
             gaveta.style.display = gavetaAberta ? 'flex' : 'none';
             btnGaveta.setAttribute('aria-expanded', gavetaAberta ? 'true' : 'false');
+            if (gavetaAberta && selectVibe) selectVibe.focus();
         });
-        document.addEventListener('click', (e) => {
+        window._drawerDocClick = (e) => {
             if (!btnGaveta.contains(e.target) && !gaveta.contains(e.target)) {
                 gaveta.inert = true;
                 gaveta.setAttribute('aria-hidden', 'true');
                 gaveta.style.display = 'none';
                 gavetaAberta = false;
-                btnGaveta.setAttribute('aria-expanded', 'false');
+                if (btnGaveta) btnGaveta.setAttribute('aria-expanded', 'false');
             }
+        };
+        document.addEventListener('click', window._drawerDocClick);
+    }
+
+    const btnGif = wrapper.querySelector('.btn-gif');
+    if (btnGif) {
+        btnGif.addEventListener('click', () => {
+            carregarGiphy()
+                .then(() => {
+                    window.setGiphyTarget(GIF_TARGET_ID);
+                    window.abrirGiphyModal();
+                })
+                .catch((error) => {
+                    console.error('[DRAWER] Não foi possível abrir o seletor GIPHY:', error);
+                    if (typeof window.exibirToast === 'function') {
+                        window.exibirToast('Não foi possível carregar GIFs. Tente novamente.', 'erro');
+                    }
+                });
         });
     }
 
-    const btnAnexarImg = wrapper.querySelector('#btn-anexar-img');
+    // IDE Copilot — 2026-12-07: Esc fecha as opções sem capturar teclas do fallback TranslateL.
+    wrapper.addEventListener('keydown', (event) => {
+        if (!gavetaAberta || event.key !== 'Escape') return;
+        if (event.target instanceof Element && event.target.closest('.translate-l-fallback')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        gaveta.inert = true;
+        gaveta.setAttribute('aria-hidden', 'true');
+        gaveta.style.display = 'none';
+        gavetaAberta = false;
+        if (btnGaveta) btnGaveta.setAttribute('aria-expanded', 'false');
+        if (btnGaveta && btnGaveta.offsetParent !== null) btnGaveta.focus();
+        else if (campoTexto) campoTexto.focus();
+    });
+
+    const btnAnexarImg = wrapper.querySelector(`#${DRAWER_ID_PREFIX}-btn-anexar-img`);
     if (btnAnexarImg && inputFile) {
         btnAnexarImg.addEventListener('click', () => inputFile.click());
     }
@@ -371,14 +456,15 @@ $post_esta_ativo = ($check_post && $check_post['status'] === 'ativo');
         });
     }
 
-    document.addEventListener('gifSelecionado', function(e) {
-        if (e.detail && e.detail.targetId && e.detail.targetId !== 'gif-url-comentario') return;
+    window._drawerGifHandler = function(e) {
+        if (!e.detail || e.detail.targetId !== GIF_TARGET_ID) return;
         if (e.detail && e.detail.url) {
             if (typeof window.adicionarGif === 'function') window.adicionarGif(e.detail.url);
             if(inputFile) inputFile.value = '';
             verificarConteudo();
         }
-    });
+    };
+    document.addEventListener('gifSelecionado', window._drawerGifHandler);
 
     function atualizarHiddenPrefs() {
         if (hiddenVibe) hiddenVibe.value = selectVibe.value;

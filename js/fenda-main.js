@@ -56,8 +56,14 @@ window.setBolhasLocal = function (valor) {
     document.querySelectorAll('input[name="pref_bolhas"]').forEach(i => i.value = valor);
 
     // Marca active com cor específica para cada estado, e garante que só um estado esteja ativo
-    document.querySelectorAll('.btn-bolhas-on').forEach(b => b.classList.toggle('active-blue', valor == 1));
-    document.querySelectorAll('.btn-bolhas-off').forEach(b => b.classList.toggle('active-red', valor == 0));
+    document.querySelectorAll('.btn-bolhas-on').forEach(b => {
+        b.classList.toggle('active-blue', valor == 1);
+        b.setAttribute('aria-pressed', valor == 1 ? 'true' : 'false');
+    });
+    document.querySelectorAll('.btn-bolhas-off').forEach(b => {
+        b.classList.toggle('active-red', valor == 0);
+        b.setAttribute('aria-pressed', valor == 0 ? 'true' : 'false');
+    });
 
     const container = document.querySelector('.bubbles-container');
     if (container) container.style.display = (valor == 1) ? 'block' : 'none';
@@ -69,7 +75,9 @@ window.mudarSomAmbiente = function (valor) {
 
     // MUDANÇA: Procura APENAS botões que possuem o atributo data-som
     document.querySelectorAll('.btn-audio-choice[data-som]').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-som') == valor);
+        const selecionado = btn.getAttribute('data-som') == valor;
+        btn.classList.toggle('active', selecionado);
+        btn.setAttribute('aria-pressed', selecionado ? 'true' : 'false');
     });
 
     // Lógica do Áudio
@@ -90,7 +98,9 @@ window.mudarTemaNotif = function (valor) {
 
     // MUDANÇA: Procura APENAS botões que possuem o atributo data-notif
     document.querySelectorAll('.btn-audio-choice[data-notif]').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-notif') == valor);
+        const selecionado = btn.getAttribute('data-notif') == valor;
+        btn.classList.toggle('active', selecionado);
+        btn.setAttribute('aria-pressed', selecionado ? 'true' : 'false');
     });
 };
 
@@ -104,6 +114,34 @@ window.mudarTemaNotif = function (valor) {
 //      fora (com setTimeout 0 para não colidir com o clique de abertura no Nexus) e
 //      foco inicial no botão #btn-fechar-toolbar.
 
+// IDE Copilot — 2026-12-07: Handlers globais cedem teclas ao fallback TranslateL e ao swipe sem diálogo modal ativo.
+function _ignorarEventoTecladoGlobal(event) {
+    if (event.target instanceof Element && event.target.closest('.translate-l-fallback')) return true;
+    if (document.getElementById('modal-giphy-fenda')) return true;
+    if (!document.body.classList.contains('modo-swipe-ativo')) return false;
+
+    const dialogAberto = Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]'))
+        .some((dialog) => {
+            if (dialog.inert || dialog.getAttribute('aria-hidden') === 'true') return false;
+            const style = window.getComputedStyle(dialog);
+            return style.display !== 'none' && style.visibility !== 'hidden';
+        });
+    return !dialogAberto && !document.querySelector('dialog[open]');
+}
+
+function _sincronizarDialogoSwipe(element, aberto) {
+    if (!element) return;
+    if (aberto && document.body.classList.contains('modo-swipe-ativo')) {
+        element.setAttribute('role', 'dialog');
+        element.setAttribute('aria-modal', 'true');
+        element.dataset.fendaSwipeDialog = 'true';
+    } else if (element.dataset.fendaSwipeDialog === 'true') {
+        element.removeAttribute('role');
+        element.removeAttribute('aria-modal');
+        delete element.dataset.fendaSwipeDialog;
+    }
+}
+
 let _toolbarKeyHandler = null;
 let _toolbarClickOutsideHandler = null;
 let _toolbarOutsideTimer = null;
@@ -116,11 +154,13 @@ window.abrirToolbar = function () {
     toolbar.classList.remove('toolbar-fechada');
     toolbar.classList.add('toolbar-aberta');
     toolbar.setAttribute('aria-hidden', 'false');
+    _sincronizarDialogoSwipe(toolbar, true);
 
     const btnFechar = document.getElementById('btn-fechar-toolbar');
     if (btnFechar) btnFechar.focus();
 
     _toolbarKeyHandler = (e) => {
+        if (_ignorarEventoTecladoGlobal(e)) return;
         if (e.key === 'Escape' && !e.defaultPrevented) {
             e.preventDefault();
             e.stopPropagation();
@@ -168,6 +208,7 @@ window.fecharToolbar = function ({ restaurarFoco = false } = {}) {
     toolbar.classList.remove('toolbar-aberta');
     toolbar.classList.add('toolbar-fechada');
     toolbar.setAttribute('aria-hidden', 'true');
+    _sincronizarDialogoSwipe(toolbar, false);
 };
 
 window.toggleToolbar = function () {
@@ -315,6 +356,7 @@ function _ativarTravaPerfilDrawer(drawer) {
     };
 
     const keyHandler = (e) => {
+        if (_ignorarEventoTecladoGlobal(e)) return;
         if (!drawer.classList.contains('ativa') || haModalSuperiorAberto()) return;
 
         if (e.key === 'Escape') {
@@ -508,6 +550,7 @@ function _ativarTravaSidebar(sidebar) {
     };
 
     const keyHandler = (e) => {
+        if (_ignorarEventoTecladoGlobal(e)) return;
         if (!sidebar.classList.contains('ativa') || haCamadaSuperiorAberta()) return;
 
         if (e.key === 'Escape') {
@@ -661,6 +704,7 @@ function _haCamadaSuperiorAosFiltros() {
 function _vincularEscapeFiltros() {
     if (_filtrosKeyHandler) return;
     _filtrosKeyHandler = (e) => {
+        if (_ignorarEventoTecladoGlobal(e)) return;
         if (e.key !== 'Escape' || e.defaultPrevented) return;
         const gaveta = document.getElementById('gaveta-filtros-swipe');
         const btn = document.getElementById('btn-abrir-filtros');
@@ -690,6 +734,7 @@ window.sincronizarGavetaFiltros = function () {
 
     // Desktop sem swipe: o botão gatilho fica com display:none e os filtros ficam sempre abertos
     if (!gatilhoVisivel) {
+        _sincronizarDialogoSwipe(gaveta, false);
         gaveta.inert = false;
         gaveta.setAttribute('aria-hidden', 'false');
         _desvincularEscapeFiltros();
@@ -697,6 +742,7 @@ window.sincronizarGavetaFiltros = function () {
     }
 
     const estaAberto = gaveta.classList.contains('aberto');
+    _sincronizarDialogoSwipe(gaveta, estaAberto);
     gaveta.inert = !estaAberto;
     gaveta.setAttribute('aria-hidden', estaAberto ? 'false' : 'true');
     btn.setAttribute('aria-expanded', estaAberto ? 'true' : 'false');
@@ -747,6 +793,101 @@ window.toggleFiltrosMobile = function () {
     window.sincronizarGavetaFiltros();
 };
 
+// IDE Copilot — 2026-12-07: O diálogo de publicação cicla Tab, fecha com Esc e restaura o foco ao acionador.
+let _modalPostTrigger = null;
+let _modalPostKeyHandler = null;
+let _modalPostFocusHandler = null;
+let _modalPostPointerHandler = null;
+
+function _obterFocaveisModalPost(modal) {
+    const seletor = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    return Array.from(modal.querySelectorAll(seletor)).filter((el) => {
+        if (el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+        const style = window.getComputedStyle(el);
+        return el.getClientRects().length > 0 && style.display !== 'none' && style.visibility !== 'hidden';
+    });
+}
+
+function _eventoTecladoIgnoradoNoModalPost(event, modal) {
+    if (event.target instanceof Element && event.target.closest('.translate-l-fallback')) return true;
+    const modalAberto = modal
+        && modal.isConnected
+        && !modal.inert
+        && modal.getAttribute('aria-hidden') !== 'true'
+        && modal.getAttribute('aria-modal') === 'true';
+    return document.body.classList.contains('modo-swipe-ativo') && !modalAberto;
+}
+
+function _haModalSuperiorAoPost() {
+    const giphy = document.getElementById('modal-giphy-fenda');
+    const lightboxManual = document.getElementById('modal-lightbox-fenda');
+    const lightboxUniversal = document.getElementById('lightbox-modal');
+    const dialogConfirm = document.getElementById('dialog-confirmacao');
+    return Boolean(
+        giphy ||
+        lightboxManual ||
+        (lightboxUniversal && lightboxUniversal.style.display !== 'none') ||
+        (dialogConfirm && dialogConfirm.open)
+    );
+}
+
+function _ativarTravaModalPost(modal) {
+    if (_modalPostKeyHandler) document.removeEventListener('keydown', _modalPostKeyHandler, true);
+    if (_modalPostFocusHandler) document.removeEventListener('focusin', _modalPostFocusHandler, true);
+    if (_modalPostPointerHandler) {
+        modal.removeEventListener('pointerdown', _modalPostPointerHandler);
+        _modalPostPointerHandler = null;
+    }
+
+    _modalPostPointerHandler = () => {
+        modal.classList.remove('modal-postar-foco-visivel');
+        _modalPostPointerHandler = null;
+    };
+    modal.addEventListener('pointerdown', _modalPostPointerHandler, { once: true });
+
+    _modalPostKeyHandler = (event) => {
+        if (_eventoTecladoIgnoradoNoModalPost(event, modal)) return;
+        if (modal.style.display !== 'flex' || _haModalSuperiorAoPost()) return;
+
+        if (event.key === 'Escape' && !event.defaultPrevented) {
+            event.preventDefault();
+            event.stopPropagation();
+            fecharModalPost();
+            return;
+        }
+
+        if (event.key !== 'Tab') return;
+        const focaveis = _obterFocaveisModalPost(modal);
+        if (!focaveis.length) {
+            event.preventDefault();
+            modal.focus();
+            return;
+        }
+
+        const primeiro = focaveis[0];
+        const ultimo = focaveis[focaveis.length - 1];
+        if (event.shiftKey && (document.activeElement === primeiro || !modal.contains(document.activeElement))) {
+            event.preventDefault();
+            ultimo.focus();
+        } else if (!event.shiftKey && (document.activeElement === ultimo || !modal.contains(document.activeElement))) {
+            event.preventDefault();
+            primeiro.focus();
+        }
+    };
+
+    _modalPostFocusHandler = (event) => {
+        if (_eventoTecladoIgnoradoNoModalPost(event, modal) || modal.style.display !== 'flex' || _haModalSuperiorAoPost()) return;
+        if (!modal.contains(event.target)) {
+            const focaveis = _obterFocaveisModalPost(modal);
+            if (focaveis[0]) focaveis[0].focus();
+            else modal.focus();
+        }
+    };
+
+    document.addEventListener('keydown', _modalPostKeyHandler, true);
+    document.addEventListener('focusin', _modalPostFocusHandler, true);
+}
+
 function abrirModalPost() {
     // 🔓 Destrava o swipe caso esteja bloqueado (ex.: menu de long press não fechado)
     // 🐚 CORRENTE – 2026-10-10 (Sprint 2, Bloco 3.3): SwipeEngine.unlock() não
@@ -757,11 +898,23 @@ function abrirModalPost() {
     }
     const modal = document.getElementById('modal-postar-fenda');
     if (modal) {
+        if (modal.style.display === 'flex') return;
+        _modalPostTrigger = document.activeElement;
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
         modal.inert = false;
         modal.setAttribute('aria-hidden', 'false');
+        modal.classList.add('modal-postar-foco-visivel');
         modal.style.display = 'flex';
         document.body.classList.add('modal-aberto');
         document.body.style.overflow = 'hidden';
+        _ativarTravaModalPost(modal);
+        const focaveis = _obterFocaveisModalPost(modal);
+        if (focaveis[0]) focaveis[0].focus();
+        else {
+            modal.setAttribute('tabindex', '-1');
+            modal.focus();
+        }
     }
 }
 
@@ -772,11 +925,32 @@ function fecharModalPost() {
     }
     const modal = document.getElementById('modal-postar-fenda');
     if (modal) {
+        if (_modalPostKeyHandler) {
+            document.removeEventListener('keydown', _modalPostKeyHandler, true);
+            _modalPostKeyHandler = null;
+        }
+        if (_modalPostFocusHandler) {
+            document.removeEventListener('focusin', _modalPostFocusHandler, true);
+            _modalPostFocusHandler = null;
+        }
+        if (_modalPostPointerHandler) {
+            modal.removeEventListener('pointerdown', _modalPostPointerHandler);
+            _modalPostPointerHandler = null;
+        }
+        const destinoFoco = (
+            _modalPostTrigger &&
+            _modalPostTrigger !== document.body &&
+            document.body.contains(_modalPostTrigger) &&
+            typeof _modalPostTrigger.focus === 'function'
+        ) ? _modalPostTrigger : null;
+        _modalPostTrigger = null;
         modal.inert = true;
         modal.setAttribute('aria-hidden', 'true');
+        modal.classList.remove('modal-postar-foco-visivel');
         modal.style.display = 'none';
         document.body.classList.remove('modal-aberto');
         document.body.style.overflow = 'auto';
+        if (destinoFoco) destinoFoco.focus();
     }
 }
 
@@ -1938,6 +2112,7 @@ function finalizarSwipeNotificacao(event) {
 document.addEventListener('pointerup', finalizarSwipeNotificacao);
 document.addEventListener('pointercancel', finalizarSwipeNotificacao);
 document.addEventListener('keydown', function (event) {
+    if (_ignorarEventoTecladoGlobal(event)) return;
     if (event.key === 'Escape') {
         document.querySelectorAll('#central-body .item-notif-rapida-wrap')
             .forEach(item => {
@@ -2440,7 +2615,11 @@ function toggleNexus() {
         return;
     }
 
-    if (document.body.classList.contains('modal-aberto') || window._modalAberto) return;
+    if (
+        document.body.classList.contains('modo-swipe-ativo') ||
+        document.body.classList.contains('modal-aberto') ||
+        window._modalAberto
+    ) return;
 
     const menu = document.getElementById('nexus-menu');
     const trigger = document.getElementById('nexus-trigger') || nexus.querySelector('.nexus-trigger');
@@ -2460,6 +2639,7 @@ function toggleNexus() {
     }
 
     _nexusKeyHandler = (e) => {
+        if (_ignorarEventoTecladoGlobal(e)) return;
         if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();
@@ -2553,6 +2733,7 @@ window.exibirConfirmacao = function (mensagem, titulo = '⚠️ Confirmação') 
         };
 
         const keyHandler = (e) => {
+            if (_ignorarEventoTecladoGlobal(e)) return;
             if (e.key === 'Escape') {
                 e.preventDefault();
                 e.stopPropagation();
@@ -2712,7 +2893,7 @@ window.excluirComentario = async function (commentId, btnElement) {
 // ✨ DJÊ – 2026-11-29 (auditoria a11y / isolamento com translateL):
 //    - Adicionada trava de foco (Tab / Shift+Tab + focusin em captura), Escape e
 //      sincronização de inert/aria-hidden no modal universal de posts.
-//    - Cede prioridade para camadas superiores (#modal-lightbox-fenda,
+//    - Cede prioridade para camadas superiores (#modal-giphy-fenda, #modal-lightbox-fenda,
 //      #dialog-confirmacao e .comentario-ellipsis-menu) e devolve o foco ao gatilho.
 
 const LightboxManager = {
@@ -2762,12 +2943,14 @@ const LightboxManager = {
         // Dentro de LightboxManager._ativarTravaFoco():
         const haCamadaSuperior = () => {
             const lightboxImagem = document.getElementById('modal-lightbox-fenda');
+            const modalGiphy = document.getElementById('modal-giphy-fenda');
             const dialogConfirm = document.getElementById('dialog-confirmacao');
             const menuComentario = document.querySelector('.comentario-ellipsis-menu');
-            return Boolean(lightboxImagem || (dialogConfirm && dialogConfirm.open) || menuComentario);
+            return Boolean(modalGiphy || lightboxImagem || (dialogConfirm && dialogConfirm.open) || menuComentario);
         };
 
         const keyHandler = (e) => {
+            if (_ignorarEventoTecladoGlobal(e)) return;
             if (!this.isOpen || haCamadaSuperior()) return;
 
             if (e.key === 'Escape') {
@@ -3454,6 +3637,7 @@ const HeaderManager = {
         });
 
         document.addEventListener('keydown', (event) => {
+            if (_ignorarEventoTecladoGlobal(event)) return;
             if (event.key !== 'Escape' || !this._menuElement) return;
             event.preventDefault();
             event.stopPropagation();
@@ -4186,6 +4370,23 @@ window.exibirBalaoFenda = function (mensagem, tipo, elementoRef, duracao = 2500)
 window.configurarFormularioPerfil = function () {
     console.log('[PERFIL] Configurando formulário de perfil...');
 
+    // IDE Copilot — 2026-12-07: Labels customizados de upload simulam botão com Enter/Espaço, inclusive no perfil injetado no drawer.
+    const controlesUpload = document.querySelectorAll(
+        '#perfil-drawer #label-capa, #perfil-drawer #label-avatar, ' +
+        '.main-perfil-container-config #label-capa, .main-perfil-container-config #label-avatar'
+    );
+    controlesUpload.forEach((controle) => {
+        if (controle._fendaTecladoUpload) return;
+        controle._fendaTecladoUpload = true;
+        controle.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            if (event.target instanceof Element && event.target.closest('.translate-l-fallback')) return;
+            event.preventDefault();
+            const input = controle.querySelector('input[type="file"]');
+            if (input) input.click();
+        });
+    });
+
     // ============================================================
     // PARTE 1: VALIDAÇÃO DE UPLOADS DE IMAGEM
     // ============================================================
@@ -4379,11 +4580,11 @@ window.abrirLightboxManual = function (src) {
     const img = document.createElement('img');
     img.src = src;
     img.alt = 'Imagem ampliada';
-    img.style.cssText = `max-width:85%; max-height:90%; object-fit:contain; border-radius:12px; box-shadow:0 0 20px rgba(0,0,0,0.5);`;
+    img.style.cssText = `max-width:85%; max-height:90%; object-fit:contain; border-radius:6px; box-shadow:0 0 20px rgba(0,0,0,0.5);`;
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.innerHTML = '✖';
+    btn.innerHTML = '<span aria-hidden="true">✖</span>';
     btn.setAttribute('aria-label', 'Fechar imagem');
     btn.style.cssText = `position:absolute; top:20px; right:20px; background:none; border:none; color:white; font-size:2rem; cursor:pointer; z-index:100001; font-weight:bold; text-shadow:0 0 5px black;`;
 
@@ -4411,6 +4612,7 @@ window.abrirLightboxManual = function (src) {
     };
 
     const keyHandler = (e) => {
+        if (_ignorarEventoTecladoGlobal(e)) return;
         if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();

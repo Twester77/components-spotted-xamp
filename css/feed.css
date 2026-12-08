@@ -489,7 +489,6 @@ body:not(.modo-swipe-ativo) .container-feed .spotted-card {
 }
 
 .card-body {
-
     word-wrap: break-word;
     word-break: break-word;
     overflow-wrap: anywhere;
@@ -624,8 +623,8 @@ body:not(.modo-swipe-ativo) .container-feed .spotted-card {
     /* 🐚 FAROL – Fase 2 */
     color: #000;
     /* fica local – texto em fundo claro */
-    padding: 8px;
-    border-radius: 10px;
+    padding: 4px 8px;
+    border-radius: 8px;
     text-decoration: none;
     -webkit-user-select: none;
     -moz-user-select: none;
@@ -633,8 +632,8 @@ body:not(.modo-swipe-ativo) .container-feed .spotted-card {
     -webkit-user-drag: none;
     -webkit-touch-callout: none;
     font-size: 0.78rem;
-    font-size: clamp(0.72rem, 3.5cqi, 0.9rem);
-    font-weight: 800;
+    font-size: clamp(0.73rem, 3.5cqi, 0.92rem);
+    font-weight: 700;
     text-transform: uppercase;
     transition: 0.3s ease-in-out;
     bottom: auto;
@@ -1079,6 +1078,7 @@ span.data-post {
     /* fica local – alpha específico do hover */
     color: #cc900e;
     /* fica local – dourado escuro do hover */
+    color: var(--cor-principal-laranja, #cc900e);
 }
 
 .bio-box {
@@ -1086,6 +1086,9 @@ span.data-post {
     max-width: auto;
     margin: 20px 0;
     text-align: center;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    -ms-word-wrap: break-word;
     word-wrap: break-word;
     overflow-wrap: anywhere;
     display: block;
@@ -1148,8 +1151,8 @@ span.data-post {
 .main-perdidos .spotted-card.perdidos-item .card-body .feed-anexos-grid .feed-anexo-item:only-child img {
     display: block;
     width: 100%;
-    height: 25vh;
-    height: 25svh;
+    height: 26vh;
+    height: 26svh;
     max-height: 100%;
     object-fit: contain;
     background: transparent;

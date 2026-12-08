@@ -60,7 +60,7 @@ header::before {
 .header-right {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     gap: clamp(6px, 1.3cqi, 18px);
     /* Espaço entre o botão hamburguer e o título */
 }
@@ -77,6 +77,10 @@ header h1 {
     /* 🐚 CORRENTE – Fase 2 */
     font-family: 'Urbanist', sans-serif;
     font-weight: bold;
+    width: auto;
+    width:-moz-fit-content;
+    width: fit-content;
+    max-width: 100%;
     margin: 0;
 }
 
@@ -531,21 +535,6 @@ nav {
     align-content: center;
 }
 
-/* ============================================================
-   MODAL OVERLAY E ESTRUTURA BASE
-   ============================================================ */
-
-.toolbar-content {
-    overflow-y: auto;
-    overflow-x: hidden;
-    max-height: 55dvh;
-    padding-right: 5px;
-    scrollbar-width: none;
-}
-
-.toolbar-content ::-webkit-scrollbar {
-    display: none;
-}
 
 /* ============================================================
    TOOLBAR LATERAL (ACIONADA PELO NEXUS)
@@ -568,6 +557,7 @@ nav {
     z-index: 9997;
     padding: 12px;
     color: #00ff00;
+    color: var(--texto-info, #00ff00);
     font-family: 'Courier New', monospace;
     display: flex;
     flex-direction: column;
@@ -632,7 +622,7 @@ nav {
     overflow-x: hidden;
     max-height: 45vh;
     max-height: 45dvh;
-    padding-right: 4px;
+    padding: 4px;
     scrollbar-width: none;
 }
 
@@ -651,6 +641,7 @@ nav {
     display: block;
     font-size: 0.8rem;
     color: #00ffcc;
+
 }
 
 .toolbar-label-seguindo {
@@ -724,7 +715,7 @@ nav {
     gap: 8px;
     padding: 10px;
     border: 1px solid #00ffcc;
-    border: 1px solid var(--accent-cyan, #00f3ff);
+    border: 1px solid var(--cor-info, #00f3ff);
     width: 100%;
     -webkit-user-drag: none;
     -moz-user-select: none;
@@ -2746,7 +2737,7 @@ textarea[name="bio"] {
         grid-template-columns: repeat(2, minmax(40px, 100px));
         grid-template-rows: auto;
         aspect-ratio: auto;
-        gap: 4px;
+        gap: 5px;
         margin: 0 auto;
         margin-inline: auto;
         padding: 0;
@@ -2761,7 +2752,7 @@ textarea[name="bio"] {
             display: grid;
             grid-template-columns: 100px 100px;
             grid-template-columns: repeat(2, minmax(40px, 100px));
-            gap: 4px;
+            gap: 5px;
             margin: 0;
             padding: 0;
             aspect-ratio: auto;
@@ -2773,7 +2764,7 @@ textarea[name="bio"] {
     }
 
     .feed-anexos-grid .feed-anexo-item:only-child {
-        max-height: 220px;
+        max-height: 200px;
         object-fit: contain;
     }
 
@@ -3100,6 +3091,12 @@ textarea[name="bio"] {
 }
 
 @media (min-width: 769px) {
+
+    header {
+        padding: 8px 12px;
+        justify-content: space-between;
+    }
+
     body:not(.modo-swipe-ativo) #btn-abrir-filtros {
         display: none;
     }
