@@ -3,7 +3,7 @@
 /**
  * card-postar.php – Formulário de criação de posts (modal + inline)
  * 
- * 🔥 VERSÃO COM SINGLETON – evita duplicidade de inicialização
+ * 🔥 VERSÃO MULTI-INSTÂNCIA – permite formulários inline e modal na mesma página
  * 
  * Modo de uso:
  * - Modal: chamado normalmente via include
@@ -31,6 +31,8 @@
 $modo_inline = isset($_GET['modo']) && $_GET['modo'] === 'inline';
 $comunidade_id = isset($_GET['comunidade_id']) ? (int)$_GET['comunidade_id'] : 0;
 $comunidade_nome = isset($_GET['comunidade_nome']) ? htmlspecialchars($_GET['comunidade_nome']) : 'Comunidade';
+$postar_instance_id = 'post-' . bin2hex(random_bytes(5));
+$gif_target_id = $postar_instance_id . '-gif-url-vivo';
 
 // Se a variável $modo_inline já foi definida (ex: via include no comunidade.php)
 if (isset($modo_inline) && $modo_inline === true) {
@@ -56,7 +58,7 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
     ============================================================ -->
     <div class="card-postar-inline-wrapper">
         <button class="btn-toggle-postar" onclick="togglePostarInline()" type="button">
-            <i class="fas fa-chevron-down" id="toggle-postar-icon"></i>
+            <i class="fas fa-chevron-down" id="toggle-postar-icon" aria-hidden="true"></i>
             <span id="toggle-postar-texto">Novo post na comunidade</span>
         </button>
         <div class="postar-inline-conteudo" id="postar-inline-conteudo" style="display: none;">
@@ -65,7 +67,7 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
         <!-- ============================================================
     FORMULÁRIO PRINCIPAL (compartilhado entre modal e inline)
     ============================================================ -->
-        <section id="postar" class="main-novo-post <?php echo $modo_inline ? 'modo-inline' : ''; ?>">
+        <section id="postar" class="main-novo-post <?php echo $modo_inline ? 'modo-inline' : ''; ?>" data-post-instance="<?php echo htmlspecialchars($postar_instance_id, ENT_QUOTES, 'UTF-8'); ?>">
             <div class="<?php echo $container_class; ?>">
 
                 <form action="enviar-post.php" method="POST" enctype="multipart/form-data" id="form-postar-vivo">
@@ -97,7 +99,7 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
                         </select>
                         <?php if ($comunidade_id > 0): ?>
                             <small style="color: #ffbc00; font-size: 0.84rem; display: block; margin-top: 4px;">
-                                <i class="fas fa-users"></i> Postando em: <?php echo $comunidade_nome; ?>
+                                <i class="fas fa-users" aria-hidden="true"></i> Postando em: <?php echo $comunidade_nome; ?>
                             </small>
                         <?php endif; ?>
                     </div>
@@ -113,15 +115,15 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
                     <!-- Barra de ações -->
                     <div class="barra-acoes-vivo">
                         <div class="acoes-esquerda">
-                            <label for="imagem-vivo" class="btn-acao btn-acao-vivo" title="Adicionar imagem">
-                                <i class="fas fa-image"></i>
-                            </label>
+                            <div class="btn-acao btn-acao-vivo btn-imagem-vivo" role="button" tabindex="0" aria-label="Adicionar imagem" title="Adicionar imagem">
+                                <i class="fas fa-image" aria-hidden="true"></i>
+                            </div>
                             <input type="file" name="imagem" id="imagem-vivo" accept="image/*" style="display: none;" multiple>
 
-                            <button type="button" id="btn-gif-vivo" class="btn-acao btn-acao-vivo" title="Buscar GIF/Sticker" onclick="window.setGiphyTarget('gif-url-vivo'); abrirGiphyModal();">
-                                <i class="fas fa-grin-tongue-squint"></i>
+                            <button type="button" id="btn-gif-vivo" class="btn-acao btn-acao-vivo" title="Buscar GIF/Sticker" aria-label="Buscar GIF ou sticker">
+                                <i class="fas fa-grin-tongue-squint" aria-hidden="true"></i>
                             </button>
-                            <input type="hidden" name="gif_url" id="gif-url-vivo" value="">
+                            <input type="hidden" name="gif_url" id="<?php echo htmlspecialchars($gif_target_id, ENT_QUOTES, 'UTF-8'); ?>" value="">
                         </div>
 
                         <div class="acoes-direita">
@@ -157,6 +159,8 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
             const texto = document.getElementById('toggle-postar-texto');
             if (conteudo.style.display === 'none' || conteudo.style.display === '') {
                 conteudo.style.display = 'block';
+                const section = conteudo.querySelector('.main-novo-post');
+                if (section && section._postAnexos) window.PostAnexos = section._postAnexos;
                 icon.className = 'fas fa-chevron-up';
                 texto.textContent = 'Cancelar post';
             } else {
@@ -167,7 +171,7 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
         }
 
         // Se houver erro no formulário, mantém aberto
-        <?php if (!empty($flash_erro_post) || isset($_SESSION['erro_post'])): ?>
+        <?php if (isset($_SESSION['erro_post'])): ?>
             document.addEventListener('DOMContentLoaded', function() {
                 const conteudo = document.getElementById('postar-inline-conteudo');
                 const icon = document.getElementById('toggle-postar-icon');
@@ -193,28 +197,76 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
         'use strict';
 
         // ============================================================
-        // 🔥 SINGLETON: verifica se já foi inicializado
+        // 🔥 INICIALIZAÇÃO POR INSTÂNCIA (modal ou inline)
         // ============================================================
-        if (window._PostAnexosInicializado) {
-            console.log('[card-postar] Já inicializado. Reutilizando instância existente.');
-            return; // Sai da função, não cria nada novo
+        // ============================================================
+        // 🔥 FUNÇÃO DO BALÃO DE FALA (contextual)
+        // ============================================================
+        function exibirBalao(mensagem, tipo, elementoRef, duracao = 2500) {
+            const balaoAntigo = document.querySelector('.balao-fenda');
+            if (balaoAntigo) balaoAntigo.remove();
+
+            const balao = document.createElement('div');
+            balao.className = 'balao-fenda ' + tipo;
+
+            const icones = {
+                sucesso: '✅',
+                erro: '❌',
+                info: 'ℹ️'
+            };
+            const icone = document.createElement('span');
+            icone.className = 'balao-icone';
+            icone.textContent = icones[tipo] || '💬';
+            balao.appendChild(icone);
+
+            const texto = document.createElement('span');
+            texto.textContent = mensagem;
+            balao.appendChild(texto);
+
+            if (elementoRef) {
+                const rect = elementoRef.getBoundingClientRect();
+                const top = rect.top - 10;
+                const left = rect.left + rect.width / 2 - 50;
+                balao.style.top = (top - 60) + 'px';
+                balao.style.left = Math.max(10, left) + 'px';
+            } else {
+                balao.style.top = '50%';
+                balao.style.left = '50%';
+                balao.style.transform = 'translate(-50%, -50%)';
+            }
+
+            document.body.appendChild(balao);
+
+            setTimeout(() => {
+                if (balao.parentNode) {
+                    balao.style.opacity = '0';
+                    setTimeout(() => balao.remove(), 300);
+                }
+            }, duracao);
         }
-        window._PostAnexosInicializado = true;
-        console.log('[card-postar] Primeira inicialização. Criando instância...');
-
-        // IDE Copilot | 2026-12-03: Usa o balao global, que ja controla o z-index das sobreposicoes.
-        const exibirBalao = (...args) => window.exibirBalaoFenda(...args);
 
         // ============================================================
+        // IDE Copilot — 2026-12-07: cada instância consulta apenas seu formulário e identifica seu target GIPHY.
         // ELEMENTOS (com verificação de existência)
         // ============================================================
-        const textarea = document.getElementById('mensagem-vivo');
-        const inputFile = document.getElementById('imagem-vivo');
-        const contador = document.getElementById('contador-vivo');
-        const form = document.getElementById('form-postar-vivo');
-        const gridElement = document.getElementById('anexos-grid-post');
-        const btnPublicar = document.getElementById('btn-publicar-vivo');
-        const gifHiddenInput = document.getElementById('gif-url-vivo');
+        const postInstanceId = <?php echo json_encode($postar_instance_id); ?>;
+        const gifTargetId = <?php echo json_encode($gif_target_id); ?>;
+        const section = document.querySelector(`.main-novo-post[data-post-instance="${postInstanceId}"]`);
+        if (!section) {
+            console.error('[card-postar] Container desta instância não encontrado.');
+            return;
+        }
+
+        const textarea = section.querySelector('#mensagem-vivo');
+        const inputFile = section.querySelector('#imagem-vivo');
+        const contador = section.querySelector('#contador-vivo');
+        const form = section.querySelector('#form-postar-vivo');
+        const gridElement = section.querySelector('#anexos-grid-post');
+        const btnPublicar = section.querySelector('#btn-publicar-vivo');
+        const gifHiddenInput = section.querySelector('input[name="gif_url"]');
+        const categoria = section.querySelector('#categoria-vivo');
+        const btnImagem = section.querySelector('.btn-imagem-vivo');
+        const btnGif = section.querySelector('#btn-gif-vivo');
         const isInline = <?php echo $modo_inline ? 'true' : 'false'; ?>;
 
         console.log('[card-postar] Modo:', isInline ? 'inline' : 'modal');
@@ -233,13 +285,17 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
             return;
         }
 
+        if (categoria) {
+            categoria.disabled = false;
+            categoria.removeAttribute('tabindex');
+            categoria.setAttribute('aria-label', 'Selecione a categoria');
+        }
+
         // ============================================================
         // 🔥 GERENCIADOR DE ANEXOS (PostAnexos) COM COMPRESSÃO
         // ============================================================
         const PostAnexos = {
             anexos: [],
-            // IDE Copilot | 2026-12-03: Reserva vagas enquanto a compressao assincrona esta em andamento.
-            _pendentes: 0,
             maxItems: 4,
             gridElement: gridElement,
 
@@ -250,11 +306,6 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
                     file: file ? file.name : 'N/A'
                 });
                 console.log('[PostAnexos] Estado atual:', this.anexos.map(a => a.tipo + (a.url ? ' (GIF)' : ' (IMG)')));
-
-                if (this.anexos.length + this._pendentes >= this.maxItems) {
-                    exibirBalao(`Máximo de ${this.maxItems} anexos por post.`, 'erro', btnPublicar);
-                    return false;
-                }
 
                 if (tipo === 'imagem' && file) {
                     const maxSize = 2 * 1024 * 1024;
@@ -272,7 +323,6 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
 
                     // 🔥 COMPRESSÃO: aplica se a função existir (global)
                     if (typeof window.comprimirImagemClientSide === 'function') {
-                        this._pendentes++;
                         try {
                             const blobComprimido = await window.comprimirImagemClientSide(file, 0.7, 1200, 1200);
                             const nomeBase = file.name.replace(/\.[^.]+$/, '') + '.webp';
@@ -281,8 +331,7 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
                             console.log(`[PostAnexos] Imagem comprimida: ${(file.size / 1024).toFixed(1)} KB`);
                         } catch (err) {
                             console.warn('[PostAnexos] Falha na compressão, usando original:', err);
-                        } finally {
-                            this._pendentes--;
+                            // mantém o original
                         }
                     } else {
                         console.warn('[PostAnexos] comprimirImagemClientSide não encontrada, usando original.');
@@ -337,7 +386,7 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
                 // 🔥 Dispara evento para sincronização (opcional)
                 if (tipo === 'gif' && url) {
                     document.dispatchEvent(new CustomEvent('gifAdicionado', {
-                        detail: { url: url, targetId: 'gif-url-vivo' }
+                        detail: { url: url, targetId: gifTargetId }
                     }));
                 }
 
@@ -397,8 +446,10 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
                     div.appendChild(img);
 
                     const btn = document.createElement('button');
+                    btn.type = 'button';
                     btn.className = 'btn-remover-anexo';
-                    btn.innerHTML = '✕';
+                    btn.innerHTML = '<span aria-hidden="true">✕</span>';
+                    btn.setAttribute('aria-label', 'Remover anexo ' + (index + 1));
                     btn.title = 'Remover anexo';
                     btn.dataset.index = index;
                     btn.addEventListener('click', (e) => {
@@ -452,10 +503,49 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
         // ============================================================
         textarea.addEventListener('input', function() {
             const len = this.value.length;
-            contador.textContent = len + '/600';
-            contador.style.color = len >= 550 ? '#ff3c00d0' : '#888';
+            if (contador) {
+                contador.textContent = len + '/600';
+                contador.style.color = len >= 550 ? '#ff3c00d0' : '#888';
+            }
             PostAnexos.verificarConteudo();
         });
+
+        const ativarInstancia = () => {
+            window.PostAnexos = PostAnexos;
+        };
+        section._postAnexos = PostAnexos;
+        section.addEventListener('focusin', ativarInstancia);
+        section.addEventListener('pointerdown', ativarInstancia);
+        const modalRoot = section.closest('#modal-postar-fenda');
+        if (modalRoot) {
+            modalRoot.addEventListener('focusin', ativarInstancia);
+            modalRoot.addEventListener('pointerdown', ativarInstancia);
+        }
+
+        if (btnImagem && inputFile) {
+            btnImagem.addEventListener('click', () => {
+                ativarInstancia();
+                inputFile.click();
+            });
+            btnImagem.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                ativarInstancia();
+                inputFile.click();
+            });
+        }
+
+        if (btnGif) {
+            btnGif.addEventListener('click', () => {
+                ativarInstancia();
+                if (typeof window.setGiphyTarget !== 'function' || typeof window.abrirGiphyModal !== 'function') {
+                    console.error('[card-postar] Seletor GIPHY indisponível nesta página.');
+                    return;
+                }
+                window.setGiphyTarget(gifTargetId);
+                window.abrirGiphyModal();
+            });
+        }
 
         if (inputFile) {
             inputFile.addEventListener('change', function() {
@@ -481,7 +571,7 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
             console.log('[gifSelecionado] Evento recebido no card-postar:', e.detail);
 
             // Verifica se o evento foi disparado para este formulário
-            if (e.detail && e.detail.targetId && e.detail.targetId !== 'gif-url-vivo') {
+            if (!e.detail || e.detail.targetId !== gifTargetId) {
                 console.log('[card-postar] GIF disparado para outro formulário. Ignorando.');
                 return;
             }
@@ -509,6 +599,7 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
         // ============================================================
         form.addEventListener('submit', function(e) {
             e.preventDefault();
+            ativarInstancia();
 
             const texto = textarea.value.trim();
             const temAnexo = PostAnexos.anexos.length > 0;
@@ -523,7 +614,7 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
 
             btnPublicar.disabled = true;
             const originalText = btnPublicar.innerHTML;
-            btnPublicar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Publicando...';
+            btnPublicar.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Publicando...';
             exibirBalao('Enviando post...', 'info', btnPublicar, 1500);
 
             fetch('enviar-post.php', {
@@ -558,9 +649,9 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
                         exibirBalao('Post publicado com sucesso! 🎉', 'sucesso', btnPublicar);
                         PostAnexos.limparTodos();
                         textarea.value = '';
-                        contador.textContent = '0/600';
+                        if (contador) contador.textContent = '0/600';
                         PostAnexos.verificarConteudo();
-                        if (typeof fecharModalPostLimpo === 'function') fecharModalPostLimpo();
+                        PostAnexos.fechar();
                     } else {
                         const msg = data?.message || 'Falha ao publicar.';
                         exibirBalao('Erro: ' + msg, 'erro', btnPublicar);
@@ -576,42 +667,44 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
                 });
         });
 
-        // ============================================================
-        // FECHAR MODAL (apenas no modo modal)
-        // ============================================================
-        <?php if (!$modo_inline): ?>
-            window.fecharModalPostLimpo = function() {
-                PostAnexos.limparTodos();
-                if (typeof fecharModalPost === 'function') {
-                    fecharModalPost();
-                } else {
-                    const modal = document.getElementById('modal-postar-fenda');
-                    if (modal) modal.style.display = 'none';
-                    document.body.classList.remove('modal-aberto');
-                    document.body.style.overflow = 'auto';
-                }
-            };
-        <?php else: ?>
-            window.fecharModalPostLimpo = function() {
-                PostAnexos.limparTodos();
-                const conteudo = document.getElementById('postar-inline-conteudo');
-                const icon = document.getElementById('toggle-postar-icon');
-                const texto = document.getElementById('toggle-postar-texto');
+        PostAnexos.fechar = function() {
+            PostAnexos.limparTodos();
+            if (isInline) {
+                const inlineWrapper = section.closest('.card-postar-inline-wrapper');
+                const conteudo = inlineWrapper && inlineWrapper.querySelector('.postar-inline-conteudo');
+                const icon = inlineWrapper && inlineWrapper.querySelector('.btn-toggle-postar i');
+                const texto = inlineWrapper && inlineWrapper.querySelector('#toggle-postar-texto');
                 if (conteudo) {
                     conteudo.style.display = 'none';
-                    icon.className = 'fas fa-chevron-down';
-                    texto.textContent = 'Novo post na comunidade';
+                    if (icon) icon.className = 'fas fa-chevron-down';
+                    if (texto) texto.textContent = 'Novo post na comunidade';
                 }
-            };
-        <?php endif; ?>
+                return;
+            }
+            if (typeof fecharModalPost === 'function') {
+                fecharModalPost();
+            } else {
+                const modal = document.getElementById('modal-postar-fenda');
+                if (modal) modal.style.display = 'none';
+                document.body.classList.remove('modal-aberto');
+                document.body.style.overflow = 'auto';
+            }
+        };
+
+        window.fecharModalPostLimpo = function() {
+            const instanciaAtiva = window.PostAnexos;
+            if (instanciaAtiva && typeof instanciaAtiva.fechar === 'function') {
+                instanciaAtiva.fechar();
+            }
+        };
 
         // ============================================================
-        // EXPOSIÇÃO GLOBAL DO PostAnexos (para roteamento via evento)
+        // EXPOSIÇÃO GLOBAL DO PostAnexos (instância ativa)
         // ============================================================
         window.PostAnexos = PostAnexos;
 
         // Inicializa
-        contador.textContent = '0/600';
+        if (contador) contador.textContent = '0/600';
         PostAnexos.verificarConteudo();
         console.log('[card-postar] Inicialização concluída. PostAnexos disponível globalmente.');
 

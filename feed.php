@@ -47,9 +47,9 @@ include 'includes/barra-busca.php';
 </div>
 
 <?php if ($ativar_modo_app): ?>
-    <!-- Integração Protocolo translateL (Fase 2.2) -->
+    <!-- Integração Protocolo translateL (v0.2.3) -->
     <script src="<?= asset_versao('js/translateL-core.js') ?>"></script>
-    <!-- IDE Copilot | 2026-12-03: Mantem o case do caminho igual ao arquivo rastreado para deploy Linux. -->
+    <script src="<?= asset_versao('js/translateL-voice-controller.js') ?>"></script>
     <link rel="stylesheet" href="<?= asset_versao('css/translatel.css') ?>">
 <?php endif; ?>
 
@@ -66,7 +66,7 @@ include 'includes/barra-busca.php';
         var larguraAlvo = isLandscape ?
             Math.min(vw * 0.82, 800) :
             Math.min(vw * 0.68, 390);
-        var larguraMinima = isLandscape ? 240 : 235;
+        var larguraMinima = isLandscape ? 280 : 250;
         var cardWidth = Math.round(Math.min(larguraDisponivel, Math.max(larguraMinima, larguraAlvo)));
 
         var maxCardHeight = isLandscape ? Math.round(Math.min(vh * 0.85, 550)) : Math.round(Math.min(vh * 0.92, 700));
@@ -74,7 +74,7 @@ include 'includes/barra-busca.php';
         var cardPadding = Math.round(Math.min(32, Math.max(12, cardWidth * 0.05)));
         var fontSize = Math.max(0.9, Math.min(cardWidth / 230, 1.5));
         var fontSizeUser = Math.max(0.7, Math.min(cardWidth / 600, 0.95));
-        var fontSizeCategory = Math.max(0.82, Math.min(cardWidth / 480, 1.15));
+        var fontSizeCategory = Math.max(0.85, Math.min(cardWidth / 480, 1.4));
         var textMaxHeight = Math.round(Math.max(80, cardWidth * 0.25));
         var avatarSize = Math.round(Math.max(38, Math.min(cardWidth * 0.12, 56)));
         var innerDynamicHeight = Math.round(maxCardHeight * 0.55);
@@ -139,8 +139,8 @@ include 'includes/barra-busca.php';
             .reactions-popup-overlay.active { display: flex; }
             .reactions-popup-card {
                 background: rgba(20, 20, 32, 0.95); border: 1px solid rgba(255, 188, 0, 0.3);
-                border-radius: 28px; padding: 20px 16px 18px 16px; max-width: 500px; width: 100%;
-                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7); transform: scale(0.95) translateY(10px);
+                border-radius: 24px; padding: 20px 16px 18px 16px; max-width: 500px; width: 100%;
+                box-shadow: 0 12px 25px rgba(0, 0, 0, 0.7); transform: scale(0.95) translateY(10px);
                 animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
                 -webkit-user-select:none; -moz-user-select:none;
                 user-select: none; /* 🔥 CENTRALIZA SEM CORTAR O TOPO NO SCROLL: */
@@ -176,13 +176,13 @@ include 'includes/barra-busca.php';
             @keyframes popIn { to { transform: scale(1) translateY(0); } }
             @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-100px) scale(1.3); } }
             @media (max-width: 360px) {
-                .reactions-popup-card { max-width: 300px; padding: 14px 10px 12px 10px; border-radius: 22px; }
+                .reactions-popup-card { max-width: 300px; padding: 14px 10px 12px 10px; border-radius: 14px; }
                 .reactions-grid { grid-template-columns: repeat(4, 1fr); grid-template-rows: auto auto; gap: 2px; max-width: 260px; margin: 0 auto 12px auto; }
                 .reaction-emoji { font-size: clamp(1rem, 4vw, 1.4rem); padding: 4px 1px; border-radius: 12px; }
                 .reactions-actions .action-btn { font-size: 0.75rem; padding: 5px 8px; margin-top:5px; }
             }
             @media (max-width: 480px) {
-                .reactions-popup-card { padding: 16px 12px 14px 12px; border-radius: 22px; }
+                .reactions-popup-card { padding: 16px 12px 14px 12px; border-radius: 18px; }
                 .reaction-emoji { font-size: clamp(1.1rem, 4vw, 1.6rem); padding: 4px 1px; }
                 .plus-one-anim { font-size: 1.8rem; }
             }
@@ -450,6 +450,34 @@ include 'includes/barra-busca.php';
     const btnLoad = document.getElementById('btn-load-more');
     const feedContainer = document.querySelector('.container-feed');
 
+    // v0.2.3 — vocabulário contextual da Fenda (deepMerge substitui arrays; manter defaults + extras).
+    const presetFeedFenda = window.TranslateL ? TranslateL.presets.feed({
+        voice: {
+            commands: {
+                right: [
+                    'amei', 'curtir', 'like', 'gostei', 'direita', 'laiq', 'lik',
+                    'coracao', 'coração', 'aprovar', 'aceitar'
+                ],
+                left: [
+                    'descartar', 'passar', 'proximo', 'próximo', 'nao', 'não',
+                    'esquerda', 'now', 'nou', 'no', 'not',
+                    'remover', 'tirar', 'excluir',
+                    'remover da pilha', 'tirar da pilha'
+                ],
+                up: [
+                    'comentar', 'fofocar', 'abrir comentarios', 'abrir comentários',
+                    'ver comentarios', 'ver comentários',
+                    'cima', 'acima', 'sima', 'cimah'
+                ],
+                menu: [
+                    'menu', 'opcoes', 'opções', 'acoes', 'ações', 'segurar', 'long press',
+                    'mais opcoes', 'mais opções',
+                    'expurgar'
+                ]
+            }
+        }
+    }) : null;
+
     function carregarFeedGeral(reset = false) {
         if (loadingMore) return;
         loadingMore = true;
@@ -497,7 +525,7 @@ include 'includes/barra-busca.php';
                         feedContainer.insertAdjacentHTML('beforeend', data);
 
                         if (typeof window.inicializarVideosGifFeed === 'function') window.inicializarVideosGifFeed(feedContainer);
-                        if (window.TranslateL) TranslateL.rebind(feedContainer, TranslateL.presets.feed());
+                        if (window.TranslateL) TranslateL.rebind(feedContainer, presetFeedFenda);
                         if (typeof configurarPosts === 'function' && !document.body.classList.contains('modo-swipe-ativo')) configurarPosts();
 
                         const novosCards = Array.from(feedContainer.children).slice(qtdAntes);
@@ -615,7 +643,7 @@ include 'includes/barra-busca.php';
         }, 1500);
     };
 
-   const observerModoSwipe = new MutationObserver(function(mutations) {
+    const observerModoSwipe = new MutationObserver(function(mutations) {
         mutations.forEach(function(mutation) {
             if (mutation.attributeName === 'class') {
                 if (!document.body.classList.contains('modo-swipe-ativo')) {
@@ -632,6 +660,30 @@ include 'includes/barra-busca.php';
     // ==================== INICIALIZAÇÃO ====================
     initGridLongPress();
     carregarFeedGeral(false);
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (!window.TranslateLVoiceController) return;
+        var containerFeed = feedContainer || document.querySelector('.container-feed');
+        if (!containerFeed) return;
+
+        window._fendaVoiceCtrl = new TranslateLVoiceController({
+            container: containerFeed,
+            preset: presetFeedFenda,
+            reloadAliases: [
+                'recarregar', 'atualizar', 'mais', 'mais cards', 'novos cards',
+                'carregar mais', 'buscar mais', 'recarregar pilha', 'reload',
+                'dar reload', 'confirmar reload', 'reempilhar', 'encher pilha',
+                'encher a pilha', 'radar de maracutaia'
+            ],
+            disarmAliases: [
+                'desativar voz', 'parar navegacao', 'parar navegação',
+                'parar navegacal', 'parar navegacau',
+                'desligar microfone', 'fechar microfone'
+            ],
+            inactivityMs: 15000
+        });
+        window._fendaVoiceCtrl.attach();
+    });
 </script>
 
 <?php include 'includes/footer.php'; ?>

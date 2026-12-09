@@ -20,6 +20,9 @@
     let debounceTimer = null;
     let gifTargetInputId = 'hidden-gif-url';
     let isSelecting = false;
+    let triggerAnterior = null;
+    let giphyKeyHandler = null;
+    let giphyFocusHandler = null;
 
     window.setGiphyTarget = function(targetId) {
         gifTargetInputId = targetId;
@@ -28,6 +31,14 @@
     // ============================================================
     // MODAL DO GIPHY
     // ============================================================
+    function obterFocaveisModal(modal) {
+        const seletor = 'button:not([disabled]), input:not([disabled]), [role="button"][tabindex="0"]';
+        return Array.from(modal.querySelectorAll(seletor)).filter((element) => {
+            const style = window.getComputedStyle(element);
+            return style.display !== 'none' && style.visibility !== 'hidden';
+        });
+    }
+
     function criarModal() {
         if (activeModal) return activeModal;
 
@@ -39,7 +50,7 @@
             width: 100%;
             height: 100%;
             background: rgba(0, 0, 0, 0.6);
-            z-index: 1000000;
+            z-index: 1000010;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -47,6 +58,10 @@
         `;
 
         const modal = document.createElement('div');
+        modal.id = 'modal-giphy-fenda';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-labelledby', 'titulo-modal-giphy');
         modal.style.cssText = `
             background: rgba(36, 36, 58, 0.45);
             border-radius: 24px;
@@ -72,10 +87,13 @@
             border-bottom: 1px solid rgba(255,255,255,0.1);
         `;
         const title = document.createElement('h3');
+        title.id = 'titulo-modal-giphy';
         title.textContent = 'Escolha um GIF ou Sticker';
         title.style.cssText = 'margin:0; color:#fff; font-size:1.2rem;';
         const closeBtn = document.createElement('button');
-        closeBtn.innerHTML = '✖';
+        closeBtn.type = 'button';
+        closeBtn.innerHTML = '<span aria-hidden="true">✖</span>';
+        closeBtn.setAttribute('aria-label', 'Fechar seletor de GIFs');
         closeBtn.style.cssText = `
             background: none;
             border: none;
@@ -95,6 +113,7 @@
             border-bottom: 1px solid rgba(255,255,255,0.1);
         `;
         const tabGifs = document.createElement('button');
+        tabGifs.type = 'button';
         tabGifs.textContent = 'GIFs';
         tabGifs.style.cssText = `
             flex: 1;
@@ -107,6 +126,7 @@
             font-weight: bold;
         `;
         const tabStickers = document.createElement('button');
+        tabStickers.type = 'button';
         tabStickers.textContent = 'Stickers';
         tabStickers.style.cssText = `
             flex: 1;
@@ -146,6 +166,7 @@
         searchInput = document.createElement('input');
         searchInput.type = 'text';
         searchInput.placeholder = 'Buscar...';
+        searchInput.setAttribute('aria-label', 'Buscar GIFs ou stickers');
         searchInput.style.cssText = `
             width: 100%;
             padding: 10px 16px;
@@ -181,6 +202,42 @@
 
         document.body.appendChild(overlay);
         activeModal = overlay;
+
+        giphyKeyHandler = (event) => {
+            if (event.target instanceof Element && event.target.closest('.translate-l-fallback')) return;
+            if (!activeModal) return;
+
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                event.stopImmediatePropagation();
+                fecharModal();
+                return;
+            }
+
+            if (event.key !== 'Tab') return;
+            const focaveis = obterFocaveisModal(modal);
+            if (!focaveis.length) {
+                event.preventDefault();
+                searchInput.focus();
+                return;
+            }
+            const primeiro = focaveis[0];
+            const ultimo = focaveis[focaveis.length - 1];
+            if (event.shiftKey && (document.activeElement === primeiro || !modal.contains(document.activeElement))) {
+                event.preventDefault();
+                ultimo.focus();
+            } else if (!event.shiftKey && (document.activeElement === ultimo || !modal.contains(document.activeElement))) {
+                event.preventDefault();
+                primeiro.focus();
+            }
+        };
+        giphyFocusHandler = (event) => {
+            if (event.target instanceof Element && event.target.closest('.translate-l-fallback')) return;
+            if (activeModal && !activeModal.contains(event.target) && searchInput) searchInput.focus();
+        };
+        document.addEventListener('keydown', giphyKeyHandler, true);
+        document.addEventListener('focusin', giphyFocusHandler, true);
 
         realizarBusca();
         return overlay;
@@ -238,6 +295,12 @@
                 && largura > 0 && altura > 0 && largura <= 10000 && altura <= 10000;
 
             const item = document.createElement('div');
+            const tituloAcessivel = (gif.title || gif.slug || '').trim();
+            const tipoAcessivel = currentTab === 'stickers' ? 'Sticker' : 'GIF';
+            const rotuloAcessivel = `${tipoAcessivel}${tituloAcessivel ? `: ${tituloAcessivel}` : ''}`;
+            item.setAttribute('role', 'button');
+            item.setAttribute('tabindex', '0');
+            item.setAttribute('aria-label', rotuloAcessivel);
             item.style.cssText = `
                 cursor: pointer;
                 border-radius: 12px;
@@ -248,19 +311,27 @@
             `;
             item.addEventListener('mouseenter', () => item.style.transform = 'scale(1.02)');
             item.addEventListener('mouseleave', () => item.style.transform = 'scale(1)');
+            const selecionarEsteGif = () => selecionarGif(
+                imgUrl,
+                dimensoesValidas ? largura : null,
+                dimensoesValidas ? altura : null,
+                { mp4: mp4Url, webm: webmUrl, poster: posterUrl }
+            );
             item.addEventListener('click', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                selecionarGif(
-                    imgUrl,
-                    dimensoesValidas ? largura : null,
-                    dimensoesValidas ? altura : null,
-                    { mp4: mp4Url, webm: webmUrl, poster: posterUrl }
-                );
+                selecionarEsteGif();
+            });
+            item.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                event.stopPropagation();
+                selecionarEsteGif();
             });
 
             const img = document.createElement('img');
             img.src = imgUrl;
+            img.alt = rotuloAcessivel;
             img.style.cssText = 'width: 100%; height: auto; display: block;';
             if (dimensoesValidas) {
                 img.width = largura;
@@ -307,7 +378,13 @@
         }));
 
         // 🔥 PASSO 3: Foca no campo de texto (se houver)
-        const campoTexto = document.querySelector('.textarea-chat') || 
+        const alvoAtivo = document.getElementById(gifTargetInputId);
+        const containerAlvo = alvoAtivo
+            && (alvoAtivo.closest('.main-novo-post, .sessao-fofoca-focada') || alvoAtivo.closest('form'));
+        const campoTextoAlvo = containerAlvo
+            && containerAlvo.querySelector('.textarea-chat, #mensagem-vivo');
+        const campoTexto = campoTextoAlvo
+            || document.querySelector('.textarea-chat') ||
                            document.querySelector('#modal-postar-fenda textarea');
         if (campoTexto) campoTexto.focus();
 
@@ -316,12 +393,32 @@
 
     function fecharModal() {
         if (activeModal) {
+            document.removeEventListener('keydown', giphyKeyHandler, true);
+            document.removeEventListener('focusin', giphyFocusHandler, true);
+            giphyKeyHandler = null;
+            giphyFocusHandler = null;
+            if (debounceTimer) {
+                clearTimeout(debounceTimer);
+                debounceTimer = null;
+            }
             activeModal.remove();
             activeModal = null;
+            searchInput = null;
+            resultsContainer = null;
+            const focoRestaurado = (
+                triggerAnterior &&
+                triggerAnterior !== document.body &&
+                document.body.contains(triggerAnterior) &&
+                typeof triggerAnterior.focus === 'function'
+            ) ? triggerAnterior : null;
+            triggerAnterior = null;
+            if (focoRestaurado) focoRestaurado.focus();
         }
     }
 
     window.abrirGiphyModal = function() {
+        if (!activeModal) triggerAnterior = document.activeElement;
         criarModal();
+        if (searchInput) searchInput.focus();
     };
 })();

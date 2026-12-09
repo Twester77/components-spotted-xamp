@@ -178,49 +178,62 @@ select:focus-visible {
 }
 
 /* ============================================================
-   6. TOGGLE DE SENHA
+   6. TOGGLE DE SENHA (AJUSTE FINO DE ALTURA E ÍCONE)
    ============================================================ */
-.input-senha-wrapper {
-    position: relative;
-}
-
 .senha-container {
     position: relative;
     width: 100%;
     display: flex;
     align-items: center;
+    margin-top: 5px;
 }
 
+form[action="confirma-login.php"] .senha-container input,
 .senha-container input[type="password"],
-.senha-container input[type="email"] {
+.senha-container input[type="text"] {
     width: 100%;
     border-radius: 10px;
-    padding-right: 40px;
-    padding-right: clamp(42px, 6vw, 56px);
     box-sizing: border-box;
 }
 
 .btn-toggle-senha {
     position: absolute;
-    right: clamp(8px, 1.5vw, 14px);
-    top: 50%;
-    transform: translateY(-50%);
-    background: transparent;
-    border: none;
-    color: #aaa;                                                    /* fallback */
-    color: var(--texto-terciario, #aaa);                           /* 🌅 FAGULHA – Fase 2 */
-    cursor: pointer;
-    padding: 0;
-    font-size: clamp(1rem, 3vw, 1.4rem);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: color 0.2s ease;
-    z-index: 2;
+    inset-block: 0;      /* equivale a top: 0; bottom: 0; */
+    margin-block: auto;  /* trava matematicamente no centro vertical */
+    right: 8px;
+    right: clamp(6px, 1vw, 12px);
+    inset-inline-end: clamp(6px, 1vw, 12px);
+    
+    /* Trava o tamanho para nunca estourar a altura da pílula */
     width: 32px;
     height: 32px;
-    width: clamp(30px, 4vw, 40px);
-    height: clamp(30px, 4vw, 40px);
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    line-height: 0;
+    
+    background: transparent;
+    border: none;
+    border-radius: 50%; /* Deixa o contorno de foco (Tab) redondo e harmônico */
+    color: #aaa;                                                    /* fallback */
+    color: var(--texto-terciario, #aaa);
+    cursor: pointer;
+    
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease, background-color 0.2s ease;
+    z-index: 2;
+}
+
+/* Normaliza o ícone interno para fa-eye e fa-eye-slash terem o mesmo centro */
+.btn-toggle-senha i {
+    font-size: 1rem;
+    line-height: 1;
+    width: 1.25em; /* Largura fixa evita "pulo" lateral entre o olho aberto e o riscado */
+    text-align: center;
+    pointer-events: none;
+    display: inline-block;
 }
 
 .btn-toggle-senha:hover {
@@ -237,6 +250,15 @@ select:focus-visible {
 
 .btn-toggle-senha i {
     pointer-events: none;
+}
+
+/* Vence qualquer regra posterior de input[type="text"] no formularios.css ou layout.css */
+form[action="confirma-login.php"] .input-senha-wrapper .senha-container input#senha,
+.input-senha-wrapper .senha-container input[type="password"],
+.input-senha-wrapper .senha-container input[type="text"] {
+    padding-right: 48px;
+    padding-inline-end: clamp(46px, 6vw, 56px);
+    min-height: 35px;
 }
 
 /* Fallback para navegadores antigos (clamp) */
@@ -1687,8 +1709,8 @@ select:focus-visible {
 }
 
 .area-texto-vivo:focus-within {
-    border-color: var(--dourado, #ffbc00);                          /* fallback */
-    border-color: var(--texto-dourado, var(--dourado, #ffbc00));   /* 🌅 FAGULHA – Fase 2 */
+    border-color:  #ff9900;    /* fallback */
+    border-color: var(--cor-principal-laranja, #ff9900);   /* 🌅 FAGULHA – Fase 2 */
 }
 
 #mensagem-vivo {
@@ -1713,6 +1735,7 @@ select:focus-visible {
 
 #mensagem-vivo::placeholder {
     color: #a1a1a1;                                                 /* 🎨 cinza-placeholder específico */
+    COLOR: var(--texto-terciario, #a1a1a1);                           /* 🌅 FAGULHA – Fase 2 */
     font-style: italic;
 }
 
@@ -1804,6 +1827,17 @@ select:focus-visible {
     border-color: var(--dourado, #ffbc00);                          /* fallback */
     border-color: var(--texto-dourado, var(--dourado, #ffbc00));   /* 🌅 FAGULHA – Fase 2 */
     background-color: rgba(255, 188, 0, 0.04);                      /* 🎨 dourado com alpha específico */
+}
+
+.campo-categoria-vivo select:focus-visible {
+    outline: 3px solid var(--texto-dourado, #ffbc00);
+    outline-offset: 3px;
+    border-color: var(--texto-dourado, #ffbc00);
+}
+
+#modal-postar-fenda.modal-postar-foco-visivel :focus {
+    outline: 3px solid var(--texto-dourado, #ffbc00);
+    outline-offset: 3px;
 }
 
 .campo-categoria-vivo select option {
@@ -1915,6 +1949,12 @@ select:focus-visible {
     color: oklch(75.332% 0.17358 60.488);                          /* fallback moderno */
     color: var(--cor-principal-laranja, oklch(75.332% 0.17358 60.488)); /* 🌅 FAGULHA – Fase 2 */
     transform: scale(1.03);
+}
+
+#form-perdidos .acoes-esquerda label[for="imagem-perdidos"]:focus-visible {
+    outline: 2px solid #ffbc00;
+    outline: 2px solid var(--texto-dourado, #ffbc00);
+    outline-offset: 3px;
 }
 
 .btn-acao-vivo i {
@@ -2912,6 +2952,7 @@ form[action="confirma-login.php"] .input-group {
 
 form[action="confirma-login.php"] input[type="email"],
 form[action="confirma-login.php"] input[type="password"],
+form[action="confirma-login.php"] input[type="senha"],
 input:-internal-autofill-selected {
     width: 100%;
     background: rgba(255, 255, 255, 0.08);                          /* fallback */
@@ -3010,13 +3051,14 @@ form[action="confirma-login.php"] a {
 
 input[type="email"],
 input[type="password"],
+input[type="senha"],
+input[type="text"],
 select,
 textarea {
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
-    padding: 8px;
-}
+    background: rgba(255, 255, 255, 0.08);                          /* fallback */}
 
 /* ============================================================
    21. SISTEMA DE MENÇÕES / AUTOCOMPLETE

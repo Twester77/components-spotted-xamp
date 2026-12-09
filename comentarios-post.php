@@ -335,7 +335,7 @@ $total_reacoes = array_sum($reacoes_detalhes);
                             <div id="resposta-indicador" class="resposta-indicador" role="status" aria-live="polite">
                                 <i class="fas fa-reply" aria-hidden="true"></i>
                                 <strong id="texto-nome-resposta">...</strong>
-                                <button type="button" class="cancelar-resposta" onclick="cancelarResposta()" aria-label="Cancelar resposta">✕</button>
+                                <button type="button" class="cancelar-resposta" onclick="cancelarResposta()" aria-label="Cancelar resposta"><span aria-hidden="true">✕</span></button>
                             </div>
                             <textarea name="comentario" class="textarea-chat" placeholder="Digite sua mensagem..." aria-label="Digite sua mensagem" maxlength="500" id="comentario-textarea"></textarea>
                             <span id="char-count" class="char-counter-inline" aria-label="Caracteres restantes">500</span>
@@ -344,10 +344,11 @@ $total_reacoes = array_sum($reacoes_detalhes);
                             <i class="fas fa-paper-plane" aria-hidden="true"></i>
                         </button>
                     </div>
+                    <!-- IDE Copilot — 2026-12-07: Estilo rotula o select; Imagem é botão nativo e a gaveta fecha com Esc devolvendo foco. -->
                     <div id="gaveta-opcoes" class="gaveta-opcoes" aria-hidden="true" inert>
-                        <button type="button" id="btn-toggle-gaveta" class="btn-toggle-gaveta">
+                        <label for="vibe-comentario" class="btn-toggle-gaveta">
                             <i class="fas fa-palette" aria-hidden="true"></i> Estilo
-                        </button>
+                        </label>
                         <div class="customizacao-rapida">
                             <select name="pref_vibe_comentario" id="vibe-comentario" class="input-mini" aria-label="Estilo visual do comentário">
                                 <option value="vibe-glass" <?php echo ($vibe_default == 'vibe-glass') ? 'selected' : ''; ?>>Glass</option>
@@ -358,7 +359,7 @@ $total_reacoes = array_sum($reacoes_detalhes);
                             </select>
                             <input type="color" name="pref_cor_borda" id="cor-borda" class="color-mini" value="<?php echo $cor_default; ?>" aria-label="Cor da borda do comentário">
                         </div>
-                        <button type="button" id="btn-anexar-img" class="btn-attach-opcao"><i class="fas fa-image" aria-hidden="true"></i> Imagem</button>
+                        <button type="button" id="btn-anexar-img" class="btn-attach-opcao" aria-label="Anexar imagem ao comentário" aria-controls="input-img-comentario"><i class="fas fa-image" aria-hidden="true"></i> Imagem</button>
                         <button type="button" id="btn-gif" class="btn-attach-opcao" onclick="window.setGiphyTarget('gif-url-comentario'); abrirGiphyModal();">
                             <i class="fas fa-grin-tongue-squint" aria-hidden="true"></i> GIF/Sticker
                         </button>
@@ -418,6 +419,17 @@ $total_reacoes = array_sum($reacoes_detalhes);
         const inputCor = document.getElementById('cor-borda');
 
         let gavetaAberta = false;
+
+        // IDE Copilot — 2026-12-07: Mantém o nome acessível do seletor sincronizado com o estilo atualmente escolhido.
+        function atualizarAriaLabelEstilo() {
+            if (!selectVibe) return;
+            const opcao = selectVibe.options[selectVibe.selectedIndex];
+            if (opcao) selectVibe.setAttribute('aria-label', `Estilo visual do comentário: ${opcao.textContent.trim()}`);
+        }
+        if (selectVibe) {
+            atualizarAriaLabelEstilo();
+            selectVibe.addEventListener('change', atualizarAriaLabelEstilo);
+        }
 
         function verificarConteudo() {
             if (typeof AnexosManager !== 'undefined' && AnexosManager.verificarConteudo) {
@@ -505,6 +517,7 @@ $total_reacoes = array_sum($reacoes_detalhes);
                 gaveta.style.display = 'flex';
                 gavetaAberta = true;
                 if (btnGaveta) btnGaveta.setAttribute('aria-expanded', 'true');
+                if (selectVibe) selectVibe.focus();
             }
             verificarConteudo();
         };
@@ -535,6 +548,7 @@ $total_reacoes = array_sum($reacoes_detalhes);
                 gaveta.setAttribute('aria-hidden', gavetaAberta ? 'false' : 'true');
                 gaveta.style.display = gavetaAberta ? 'flex' : 'none';
                 btnGaveta.setAttribute('aria-expanded', gavetaAberta ? 'true' : 'false');
+                if (gavetaAberta && selectVibe) selectVibe.focus();
             });
             document.addEventListener('click', (e) => {
                 if (!btnGaveta.contains(e.target) && !gaveta.contains(e.target)) {
@@ -544,6 +558,23 @@ $total_reacoes = array_sum($reacoes_detalhes);
                     gavetaAberta = false;
                     btnGaveta.setAttribute('aria-expanded', 'false');
                 }
+            });
+        }
+
+        // IDE Copilot — 2026-12-07: Esc fecha as opções sem capturar teclas do fallback TranslateL.
+        if (barraFofoca) {
+            barraFofoca.addEventListener('keydown', (event) => {
+                if (!gavetaAberta || event.key !== 'Escape') return;
+                if (event.target instanceof Element && event.target.closest('.translate-l-fallback')) return;
+                event.preventDefault();
+                event.stopPropagation();
+                gaveta.inert = true;
+                gaveta.setAttribute('aria-hidden', 'true');
+                gaveta.style.display = 'none';
+                gavetaAberta = false;
+                if (btnGaveta) btnGaveta.setAttribute('aria-expanded', 'false');
+                if (btnGaveta && btnGaveta.offsetParent !== null) btnGaveta.focus();
+                else if (campoTexto) campoTexto.focus();
             });
         }
 

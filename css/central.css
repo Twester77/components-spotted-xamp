@@ -405,11 +405,11 @@ body:not(.modo-swipe-ativo) .central-conteudo .spotted-card:hover {
 
 .carrossel-numero {
     font-size: 0.8rem;
-    font-size: clamp(0.75rem, 3.2cqi, 1rem);
+    font-size: clamp(0.76rem, 3.2cqi, 1rem);
     color: rgba(255, 255, 255, 0.5);                               /* fallback */
     color: oklch(1 0 0 / 0.5);                                     /* fallback moderno */
     color: var(--texto-terciario, oklch(1 0 0 / 0.5));             /* 🌅 FAGULHA – Fase 2 */
-    font-weight: 500;
+    font-weight: 600;
     margin-right: 6px ;
     margin-right: clamp(4px, 0.8cqi, 10px);
     min-width: 30px;

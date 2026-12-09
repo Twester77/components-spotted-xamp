@@ -14,7 +14,7 @@
             rgba(255, 255, 255, 0.2) 60%,
             rgba(255, 255, 255, 0.05) 100%);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 55%;
+    border-radius: 60%;
     
     /* OTIMIZAÇÃO 1: Ativa a aceleração de hardware nativa na GPU */
     will-change: transform, opacity;

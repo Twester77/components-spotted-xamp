@@ -125,8 +125,8 @@ include 'includes/bolhas.php';
 
                 <div class="barra-acoes-vivo barra-perdidos-vivo">
                     <div class="acoes-esquerda">
-                        <label for="imagem-perdidos" class="btn-acao btn-acao-vivo" title="Adicionar imagem">
-                            <i class="fas fa-image"></i>
+                        <label for="imagem-perdidos" class="btn-acao btn-acao-vivo" title="Adicionar imagem" role="button" tabindex="0" aria-label="Adicionar imagem">
+                            <i class="fas fa-image" aria-hidden="true"></i>
                         </label>
                         <input type="file" id="imagem-perdidos" accept="image/*" style="display: none;" multiple>
                         <button type="button" class="btn-acao btn-acao-vivo" title="Buscar GIF/Sticker" onclick="window.setGiphyTarget('gif-url-perdidos'); abrirGiphyModal();">
@@ -246,6 +246,7 @@ include 'includes/bolhas.php';
 
         const textarea = document.getElementById('mensagem-perdidos');
         const inputFile = document.getElementById('imagem-perdidos');
+        const inputFileTrigger = document.querySelector('label[for="imagem-perdidos"]');
         const contador = document.getElementById('contador-perdidos');
         const form = document.getElementById('form-perdidos');
         const gridElement = document.getElementById('anexos-grid-perdidos');
@@ -255,6 +256,15 @@ include 'includes/bolhas.php';
         const botoesToggle = document.querySelectorAll('.btn-toggle-perdido');
 
         if (!form || !textarea) return;
+
+        if (inputFile && inputFileTrigger) {
+            inputFileTrigger.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    inputFile.click();
+                }
+            });
+        }
 
         const PerdidosAnexos = {
             anexos: [],

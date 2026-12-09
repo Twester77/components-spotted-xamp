@@ -1,8 +1,8 @@
 /* ============================================================================
  * translateL-core.js — Protocolo translateL (Swipe Acessível)
  * ============================================================================
- * Versão:    0.2.1 (Fase 3.1 — onBeforeSwipe, Voz Contínua e Feedback Programático)
- * Branch:    feature/translateL-integracao
+ * Versão:    0.2.3 (Fase 3.3 — Sinônimos Genéricos e getTopManagedCard)
+ * Branch:    feature/translateL-v0.2.3
  * Spec:      docs/arquitetura.md, docs/api.md, docs/acessibilidade.md
  *
  * 🎯 FILOSOFIA:
@@ -10,19 +10,20 @@
  * revelado por CSS puro (:focus-within). O hook onBeforeSwipe permite que o
  * consumidor decida (síncrona ou assincronamente) se uma saída deve prosseguir.
  *
- * 🐚 LEGADO (v0.2.0 → v0.2.1):
- *   - onBeforeSwipe + STATE.PENDING (novo hook async nos 2 caminhos)
- *   - Voz: continuous=true, interimResults=true, isFinal, teto 8000ms
- *   - NLP: normalização NFD, word-boundary, aliases fonéticos, comando 'menu'
- *   - Visual: flashFeedback em saídas programáticas, exitAnimationDuration=450
- *   - A11y: aria-label="Comandos de voz" (substantivo neutro)
- *   - preset.feed(): swipe-left descarta (não exclui) — exclusão via long-press
+ * 🐚 LEGADO (v0.2.1 → v0.2.3):
+ *   - API pública para VoiceController: getState, getTopManagedCard,
+ *     getTopIdleCard, emit, parseVoiceCommand, getDefaults, announceGlobal,
+ *     voiceLock
+ *   - voiceLock(true) encerra recognitions individuais ativos (_stopVoiceIfActive)
+ *   - onSwipeCancelled + evento 'translate-l-swipe-cancelled' (bubbles: true)
+ *   - accessibility.labels aceita string ou função label(card)
+ *   - DEFAULTS.voice.commands ampliado com aliases agnósticos de navegação
  * ============================================================================ */
 
 (function (global) {
     'use strict';
 
-    var VERSION = '0.2.1';
+    var VERSION = '0.2.3';
 
     var STATE = {
         IDLE: 'IDLE', PRESSING: 'PRESSING', DRAGGING: 'DRAGGING',
@@ -44,7 +45,7 @@
         injectCoreCSS: 'auto',
         hooks: {
             onSwipeRight: null, onSwipeLeft: null, onSwipeUp: null,
-            onBeforeSwipe: null,
+            onBeforeSwipe: null, onSwipeCancelled: null,
             onLongPress: null, onBeforeLongPress: null, onVoiceCommand: null,
             onDragStart: null, onDragEnd: null, onCardRemoved: null,
             onCardsLoaded: null, onPauseMedia: null, onResumeMedia: null
@@ -57,10 +58,24 @@
         voice: {
             enabled: false, lang: 'pt-BR',
             commands: {
-                right: ['amei', 'curtir', 'like', 'gostei', 'direita', 'laiq', 'lik', 'coracao', 'coração'],
-                left: ['descartar', 'passar', 'proximo', 'próximo', 'nao', 'não', 'esquerda', 'now', 'nou', 'no', 'not'],
-                up: ['comentar', 'fofocar', 'abrir comentarios', 'abrir comentários', 'cima', 'acima', 'sima', 'cimah'],
-                menu: ['menu', 'opcoes', 'opções', 'acoes', 'ações', 'segurar', 'long press']
+                right: [
+                    'amei', 'curtir', 'like', 'gostei', 'direita', 'laiq', 'lik',
+                    'coracao', 'coração', 'aprovar', 'aceitar'
+                ],
+                left: [
+                    'descartar', 'passar', 'proximo', 'próximo', 'nao', 'não',
+                    'esquerda', 'now', 'nou', 'no', 'not',
+                    'remover', 'tirar', 'excluir'
+                ],
+                up: [
+                    'comentar', 'fofocar', 'abrir comentarios', 'abrir comentários',
+                    'ver comentarios', 'ver comentários',
+                    'cima', 'acima', 'sima', 'cimah'
+                ],
+                menu: [
+                    'menu', 'opcoes', 'opções', 'acoes', 'ações', 'segurar', 'long press',
+                    'mais opcoes', 'mais opções'
+                ]
             }
         }
     };
@@ -92,8 +107,8 @@
     function safeCall(fn, a, b, c, d) { if (typeof fn !== 'function') return; try { fn(a, b, c, d); } catch (err) { console.error('[translateL] hook error:', err); } }
     function deepMerge(target, source) {
         if (!source) return target;
-        var out = {}; Object.keys(target || {}).forEach(k => out[k] = target[k]);
-        Object.keys(source || {}).forEach(k => {
+        var out = {}; Object.keys(target || {}).forEach(function (k) { out[k] = target[k]; });
+        Object.keys(source || {}).forEach(function (k) {
             var t = target ? target[k] : undefined, s = source[k];
             if (s && typeof s === 'object' && !Array.isArray(s) && t && typeof t === 'object' && !Array.isArray(t)) out[k] = deepMerge(t, s);
             else out[k] = s;
@@ -101,6 +116,14 @@
         return out;
     }
     function mergeOptions(userOptions) { return deepMerge(DEFAULTS, userOptions || {}); }
+
+    function resolveLabel(labelOrFn, card) {
+        if (typeof labelOrFn === 'function') {
+            try { return String(labelOrFn(card) || ''); }
+            catch (e) { console.error('[translateL] label fn error:', e); return ''; }
+        }
+        return labelOrFn != null ? String(labelOrFn) : '';
+    }
 
     function normalizarTexto(str) {
         if (!str) return '';
@@ -125,7 +148,12 @@
         return false;
     }
 
-    var contexts = new WeakMap(), managedCards = new WeakSet(), containerListeners = new WeakSet(), activeByPointer = new Map();
+    var contexts = new WeakMap(),
+        managedCards = new WeakSet(),
+        allManagedCards = new Set(),
+        containerListeners = new WeakSet(),
+        activeByPointer = new Map(),
+        voiceLocked = false;
 
     function getContext(card) { return contexts.get(card) || null; }
     function getTopManagedCard(container) {
@@ -143,9 +171,10 @@
             '.translate-l-fallback{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;}' +
             '.translate-l-fallback:focus-within{position:absolute;bottom:12px;left:12px;right:12px;z-index:20;width:auto;height:auto;margin:0;overflow:visible;clip:auto;clip-path:none;white-space:normal;background:rgba(15,15,22,0.96);border:1px solid #ffbc00;border-radius:16px;padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;box-shadow:0 8px 25px rgba(0,0,0,0.6);}' +
             '.translate-l-fallback button{background:rgba(255,255,255,0.05);border:1px solid rgba(255,188,0,0.4);border-radius:20px;padding:6px 12px;color:#fff;cursor:pointer;font-family:inherit;font-size:0.85rem;font-weight:500;}' +
-            '.translate-l-fallback button:hover{background:rgba(255,188,0,0.2);border-color:#ffbc00;}' +
+            '.translate-l-fallback button:hover:not(:disabled){background:rgba(255,188,0,0.2);border-color:#ffbc00;}' +
+            '.translate-l-fallback button:disabled{opacity:0.45;cursor:not-allowed;}' +
             '.translate-l-fallback button:focus-visible{outline:2px solid #ffbc00;outline-offset:2px;}' +
-            '.translate-l-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}';
+            '.translate-l-live,.translate-l-live-global{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}';
         document.head.appendChild(style);
     }
 
@@ -164,24 +193,39 @@
         document.head.appendChild(style);
     }
 
+    function applyVoiceLock(ctx) {
+        if (!ctx || !ctx.fallbackEl) return;
+        var btn = ctx.fallbackEl.querySelector('[data-translate-l-action="voice"]');
+        if (!btn) return;
+        btn.disabled = voiceLocked;
+        if (voiceLocked) btn.setAttribute('aria-disabled', 'true');
+        else btn.removeAttribute('aria-disabled');
+    }
+
     function injectFallback(ctx) {
         if (!ctx.options.accessibility.injectFallback) return;
         ensureFallbackCSS();
 
         var card = ctx.card, labels = ctx.options.accessibility.labels;
+        var lblRight = resolveLabel(labels.right, card) || 'Curtir';
+        var lblLeft = resolveLabel(labels.left, card) || 'Descartar';
+        var lblUp = resolveLabel(labels.up, card) || 'Comentar';
+        var lblMenu = resolveLabel(labels.menu, card) || 'Abrir menu de ações';
+        var lblVoice = resolveLabel(labels.voice, card) || 'Comandos de voz';
+
         var fallback = document.createElement('div');
         fallback.className = 'translate-l-fallback';
         fallback.setAttribute('role', 'group');
         fallback.setAttribute('aria-label', 'Ações do card');
 
         var acoes = [
-            { action: 'right', label: labels.right, text: '💖 ' + labels.right },
-            { action: 'left', label: labels.left, text: '🗑️ ' + labels.left },
-            { action: 'up', label: labels.up, text: '💬 ' + labels.up },
-            { action: 'menu', label: labels.menu, text: '⋮ Menu' }
+            { action: 'right', label: lblRight, text: '💖 ' + lblRight },
+            { action: 'left', label: lblLeft, text: '🗑️ ' + lblLeft },
+            { action: 'up', label: lblUp, text: '💬 ' + lblUp },
+            { action: 'menu', label: lblMenu, text: '⋮ Menu' }
         ];
         if (HAS.speechRecognition && ctx.options.voice.enabled) {
-            acoes.push({ action: 'voice', label: labels.voice, text: '🎤 Voz', pressed: 'false' });
+            acoes.push({ action: 'voice', label: lblVoice, text: '🎤 Voz', pressed: 'false' });
         }
 
         acoes.forEach(function (item) {
@@ -194,7 +238,7 @@
 
         fallback.addEventListener('click', function (e) {
             var btn = closest(e.target, 'button[data-translate-l-action]');
-            if (!btn) return;
+            if (!btn || btn.disabled) return;
             var action = btn.getAttribute('data-translate-l-action');
             if (action === 'voice') { emitAction(ctx, 'voice', { listening: !ctx.voiceActive }); return; }
             emitAction(ctx, action);
@@ -206,6 +250,7 @@
 
         card.appendChild(fallback);
         ctx.fallbackEl = fallback;
+        applyVoiceLock(ctx);
     }
 
     function syncTopCardFocus(container) {
@@ -232,7 +277,7 @@
 
     function emitAction(ctx, action, extra) {
         var detail = { action: action, card: ctx.card, id: ctx.id, translateL: true };
-        if (extra) Object.keys(extra).forEach(k => detail[k] = extra[k]);
+        if (extra) Object.keys(extra).forEach(function (k) { detail[k] = extra[k]; });
         var evt;
         if (HAS.customEvent) {
             try { evt = new CustomEvent('translate-l-action', { detail: detail, bubbles: true, cancelable: true }); }
@@ -241,10 +286,36 @@
         ctx.card.dispatchEvent(evt);
     }
 
+    function emitSwipeCancelled(ctx, direction) {
+        safeCall(ctx.options.hooks.onSwipeCancelled, ctx.card, ctx.id, direction);
+        var detail = { card: ctx.card, id: ctx.id, direction: direction || null, translateL: true };
+        var evt;
+        if (HAS.customEvent) {
+            try { evt = new CustomEvent('translate-l-swipe-cancelled', { detail: detail, bubbles: true, cancelable: true }); }
+            catch (e) { evt = document.createEvent('CustomEvent'); evt.initCustomEvent('translate-l-swipe-cancelled', true, true, detail); }
+        } else { evt = document.createEvent('Event'); evt.initEvent('translate-l-swipe-cancelled', true, true); evt.detail = detail; }
+        ctx.card.dispatchEvent(evt);
+    }
+
     function announce(ctx, message) {
         var card = ctx.card, el = card.querySelector('.translate-l-live');
         if (!el) { el = document.createElement('div'); el.className = 'translate-l-live'; el.setAttribute('aria-live', 'polite'); el.setAttribute('aria-atomic', 'true'); card.appendChild(el); }
         el.textContent = ''; setTimeout(function () { el.textContent = message; }, 30);
+    }
+
+    function announceGlobal(message) {
+        if (!document.body) return;
+        ensureFallbackCSS();
+        var el = document.querySelector('.translate-l-live-global');
+        if (!el) {
+            el = document.createElement('div');
+            el.className = 'translate-l-live-global';
+            el.setAttribute('aria-live', 'polite');
+            el.setAttribute('aria-atomic', 'true');
+            document.body.appendChild(el);
+        }
+        el.textContent = '';
+        setTimeout(function () { el.textContent = message; }, 30);
     }
 
     function setupVoice(ctx) {
@@ -325,16 +396,25 @@
         ctx.recognition = rec;
     }
 
+    function _stopVoiceIfActive(ctx) {
+        if (!ctx || !ctx.voiceActive) return false;
+        ctx.voiceHandled = true;
+        if (ctx.voiceTimer) { clearTimeout(ctx.voiceTimer); ctx.voiceTimer = null; }
+        try { if (ctx.recognition) ctx.recognition.stop(); } catch (e) {}
+        ctx.voiceActive = false;
+        updateVoiceButton(ctx);
+        return true;
+    }
+
     function toggleVoice(ctx, btnRef) {
+        if (voiceLocked) return;
         if (!ctx.recognition) { announce(ctx, 'Comando de voz indisponível.'); return; }
         if (ctx.voiceActive) {
-            ctx.voiceHandled = true;
-            try { ctx.recognition.stop(); } catch (e) {}
-            ctx.voiceActive = false;
-        } else {
-            ctx.voiceHandled = false;
-            try { ctx.recognition.start(); ctx.voiceActive = true; } catch (e) { ctx.voiceActive = false; }
+            _stopVoiceIfActive(ctx);
+            return;
         }
+        ctx.voiceHandled = false;
+        try { ctx.recognition.start(); ctx.voiceActive = true; } catch (e) { ctx.voiceActive = false; }
         updateVoiceButton(ctx, btnRef);
     }
 
@@ -401,7 +481,7 @@
         var result;
         try { result = hook(ctx.card, ctx.id, direction); }
         catch (err) {
-            console.error('[translateL] onBeforeSwipe error:', err);
+            console.error('[translateL] onBeforeSwipe error (proceeding):', err);
             if (ctx.state === STATE.PENDING) { ctx.state = previousState; onProceed(); }
             return;
         }
@@ -409,14 +489,22 @@
         if (result && typeof result.then === 'function') {
             result.then(function (val) {
                 if (ctx.state !== STATE.PENDING) return;
-                if (val === false) { enterSpringBack(ctx); }
-                else { onProceed(); }
+                if (val === false) {
+                    enterSpringBack(ctx);
+                    emitSwipeCancelled(ctx, direction);
+                } else {
+                    onProceed();
+                }
             }).catch(function (err) {
                 console.error('[translateL] onBeforeSwipe promise error:', err);
-                if (ctx.state === STATE.PENDING) enterSpringBack(ctx);
+                if (ctx.state === STATE.PENDING) {
+                    enterSpringBack(ctx);
+                    emitSwipeCancelled(ctx, direction);
+                }
             });
         } else if (result === false) {
             enterSpringBack(ctx);
+            emitSwipeCancelled(ctx, direction);
         } else {
             onProceed();
         }
@@ -562,7 +650,7 @@
         if (container) syncTopCardFocus(container);
         safeCall(ctx.options.hooks.onCardRemoved, ctx.card, ctx.id, direction);
         activeByPointer.delete(ctx.pointerId);
-        contexts.delete(ctx.card); managedCards.delete(ctx.card);
+        contexts.delete(ctx.card); managedCards.delete(ctx.card); allManagedCards.delete(ctx.card);
     }
 
     function enterSpringBack(ctx) {
@@ -640,7 +728,7 @@
                 voiceActive: false, voiceHandled: false, voiceTimer: null,
                 recognition: null, fallbackEl: null, rafId: null
             };
-            contexts.set(card, ctx); managedCards.add(card);
+            contexts.set(card, ctx); managedCards.add(card); allManagedCards.add(card);
             if (opts.injectCoreCSS !== 'never') { ensureCoreEngineCSS(); card.classList.add('translate-l-card'); }
             injectFallback(ctx);
             if (opts.voice.enabled && HAS.speechRecognition) setupVoice(ctx);
@@ -675,7 +763,7 @@
             if (ctx.fallbackEl && ctx.fallbackEl.parentNode) ctx.fallbackEl.parentNode.removeChild(ctx.fallbackEl);
             card.classList.remove('translate-l-card', 'translate-l-dragging', 'translate-l-transition', 'translate-l-long-press', 'translate-l-fallback-open');
             var container = card.parentElement;
-            contexts.delete(card); managedCards.delete(card);
+            contexts.delete(card); managedCards.delete(card); allManagedCards.delete(card);
             if (container) syncTopCardFocus(container);
         },
         stop: function (card) {
@@ -699,6 +787,43 @@
             if (ctx.longPressTimeout) { clearTimeout(ctx.longPressTimeout); ctx.longPressTimeout = null; }
             if (ctx.state === STATE.LONG_PRESS) { ctx.state = STATE.IDLE; ctx.pointerId = null; }
         },
+        getState: function (card) {
+            var ctx = contexts.get(card);
+            return ctx ? ctx.state : null;
+        },
+        getTopManagedCard: function (container) {
+            return getTopManagedCard(container);
+        },
+        getTopIdleCard: function (container) {
+            if (!container) return null;
+            var children = container.children;
+            for (var i = 0; i < children.length; i++) {
+                var ctx = contexts.get(children[i]);
+                if (ctx && ctx.state === STATE.IDLE) return children[i];
+            }
+            return null;
+        },
+        emit: function (card, action, extra) {
+            var ctx = contexts.get(card);
+            if (!ctx) return false;
+            emitAction(ctx, action, extra);
+            return true;
+        },
+        announceGlobal: announceGlobal,
+        parseVoiceCommand: parseVoiceCommand,
+        getDefaults: function () { return deepMerge({}, DEFAULTS); },
+        voiceLock: function (active) {
+            var v = active === true;
+            if (v === voiceLocked) return;
+            voiceLocked = v;
+            allManagedCards.forEach(function (card) {
+                var ctx = contexts.get(card);
+                if (!ctx) return;
+                if (v) _stopVoiceIfActive(ctx);
+                applyVoiceLock(ctx);
+            });
+            console.info('[translateL] voiceLock =', v);
+        },
         presets: {}
     };
 
@@ -709,7 +834,7 @@
             upSwipeBehavior: 'navigate',
             hooks: {
                 onSwipeRight: function (card, id) { if (typeof window.enviarReacao === 'function') { try { var p = window.enviarReacao(id, 'amei'); if (p && p.catch) p.catch(noop); } catch (e) { console.error(e); } } },
-                // v0.2.1: swipe-left em post próprio apenas descarta o card da pilha.
+                // v0.2.1+: swipe-left em post próprio apenas descarta o card da pilha.
                 // A exclusão de fato fica no menu de long press ("Expurgar da Fenda").
                 onSwipeLeft: function (card, id) {},
                 onSwipeUp: function (card, id) { window.location.href = 'comentarios-post.php?id=' + encodeURIComponent(id) + '#fofocar'; },
@@ -719,7 +844,18 @@
                 onResumeMedia: function (card) { if (typeof window.retomarVideosGifDoCard === 'function') window.retomarVideosGifDoCard(card); },
                 onCardRemoved: function () { if (typeof window.abastecerPilhaFenda === 'function') window.abastecerPilhaFenda(); }
             },
-            accessibility: { labels: { right: 'Curtir', left: 'Descartar', up: 'Comentar', menu: 'Abrir menu de ações', voice: 'Comandos de voz' } },
+            accessibility: {
+                labels: {
+                    right: 'Curtir',
+                    left: function (card) {
+                        var isOwner = card && (card.getAttribute('data-owner') === 'true' || card.dataset.owner === 'true');
+                        return isOwner ? 'Remover da pilha' : 'Descartar';
+                    },
+                    up: 'Comentar',
+                    menu: 'Abrir menu de ações',
+                    voice: 'Comandos de voz'
+                }
+            },
             voice: { enabled: true, lang: 'pt-BR' }
         };
         return deepMerge(preset, userOverrides);

@@ -224,7 +224,7 @@ if ($stmt->execute()) {
     $avatar_html = '<img src="' . htmlspecialchars($avatar) . '" class="avatar-p" style="border-radius:50%; width: 40px; height: 40px; margin-right:8px;" onerror="this.src=\'uploads/ui/default.webp\'">';
 
     $html = '
-    <div class="bt-comentario-item" style="--cor-borda-glow: #ffbc00;">
+    <div class="bt-comentario-item" style="border-left: 3px solid var(--cor-borda-glow, #ff9900);">
         <div class="bt-comentario-meta">
             ' . $avatar_html . '
             <strong class="bt-comentario-autor">@' . htmlspecialchars($user['username']) . '</strong>

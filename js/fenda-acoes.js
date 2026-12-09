@@ -42,8 +42,13 @@ function abrirMenuEllipsis(postId, btnElement) {
     // ============================================================
     // 2. CRIA O MENU POPUP
     // ============================================================
+    // IDE Copilot — 2026-12-07: O menu de ações é modal acessível; seu foco fica contido e retorna ao botão ao fechar.
     const menu = document.createElement('div');
     menu.className = 'ellipsis-menu';
+    menu.id = `ellipsis-menu-${postId}`;
+    menu.setAttribute('role', 'dialog');
+    menu.setAttribute('aria-modal', 'true');
+    menu.setAttribute('aria-label', 'Ações da publicação');
     menu.style.cssText = `
         position: fixed;
         background: rgba(255, 255, 255, 0.92);
@@ -53,7 +58,7 @@ function abrirMenuEllipsis(postId, btnElement) {
         border-radius: 12px;
         padding: 6px 0;
         min-width: 150px;
-        max-width: 240px;
+        max-width: 250px;
         height:auto;
         max-height:fit-content;
         -webkit-user-select:none;
@@ -92,10 +97,10 @@ function abrirMenuEllipsis(postId, btnElement) {
     // 4. ITENS DO MENU
     // ============================================================
     menu.innerHTML = `
-        <button class="ellipsis-item" data-acao="excluir" style="display:flex; align-items:center; gap:10px; width:100%; padding:10px 16px; border:none; cursor:pointer; font-family:inherit; border-radius:0;">
+        <button type="button" class="ellipsis-item" data-acao="excluir" style="display:flex; align-items:center; gap:10px; width:100%; padding:10px 16px; border:none; cursor:pointer; font-family:inherit; border-radius:0;">
             <i class="fas fa-trash-alt" style="width:20px; text-align:center;"></i> Excluir post
         </button>
-        <button class="ellipsis-item" data-acao="cancelar" style="display:flex; align-items:center; gap:10px; width:100%; padding:10px 16px; border:none; cursor:pointer; font-family:inherit; border-radius:0;">
+        <button type="button" class="ellipsis-item" data-acao="cancelar" style="display:flex; align-items:center; gap:10px; width:100%; padding:10px 16px; border:none; cursor:pointer; font-family:inherit; border-radius:0;">
             <i class="fas fa-times" style="width:20px; text-align:center;"></i> Cancelar
         </button>
     `;
@@ -144,13 +149,43 @@ function abrirMenuEllipsis(postId, btnElement) {
     // ============================================================
     // 7. FECHAR COM TECLA ESC
     // ============================================================
-    const escHandler = function (e) {
-        if (e.key === 'Escape') {
-            console.log('[ACOES] Fechando menu por tecla ESC.');
+    const keyHandler = function (e) {
+        if (e.target instanceof Element && e.target.closest('.translate-l-fallback')) return;
+        const menuAtivo = ellipsisMenuAberto && ellipsisMenuAberto.menu.isConnected;
+        if (document.body.classList.contains('modo-swipe-ativo') && !menuAtivo) return;
+
+        if (e.key === 'Escape' && !e.defaultPrevented) {
+            e.preventDefault();
+            e.stopPropagation();
             fecharMenuEllipsis();
+            return;
+        }
+
+        if (e.key !== 'Tab' || !menuAtivo) return;
+        const focaveis = Array.from(ellipsisMenuAberto.menu.querySelectorAll('button:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+        if (!focaveis.length) {
+            e.preventDefault();
+            ellipsisMenuAberto.menu.focus();
+            return;
+        }
+        const primeiro = focaveis[0];
+        const ultimo = focaveis[focaveis.length - 1];
+        if (e.shiftKey && (document.activeElement === primeiro || !ellipsisMenuAberto.menu.contains(document.activeElement))) {
+            e.preventDefault();
+            ultimo.focus();
+        } else if (!e.shiftKey && (document.activeElement === ultimo || !ellipsisMenuAberto.menu.contains(document.activeElement))) {
+            e.preventDefault();
+            primeiro.focus();
         }
     };
-    document.addEventListener('keydown', escHandler);
+    const focusinHandler = function (e) {
+        if (e.target instanceof Element && e.target.closest('.translate-l-fallback')) return;
+        if (!ellipsisMenuAberto || !ellipsisMenuAberto.menu.isConnected || ellipsisMenuAberto.menu.contains(e.target)) return;
+        const focavel = ellipsisMenuAberto.menu.querySelector('button:not([disabled]), [tabindex]:not([tabindex="-1"])');
+        if (focavel) focavel.focus();
+    };
+    document.addEventListener('keydown', keyHandler, true);
+    document.addEventListener('focusin', focusinHandler, true);
 
     // ============================================================
     // 8. FECHAR AO ROLAR A PÁGINA
@@ -169,15 +204,25 @@ function abrirMenuEllipsis(postId, btnElement) {
     ellipsisMenuAberto = {
         overlay: overlay,
         menu: menu,
-        escHandler: escHandler,
-        scrollHandler: scrollHandler
+        keyHandler: keyHandler,
+        focusinHandler: focusinHandler,
+        scrollHandler: scrollHandler,
+        triggerElement: btnElement
     };
+
+    if (btnElement) {
+        btnElement.setAttribute('aria-haspopup', 'dialog');
+        btnElement.setAttribute('aria-expanded', 'true');
+        btnElement.setAttribute('aria-controls', menu.id);
+    }
 
     // ============================================================
     // 10. MONTA O DOM
     // ============================================================
     overlay.appendChild(menu);
     document.body.appendChild(overlay);
+    const primeiroFocavel = menu.querySelector('button:not([disabled])');
+    if (primeiroFocavel) primeiroFocavel.focus();
 
     // Pequeno ajuste para garantir que o menu fique visível mesmo se a página tiver scroll
     if (!isMobile) {
@@ -210,14 +255,25 @@ function fecharMenuEllipsis() {
         }
 
         // Remove listeners
-        if (ellipsisMenuAberto.escHandler) {
-            document.removeEventListener('keydown', ellipsisMenuAberto.escHandler);
+        if (ellipsisMenuAberto.keyHandler) {
+            document.removeEventListener('keydown', ellipsisMenuAberto.keyHandler, true);
+        }
+        if (ellipsisMenuAberto.focusinHandler) {
+            document.removeEventListener('focusin', ellipsisMenuAberto.focusinHandler, true);
         }
         if (ellipsisMenuAberto.scrollHandler) {
             window.removeEventListener('scroll', ellipsisMenuAberto.scrollHandler);
         }
 
+        const triggerElement = ellipsisMenuAberto.triggerElement;
+        if (triggerElement) {
+            triggerElement.setAttribute('aria-expanded', 'false');
+            triggerElement.removeAttribute('aria-controls');
+        }
         ellipsisMenuAberto = null;
+        if (triggerElement && document.body.contains(triggerElement) && typeof triggerElement.focus === 'function') {
+            triggerElement.focus();
+        }
         console.log('[ACOES] Menu ellipsis fechado.');
     }
 }

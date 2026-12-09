@@ -64,7 +64,7 @@ header::before {
 .header-right {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     gap: clamp(6px, 1.3cqi, 18px);
     /* Espaço entre o botão hamburguer e o título */
 }
@@ -81,6 +81,10 @@ header h1 {
     /* 🐚 CORRENTE – Fase 2 */
     font-family: 'Urbanist', sans-serif;
     font-weight: bold;
+    width: auto;
+    width:-moz-fit-content;
+    width: fit-content;
+    max-width: 100%;
     margin: 0;
 }
 
@@ -536,21 +540,6 @@ nav {
     align-content: center;
 }
 
-/* ============================================================
-   MODAL OVERLAY E ESTRUTURA BASE
-   ============================================================ */
-
-.toolbar-content {
-    overflow-y: auto;
-    overflow-x: hidden;
-    max-height: 55dvh;
-    padding-right: 5px;
-    scrollbar-width: none;
-}
-
-.toolbar-content ::-webkit-scrollbar {
-    display: none;
-}
 
 /* ============================================================
    TOOLBAR LATERAL (ACIONADA PELO NEXUS)
@@ -573,6 +562,7 @@ nav {
     z-index: 9997;
     padding: 12px;
     color: #00ff00;
+    color: var(--texto-info, #00ff00);
     font-family: 'Courier New', monospace;
     display: flex;
     flex-direction: column;
@@ -637,7 +627,7 @@ nav {
     overflow-x: hidden;
     max-height: 45vh;
     max-height: 45dvh;
-    padding-right: 4px;
+    padding: 4px;
     scrollbar-width: none;
 }
 
@@ -656,6 +646,7 @@ nav {
     display: block;
     font-size: 0.8rem;
     color: #00ffcc;
+
 }
 
 .toolbar-label-seguindo {
@@ -729,7 +720,7 @@ nav {
     gap: 8px;
     padding: 10px;
     border: 1px solid #00ffcc;
-    border: 1px solid var(--accent-cyan, #00f3ff);
+    border: 1px solid var(--cor-info, #00f3ff);
     width: 100%;
     -webkit-user-drag: none;
     -moz-user-select: none;
@@ -1213,7 +1204,7 @@ body.modal-aberto #fenda-nexus {
     border-radius: 12px;
     font-weight: bold;
     font-size: 14px;
-    font-size: clamp(14px, 2vw, 18px);
+    font-size: clamp(14px, 2.2vw, 18px);
     letter-spacing: 1px;
     text-decoration: none;
     display: flex;
@@ -1808,14 +1799,18 @@ input[type="color"]:focus-visible {
 .form-busca-fenda {
     display: flex;
     flex-direction: row;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 8px;
     width: 100%;
     max-width: 800px;
     margin: 25px auto;
+    margin-block: 25px;
+    margin-inline: auto;
     background: transparent;
     border: none;
 }
+
 
 .form-busca-fenda input[type="text"] {
     display: flex;
@@ -1837,7 +1832,7 @@ input[type="color"]:focus-visible {
     appearance: none;
     border-radius: 10px;
     padding: 8px 16px;
-    font-size: 1.2rem;
+    font-size: 1rem;
     box-sizing: border-box;
 }
 
@@ -1851,12 +1846,14 @@ input[type="color"]:focus-visible {
 
 .form-busca-fenda button {
     flex: 0 0 auto;
-    min-width: 50px;
-    min-height: 50px;
+    min-width: 42px;
+    min-height: 42px;
     background: #fc900c;
+    background: var(--cor-principal-laranja, #fc900c);
     color: #000;
     border: none;
     border-radius: 10px;
+    line-height: 1.6;
     font-weight: 900;
     font-size: 1rem;
     cursor: pointer;
@@ -1983,7 +1980,8 @@ input[type="color"]:focus-visible {
 
 /* Mantendo os inputs visíveis no escuro */
 form[action="confirma-login.php"] input[type="email"],
-form[action="confirma-login.php"] input[type="password"] {
+form[action="confirma-login.php"] input[type="password"],
+form[action="confirma-login.php"] input[type="text"] {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 187, 0, 0.288);
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
@@ -2480,6 +2478,7 @@ input[type="checkbox" i] {
 /* 4. Estilo dos Inputs para não vazarem */
 input[type="text"],
 input[type="password"],
+input[type="senha"],
 select,
 textarea {
     width: 100%;
@@ -2515,6 +2514,7 @@ textarea {
 input[type="text"]:focus-visible,
 input[type="email"]:focus-visible,
 input[type="password"]:focus-visible,
+input[type="senha"]:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 .campo-grupo input[type="text"]:focus-visible,
@@ -2772,9 +2772,9 @@ textarea[name="bio"] {
         grid-template-columns: repeat(2, minmax(40px, 100px));
         grid-template-rows: auto;
         aspect-ratio: auto;
-        gap: 4px;
+        gap: 5px;
         margin: 0 auto;
-        margin-inline: 0;
+        margin-inline: auto;
         padding: 0;
         border: none;
         border-radius: 3px;
@@ -2787,7 +2787,7 @@ textarea[name="bio"] {
             display: grid;
             grid-template-columns: 100px 100px;
             grid-template-columns: repeat(2, minmax(40px, 100px));
-            gap: 4px;
+            gap: 5px;
             margin: 0;
             padding: 0;
             aspect-ratio: auto;
@@ -2799,7 +2799,7 @@ textarea[name="bio"] {
     }
 
     .feed-anexos-grid .feed-anexo-item:only-child {
-        max-height: 220px;
+        max-height: 200px;
         object-fit: contain;
     }
 
@@ -2826,7 +2826,8 @@ textarea[name="bio"] {
     }
 
     header {
-        padding: 4px 2px;
+        padding: 4px;
+        flex-wrap: wrap;
     }
 
     .area-perdidos-vivo {
@@ -2899,7 +2900,9 @@ textarea[name="bio"] {
     }
 
     #form-comentario {
-        padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: 10px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+
     }
 
     .sidebar-fenda {
@@ -3123,6 +3126,12 @@ textarea[name="bio"] {
 }
 
 @media (min-width: 769px) {
+
+    header {
+        padding: 8px 12px;
+        justify-content: space-between;
+    }
+
     body:not(.modo-swipe-ativo) #btn-abrir-filtros {
         display: none;
     }

@@ -325,6 +325,7 @@ body.modo-swipe-ativo .lightbox-post-body .feed-anexos-grid {
     max-width: clamp(260px, 75vw, 380px);
     /* Navegadores modernos sobrescrevem a linha de cima */
     max-width: 75cqi;
+    max-height: none;
     display: grid;
     /* Fallback: 2 colunas de até 180px (ou 50% cada) */
     grid-template-columns: repeat(2, 180px);
@@ -339,7 +340,6 @@ body.modo-swipe-ativo .lightbox-post-body .feed-anexos-grid {
 }
 
 /* 8. REAÇÕES */
-
 .lightbox-reacoes .reacao-placeholder {
     justify-content: safe center;
     display: flex;
