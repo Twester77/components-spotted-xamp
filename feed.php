@@ -673,7 +673,12 @@ include 'includes/barra-busca.php';
                 'recarregar', 'atualizar', 'mais', 'mais cards', 'novos cards',
                 'carregar mais', 'buscar mais', 'recarregar pilha', 'reload',
                 'dar reload', 'confirmar reload', 'reempilhar', 'encher pilha',
-                'radar de maracutaia'
+                'encher a pilha', 'radar de maracutaia'
+            ],
+            disarmAliases: [
+                'desativar voz', 'parar navegacao', 'parar navegação',
+                'parar navegacal', 'parar navegacau',
+                'desligar microfone', 'fechar microfone'
             ],
             inactivityMs: 15000
         });

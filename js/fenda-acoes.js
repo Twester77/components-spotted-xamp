@@ -58,7 +58,7 @@ function abrirMenuEllipsis(postId, btnElement) {
         border-radius: 12px;
         padding: 6px 0;
         min-width: 150px;
-        max-width: 240px;
+        max-width: 250px;
         height:auto;
         max-height:fit-content;
         -webkit-user-select:none;
