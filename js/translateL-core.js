@@ -2,7 +2,7 @@
  * translateL-core.js — Protocolo translateL (Swipe Acessível)
  * ============================================================================
  * Versão:    0.2.3 (Fase 3.3 — Sinônimos Genéricos e getTopManagedCard)
- * Branch:    feature/translateL-v0.2.3
+ * Branch:    feature/translateL-balanga
  * Spec:      docs/arquitetura.md, docs/api.md, docs/acessibilidade.md
  *
  * 🎯 FILOSOFIA:
@@ -18,6 +18,7 @@
  *   - onSwipeCancelled + evento 'translate-l-swipe-cancelled' (bubbles: true)
  *   - accessibility.labels aceita string ou função label(card)
  *   - DEFAULTS.voice.commands ampliado com aliases agnósticos de navegação
+ *   - presets.balanga com comandos de voz dedicados (vou / não vou / talvez)
  * ============================================================================ */
 
 (function (global) {
@@ -874,7 +875,16 @@
                 onCardRemoved: function () { if (typeof window.btAbastecerPilha === 'function') window.btAbastecerPilha(); }
             },
             accessibility: { labels: { right: 'Vou', left: 'Não vou', up: 'Talvez', menu: 'Abrir menu do evento', voice: 'Comandos de voz' } },
-            voice: { enabled: true, lang: 'pt-BR' }
+            voice: {
+                enabled: true,
+                lang: 'pt-BR',
+                commands: {
+                    right: ['vou', 'vou sim', 'eu vou', 'confirmar presenca', 'confirmar presença'],
+                    left: ['nao vou', 'não vou', 'nao posso', 'não posso', 'nao irei', 'não irei'],
+                    up: ['talvez', 'talvez eu va', 'talvez eu vá', 'incerto'],
+                    menu: ['menu', 'opcoes', 'opções', 'acoes', 'ações', 'segurar', 'long press', 'mais opcoes', 'mais opções']
+                }
+            }
         };
         return deepMerge(preset, userOverrides);
     };

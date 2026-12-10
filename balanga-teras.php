@@ -115,8 +115,9 @@ $stmt_com->close();
     <button id="bt-btn-load-more" class="bt-btn-load-more">Exibir Mais Eventos</button>
 </div>
 
-<!-- Integração Protocolo translateL (Fase 2.3) -->
+<!-- Integração Protocolo translateL (Fase 2.3 + VoiceController) -->
 <script src="<?= asset_versao('js/translateL-core.js') ?>"></script>
+<script src="<?= asset_versao('js/translateL-voice-controller.js') ?>"></script>
 <!-- IDE Copilot | 2026-12-03: Mantem o case do caminho igual ao arquivo rastreado para deploy Linux. -->
 <link rel="stylesheet" href="<?= asset_versao('css/translatel.css') ?>">
 
@@ -562,6 +563,7 @@ $stmt_com->close();
     // ============================================================
     // 10. LONG PRESS – MENU DE AÇÕES
     // ============================================================
+    window._modalAberto = false;
     let menuAberto = false;
 
     window.btMostrarMenuAcoes = function(card) {
@@ -570,7 +572,7 @@ $stmt_com->close();
         const isOwner = (criadorId === usuarioId);
 
         if (!eventoId) return;
-        if (menuAberto) return;
+        if (menuAberto || window._modalAberto) return;
         // 🔥 CORREÇÃO: typeof de objeto, não função
         if (window.TranslateL && typeof window.TranslateL.stop === 'function') {
             window.TranslateL.stop(card);
@@ -584,6 +586,9 @@ $stmt_com->close();
 
         const overlay = document.createElement('div');
         overlay.className = 'bt-actions-overlay';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Menu de ações do evento');
         overlay.style.cssText = `
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
@@ -620,8 +625,9 @@ $stmt_com->close();
         document.body.appendChild(overlay);
 
         // 🔥 Desliga o blur dos cards do fundo para performance
-        document.body.classList.add('menu-aberto');
+        document.body.classList.add('menu-aberto', 'modal-aberto');
 
+        window._modalAberto = true;
         menuAberto = true;
 
         // Focus Trap
@@ -634,8 +640,9 @@ $stmt_com->close();
             if (overlayEl && overlayEl.parentNode) overlayEl.remove();
 
             // 🔥 Restaura o blur dos cards
-            document.body.classList.remove('menu-aberto');
+            document.body.classList.remove('menu-aberto', 'modal-aberto');
 
+            window._modalAberto = false;
             menuAberto = false;
             if (card && window.TranslateL) TranslateL.clearLongPress(card);
             document.removeEventListener('keydown', trapFocus);
@@ -744,12 +751,29 @@ $stmt_com->close();
 
     document.addEventListener('DOMContentLoaded', function() {
         btCarregarEventos(true);
-        if (window.TranslateL) {
-            TranslateL.init(container, presetBalanga);
+
+        if (window.TranslateLVoiceController && container) {
+            window._btVoiceCtrl = new TranslateLVoiceController({
+                container: container,
+                preset: presetBalanga,
+                reloadAliases: [
+                    'recarregar', 'atualizar', 'mais', 'mais cards', 'novos cards',
+                    'carregar mais', 'buscar mais', 'recarregar pilha', 'reload',
+                    'dar reload', 'confirmar reload', 'reempilhar', 'encher pilha',
+                    'buscar eventos', 'buscar novos eventos'
+                ],
+                disarmAliases: [
+                    'desativar voz', 'parar navegacao', 'parar navegação',
+                    'parar navegacal', 'parar navegacau',
+                    'desligar microfone', 'fechar microfone'
+                ],
+                inactivityMs: 15000
+            });
+            window._btVoiceCtrl.attach();
         }
     });
 
-    console.log('[BALANGA] Balanga Teras inicializado com sucesso (Fase 2.3 + Acessibilidade Corrigida)!');
+    console.log('[BALANGA] Balanga Teras inicializado com sucesso (Fase 2.3 + VoiceController)!');
 </script>
 
 <?php include 'includes/footer.php'; ?>

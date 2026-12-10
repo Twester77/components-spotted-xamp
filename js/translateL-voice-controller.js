@@ -1,18 +1,25 @@
 /* ============================================================================
  * translateL-voice-controller.js — Controlador da Pilha Ativa
  * ============================================================================
- * Versão:    1.1 (companion da v0.2.3 — P1/P2/P3 + adendos Djê/Pylo)
- * Branch:    feature/translateL-v0.2.3
+ * Versão:    1.2 (companion da v0.2.3+ — modeClass dinâmico por preset)
+ * Branch:    feature/translateL-balanga
  * Spec:      docs/api.md §Controller, docs/acessibilidade.md §Voice Controller
  *
  * 🎯 FILOSOFIA:
  * Módulo OPCIONAL. Singleton de página que comanda a pilha de cards via voz,
  * substituindo os microfones individuais dos cards (voiceLock) enquanto ativo.
- * Só exibe o botão em body.modo-swipe-ativo. Auto-desliga em modal, fora do
- * swipe ou por inatividade (15s padrão). Respeita echo do TTS do TalkBack.
- * Quando a pilha esvazia, oferece recarga por voz e devolve o foco ao radar.
+ * Exibe o botão apenas quando a modeClass do preset ativo está presente no
+ * document.body (ex.: modo-swipe-ativo ou modo-tinder-ativo). Auto-desliga em
+ * modal, fora do modo swipe ou por inatividade (15s padrão). Respeita echo do
+ * TTS do TalkBack. Quando a pilha esvazia, oferece recarga por voz e devolve
+ * o foco ao radar.
  *
- * 🐚 v0.2.3:
+ * 🐚 v1.2 (feature/translateL-balanga):
+ *   - _getModeClass() lê this.opts.preset.modeClass (fallback 'modo-swipe-ativo')
+ *     em _syncButtonVisibility() e _isContextAllowed(), tornando o controller
+ *     agnóstico entre feed (modo-swipe-ativo) e Balanga Teras (modo-tinder-ativo).
+ *
+ * 🐚 v1.1 (v0.2.3):
  *   - P1: botão flutuante sobe dinamicamente quando o card gerenciado focado
  *         exibe .translate-l-fallback (getBoundingClientRect + CSS var,
  *         clamp 24..innerHeight-64)
@@ -127,7 +134,7 @@
             });
         }
         this._syncButtonVisibility();
-        console.info('[voiceController] v1.1 anexado.');
+        console.info('[voiceController] v1.2 anexado (modeClass: ' + this._getModeClass() + ').');
         return true;
     };
 
@@ -279,11 +286,19 @@
         this.button.textContent = on ? this.opts.buttonLabelOn : this.opts.buttonLabelOff;
     };
 
+    VoiceController.prototype._getModeClass = function () {
+        if (this.opts.preset && typeof this.opts.preset.modeClass === 'string' && this.opts.preset.modeClass.trim() !== '') {
+            return this.opts.preset.modeClass.trim();
+        }
+        return 'modo-swipe-ativo';
+    };
+
     VoiceController.prototype._syncButtonVisibility = function () {
         if (!this.button) return;
-        var visible = document.body.classList.contains('modo-swipe-ativo');
+        var modeClass = this._getModeClass();
+        var visible = document.body.classList.contains(modeClass);
         this.button.style.display = visible ? 'inline-flex' : 'none';
-        if (!visible && this.state === STATE.ON) this.disarm('modo-swipe desativado');
+        if (!visible && this.state === STATE.ON) this.disarm(modeClass + ' desativado');
     };
 
     // P2 (v0.2.3): MutationObserver com debounce de 100ms.
@@ -383,7 +398,7 @@
     };
 
     VoiceController.prototype._isContextAllowed = function () {
-        if (!document.body.classList.contains('modo-swipe-ativo')) return false;
+        if (!document.body.classList.contains(this._getModeClass())) return false;
         if (document.body.classList.contains('modal-aberto')) return false;
         if (global._modalAberto) return false;
         if (this._hasOpenDialog()) return false;
