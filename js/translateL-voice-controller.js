@@ -262,7 +262,7 @@
             'display:none', 'align-items:center', 'gap:6px',
             'padding:10px 16px', 'border-radius:24px',
             'border:1px solid #ffd900', 'background:rgba(24, 24, 36, 0.96)',
-            'color:#fff', 'font-family:inherit', 'font-size:0.92rem',
+            'color:#fff', 'font-family:inherit', 'font-size:0.92rem', '-webkit-user-select: none','user-select:none',
             'font-size:clamp(0.88rem, 2cqi, 1.2rem)',
             'font-weight:600', 'cursor:pointer',
             'box-shadow:0 4px 16px rgba(0,0,0,0.5)',

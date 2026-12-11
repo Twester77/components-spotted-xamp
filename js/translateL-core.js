@@ -882,7 +882,7 @@
                     right: ['vou', 'vou sim', 'eu vou', 'confirmar presenca', 'confirmar presença'],
                     left: ['nao vou', 'não vou', 'nao posso', 'não posso', 'nao irei', 'não irei'],
                     up: ['talvez', 'talvez eu va', 'talvez eu vá', 'incerto'],
-                    menu: ['menu', 'opcoes', 'opções', 'acoes', 'ações', 'segurar', 'long press', 'mais opcoes', 'mais opções']
+                    menu: ['menu', 'opcoes', 'opções', 'acoes', 'ações', 'segurar', 'long press', 'mais opcoes', 'mais opções', 'abrir menu', 'abrir opcoes' , 'abrir opções']
                 }
             }
         };

@@ -1172,7 +1172,7 @@ window.abrirGavetaControle = function () {
     };
 })();
 
-(function configurarScanlineTouchAds() {
+(function configurarScanlineTouchNeon() {
     const cardsPorPonteiro = new Map();
     const cardsAnimando = new Set();
     const temporizadores = new WeakMap();
@@ -1198,7 +1198,7 @@ window.abrirGavetaControle = function () {
             || document.body.classList.contains('modo-swipe-ativo')
             || !(event.target instanceof Element)) return;
 
-        const card = event.target.closest('.spotted-card.vibe-ads, .spotted-card.vibe-neon');
+        const card = event.target.closest('.spotted-card.vibe-neon');
         if (!card) return;
         const temporizador = temporizadores.get(card);
         if (temporizador) {
@@ -4589,7 +4589,7 @@ window.abrirLightboxManual = function (src) {
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-label', 'Visualização da imagem');
-    modal.style.cssText = `position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.73); display:flex; justify-content:center; align-items:center; z-index:1000001; cursor:pointer; user-select:none; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); opacity:0; transition:opacity 0.2s ease;`;
+    modal.style.cssText = `position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.65); display:flex; justify-content:center; align-items:center; z-index:1000001; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity:0; transition:opacity 0.2s ease;`;
 
     const img = document.createElement('img');
     img.src = src;

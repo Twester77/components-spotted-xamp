@@ -35,6 +35,11 @@
     overflow: visible;
 }
 
+/* O fundo ADS mora no main, mas deve continuar fixo à viewport. */
+body:has(.main-perfil-container-publico.vibe-ads) {
+    container-type: normal;
+}
+
 /* Congela animações do perfil público quando o drawer de comentários está ativo */
 
 /* Pausa animações do perfil e dos cards quando o drawer está aberto */
@@ -993,7 +998,7 @@ body.modal-aberto .main-perfil-container-publico *::after {
     /* 🌅 FAGULHA – Fase 2 */
     font-style: italic;
     padding: 12px;
-    padding: clamp(16px, 3vw, 30px);
+    padding: clamp(14px, 3vw, 30px);
 }
 
 /* ================================================================
@@ -1010,9 +1015,10 @@ body.modal-aberto .main-perfil-container-publico *::after {
     /* fallback */
     color: var(--texto-dourado, var(--dourado, #ffbc00));
     /* 🌅 FAGULHA – Fase 2 */
-    font-size: clamp(0.8rem, 0.9vw, 0.95rem);
+    font-size: clamp(0.8rem, 0.9vw, 1.1rem);
     text-decoration: none;
     transition: 0.25s ease;
+    justify-self: left;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1541,6 +1547,8 @@ body.modal-aberto .main-perfil-container-publico *::after {
     overflow: hidden;
     min-height: 100vh;
     min-height: 100dvh;
+    /* Evita que o container query vire o containing block do fundo fixo. */
+    container-type: normal;
     background-color: #16161db0;
     /* 🎨 identidade visual da vibe ADS */
     border: 1px solid rgba(255, 255, 255, 0.04);
@@ -1550,8 +1558,7 @@ body.modal-aberto .main-perfil-container-publico *::after {
     /* 🎨 dinâmica via PHP — preservada */
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
-    will-change: box-shadow, background-position, opacity, animation;
-    animation: ads-neon-glow-pulse var(--vibe-ads-pulse-duration) infinite ease-in-out alternate;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.45);
 }
 
 .main-perfil-container-publico.vibe-ads::after {
@@ -1576,32 +1583,24 @@ body.modal-aberto .main-perfil-container-publico *::after {
     -webkit-mask-position: 0 0;
     mask-position: 0 0;
 
-    /* 🚀 CONGELAMENTO GRÁFICO MODERNIZADO: 
-       Avisa a GPU para preparar o cache da imagem de máscara antes do pulso de opacidade iniciar */
-    will-change: opacity;
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
-    animation: static-pulse-opacity var(--vibe-ads-pulse-duration, 5s) infinite ease-in-out alternate;
+    animation: static-pulse-opacity 5s ease-in-out infinite alternate;
 }
 
 @keyframes static-pulse-opacity {
-    0% {
+    from {
         opacity: 0.25;
     }
 
-    50% {
-        opacity: 0.6;
-    }
-
-    100% {
-        opacity: 0.25;
+    to {
+        opacity: 0.45;
     }
 }
 
-.main-perfil-container-publico.vibe-ads .hex-bg {
+.perfil-ads-hex-bg {
     position: fixed;
     inset: 0;
-    width: auto;
     height: 100vh;
     height: 100dvh;
     z-index: 0;
@@ -1612,10 +1611,42 @@ body.modal-aberto .main-perfil-container-publico *::after {
     grid-auto-rows: minmax(56px, 1fr);
     gap: 15px;
     padding: 0;
-    opacity: 0.6;
+    opacity: 0.7;
 }
 
-.main-perfil-container-publico.vibe-ads .hex-item {
+.perfil-ads-hex-bg::before {
+    content: "";
+    position: absolute;
+    top: -20vh;
+    left: 0;
+    width: 100%;
+    height: 20vh;
+    background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 255, 65, 0.02) 45%,
+        rgba(0, 255, 65, 0.2) 85%,
+        rgba(0, 255, 65, 0.04) 100%
+    );
+    background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        color-mix(in srgb, var(--aura-user, #70cde4) 2%, transparent) 45%,
+        color-mix(in srgb, var(--aura-user, #70cde4) 40%, transparent) 85%,
+        color-mix(in srgb, var(--aura-user, #70cde4) 4%, transparent) 100%
+    );
+    transform: translate3d(0, 0, 0);
+    animation: perfil-ads-scan 7s linear infinite;
+    will-change: transform;
+}
+
+@keyframes perfil-ads-scan {
+    to {
+        transform: translate3d(0, calc(100vh + 20vh), 0);
+    }
+}
+
+.perfil-ads-hex-bg .hex-item {
     width: 100%;
     aspect-ratio: 1/1.15;
     clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
@@ -1623,36 +1654,33 @@ body.modal-aberto .main-perfil-container-publico *::after {
     /* 🎨 identidade visual da vibe ADS */
     border: 1px solid var(--aura-user, #70cde4);
     /* 🎨 dinâmica via PHP — preservada */
-    opacity: 0.5;
+    opacity: 0.2;
     transform: scale(0.85);
-    transition: transform 0.4s ease, background-color 0.4s ease, border-color 0.4s ease, opacity 0.4s ease;
+    transition: transform 0.25s ease, opacity 0.25s ease;
 }
 
-.main-perfil-container-publico.vibe-ads .hex-item.dynamic.active {
+.perfil-ads-hex-bg .hex-item.dynamic.active {
     background: var(--aura-user, #70cde4);
     /* 🎨 dinâmica via PHP — preservada */
     border-color: var(--aura-user, #70cde4);
-    /* 🎨 dinâmica via PHP — preservada */
-    box-shadow: 0 0 8px var(--aura-user, #70cde4);
     /* 🎨 dinâmica via PHP — preservada */
     transform: scale(1.0);
     opacity: 0.8;
 }
 
-@keyframes ads-neon-glow-pulse {
-    0% {
-        box-shadow: 0 0 4px rgba(0, 0, 0, 0.5), 0 0 8px var(--aura-user, #70cde4);
-        border-top-color: var(--aura-user, #70cde4);
+@media (prefers-reduced-motion: reduce) {
+    .main-perfil-container-publico.vibe-ads::after {
+        animation: none;
+        opacity: 0.3;
     }
 
-    50% {
-        box-shadow: 0 0 8px rgba(0, 0, 0, 0.6), 0 0 12px var(--aura-user, #70cde4);
-        border-color: var(--aura-user, #70cde4);
+    .perfil-ads-hex-bg::before {
+        animation: none;
+        transform: translate3d(0, -100%, 0);
     }
 
-    100% {
-        box-shadow: 0 0 4px rgba(0, 0, 0, 0.5), 0 0 8px var(--aura-user, #70cde4);
-        border-top-color: var(--aura-user, #70cde4);
+    .perfil-ads-hex-bg .hex-item {
+        transition: none;
     }
 }
 
@@ -2018,11 +2046,11 @@ body.modal-aberto .main-perfil-container-publico *::after {
 }
 
 @media (max-width: 768px) {
-    .main-perfil-container-publico.vibe-ads .hex-bg {
+    .perfil-ads-hex-bg {
         grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
         grid-auto-rows: minmax(44px, 1fr);
         gap: 10px;
-        opacity: 0.7;
+        opacity: 0.6;
     }
 
     .main-perfil-container-publico.vibe-ads::after {
@@ -2036,7 +2064,7 @@ body.modal-aberto .main-perfil-container-publico *::after {
         mask-repeat: repeat;
     }
 
-    .main-perfil-container-publico.vibe-ads .hex-item {
+    .perfil-ads-hex-bg .hex-item {
         border-color: var(--aura-user, #70cde4);
         /* 🎨 dinâmica via PHP — preservada */
     }
@@ -2094,51 +2122,26 @@ body.modal-aberto .main-perfil-container-publico *::after {
         mask-repeat: repeat;
     }
 
-    .main-perfil-container-publico.vibe-ads .hex-bg {
+    .perfil-ads-hex-bg {
         grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
         grid-auto-rows: minmax(78px, 1fr);
         gap: 20px;
-        opacity: 0.3;
+        opacity: 0.55;
     }
 
-    .main-perfil-container-publico.vibe-ads .hex-item {
+    .perfil-ads-hex-bg .hex-item {
         border-width: 1.5px;
         border-style: solid;
         border-color: var(--aura-user, #70cde4);
         /* 🎨 dinâmica via PHP — preservada */
     }
 
-    .main-perfil-container-publico.vibe-ads .hex-item.dynamic.active {
+    .perfil-ads-hex-bg .hex-item.dynamic.active {
         background: var(--aura-user, #70cde4);
         /* 🎨 dinâmica via PHP — preservada */
         border-color: var(--aura-user, #70cde4);
         /* 🎨 dinâmica via PHP — preservada */
-        box-shadow: 0 0 8px var(--aura-user, #70cde4);
-        /* 🎨 dinâmica via PHP — preservada */
-        opacity: 0.65;
-    }
-
-    @keyframes ads-neon-glow-pulse {
-        0% {
-            box-shadow: 0 0 6px rgba(0, 0, 0, 0.5), 0 0 8px rgba(0, 240, 255, 0.06);
-            /* 🎨 identidade visual da vibe ADS */
-            border-top-color: var(--aura-user, #70cde4);
-            /* 🎨 dinâmica via PHP — preservada */
-        }
-
-        50% {
-            box-shadow: 0 0 14px rgba(0, 0, 0, 0.6), 0 0 12px rgba(0, 240, 255, 0.15);
-            /* 🎨 identidade visual da vibe ADS */
-            border-color: var(--aura-user, #70cde4);
-            /* 🎨 dinâmica via PHP — preservada */
-        }
-
-        100% {
-            box-shadow: 0 0 6px rgba(0, 0, 0, 0.5), 0 0 8px rgba(0, 240, 255, 0.06);
-            /* 🎨 identidade visual da vibe ADS */
-            border-top-color: var(--aura-user, #70cde4);
-            /* 🎨 dinâmica via PHP — preservada */
-        }
+        opacity: 0.75;
     }
 
 
@@ -2273,6 +2276,7 @@ body.modal-aberto .main-perfil-container-publico *::after {
 }
 
 .modal-depoimento-content {
+    display:-webkit-flex;
     display: flex;
     flex-direction: column;
     margin: auto;

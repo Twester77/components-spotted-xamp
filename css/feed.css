@@ -691,15 +691,14 @@ span.data-post {
     flex: 0 1 auto;
     /* pode encolher se precisar, mas não cresce */
     min-width: 0;
-    gap: 5px;
+    gap: 6px;
     margin-right: auto;
     align-content: center;
     align-items: center;
     display: inline-flex;
     border: none;
-    padding: 3px;
-    font-size: 0.84rem;
-    font-size: clamp(0.8rem, 2.65cqi, 1.25rem);
+    font-size: 0.83rem;
+    font-size: clamp(0.78rem, 2.65cqi, 1.2rem);
     font-kerning: normal;
     font-variant-ligatures: common-ligatures;
     text-rendering: auto;
@@ -1084,8 +1083,8 @@ span.data-post {
     padding: 0.3em 0.5em;
     display: inline-flex;
     align-items: center;
-    font-size: 0.77rem;
-    font-size: clamp(0.7em, 4.2cqi, 1em);
+    font-size: 0.78rem;
+    font-size: clamp(0.7em, 3.5cqi, 1em);
     font-weight: 600;
     font-family: "Inter", sans-serif;
     text-transform: uppercase;
@@ -1321,7 +1320,7 @@ body:not(.modo-swipe-ativo) .spotted-card .feed-gif-fallback[hidden] {
     padding: 0;
     margin: auto;
     margin-inline: auto;
-    max-height: 260px;
+    max-height: 220px;
 }
 
 
@@ -1331,7 +1330,7 @@ body:not(.modo-swipe-ativo) .spotted-card .feed-gif-fallback[hidden] {
     .feed-anexos-grid:has(.feed-anexo-item:only-child) img,
     .feed-anexos-grid:has(.feed-anexo-item:only-child) .feed-gif-video {
         height: auto;
-        max-height: 260px;
+        max-height: 220px;
         object-fit: contain;
         background: #050505;
     }

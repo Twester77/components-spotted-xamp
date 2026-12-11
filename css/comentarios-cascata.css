@@ -103,10 +103,11 @@ body.estilo-cascata .comentario-rodape {
 body.estilo-cascata .indicador-resposta { grid-area: reply; margin: 0; }
 body.estilo-cascata .comentario-texto { grid-area: texto; margin: 0; }
 body.estilo-cascata .comentario-media-wrapper,
-body.estilo-cascata .comentario-media-wrapper-grid { grid-area: media; margin: 0; justify-self: center; align-self: center; }
+body.estilo-cascata .comentario-media-wrapper-grid { grid-area: media; margin: 0; justify-self: center; align-self: center; justify-self: safe center; align-self: safe center; }
 
 /* 4. O BENTO BOX SÓ COM ARROZ (COMENTÁRIO DELETADO) */
 body.estilo-cascata .comentario-item.comentario-deletado {
+    display:-webkit-flex;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -126,6 +127,7 @@ body.estilo-cascata .comentario-item.comentario-deletado .comentario-deletado-ms
 /* 5. ESTRUTURA DA ÁRVORE (Indentação) */
 body.estilo-cascata .comentario-linha {
     position: relative;
+    display: -webkit-flex;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -151,12 +153,12 @@ body.estilo-cascata .comentario-linha > .comentario-menu-toggle {
     z-index: 2;
     transition: background 0.2s ease, opacity 0.2s ease;
 }
+
 body.estilo-cascata .comentario-linha:hover > .comentario-menu-toggle { opacity: 1; }
 
 @media (hover: none) {
     body.estilo-cascata .comentario-linha > .comentario-menu-toggle { opacity: 1; }
 }
-
 
 /* 7. GRID DE IMAGENS (CASCATA) */
 body.estilo-cascata .comentario-media-wrapper-grid {
@@ -164,20 +166,23 @@ body.estilo-cascata .comentario-media-wrapper-grid {
     /* 🛡️ 1. Fallback clássico (iOS antigo) */
     grid-template-columns: repeat(2, minmax(65px, 130px));
     /* 🚀 2. Moderno: limita pela largura (cqi), pela altura da tela (svh) e teto em px */
-    grid-template-columns: repeat(2, minmax(65px, min(24cqi, 18svh, 130px)));
+    grid-template-columns: repeat(2, minmax(65px, min(22cqi, 18svh, 130px)));
     gap: 6px;
     max-width: 100%;
     align-content: center;
+    align-content: safe center;
     align-self: center;
+    align-self: safe center;
     align-items: center;
-    width: fit-content;
+    align-items: safe center;
+    width: auto;
 }
 
 /* Quando houver APENAS 1 anexo no array JSON dentro da cascata */
 body.estilo-cascata .comentario-media-wrapper-grid:has(.comentario-media-item:only-child) {
     display: flex;
-    justify-content: center;
     align-content: center;
+    justify-content: center;
     justify-content: safe center;
     width: auto;
     max-width: 100%;
@@ -200,9 +205,13 @@ body.estilo-cascata .comentario-media-item:only-child {
     max-height: 260px;
     /* 🚀 Moderno com svh */
     max-height: min(25svh, 260px);
+    display: -webkit-flex;
     display: flex;
     align-items: center;
+    align-items: safe center;
     justify-content: center;
+    justify-content: safe center;
+    
 }
 
 body.estilo-cascata .comentario-media-item img {
@@ -217,8 +226,7 @@ body.estilo-cascata .comentario-media-item:only-child img {
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: 260px;
-    max-height: min(25svh, 260px);
+    max-height: 100%;
     object-fit: contain;
 }
 
@@ -249,6 +257,7 @@ body.estilo-cascata .comentario-media-item:only-child {
     body.estilo-cascata .comentario-media-wrapper-grid {
         text-align: initial;
         font-size: initial;
+        width: -moz-fit-content;
         width: fit-content;
         max-width: 100%;
     }
@@ -258,6 +267,85 @@ body.estilo-cascata .comentario-media-item:only-child {
         width: 100%;
         margin: 0;
     }
+}
+
+/* ============================================================
+   MÍDIA NO DRAWER – ESTILO COMPACTO (INSTAGRAM / FB / YOUTUBE)
+   ============================================================ */
+
+/* 1. GRID DE MÚLTIPLOS ANEXOS (2, 3 ou 4 itens) */
+
+/* 🛡️ Camada 1: Fallback sem Grid (Safari 10 / iPhone 5c) */
+body.estilo-cascata .drawer-cmt-content .comentario-media-wrapper-grid {
+    max-width: 180px;
+}
+
+@supports (display: grid) {
+    body.estilo-cascata .drawer-cmt-content .comentario-media-wrapper-grid {
+        /* 🛡️ Camada 2: Suporta Grid, mas não cqi/svh (Safari 11–15 / iPhone 6s) */
+        grid-template-columns: repeat(2, minmax(52px, 84px));
+        /* 🚀 Camada 3: Moderno completo (cqi + svh) */
+        grid-template-columns: repeat(2, minmax(52px, min(28cqi, 12svh, 88px)));
+        gap: 4px;
+        width: -moz-fit-content;
+        width: fit-content;
+        max-width: 100%;
+    }
+}
+
+
+/* Cada item do grid acompanha a coluna sem altura mínima forçada */
+body.estilo-cascata .drawer-cmt-content .comentario-media-item {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    min-height: 0;
+    border-radius: 8px;
+}
+
+body.estilo-cascata .drawer-cmt-content .comentario-media-item img,
+body.estilo-cascata .drawer-cmt-content .comentario-media-item img.gif-externo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* preenche o quadradinho sem barras pretas estilo FB/IG */
+}
+
+/* 2. ANEXO ÚNICO (1 foto ou 1 GIF) – estilo IG / YouTube Comments */
+body.estilo-cascata .drawer-cmt-content .comentario-media-wrapper-grid:has(.comentario-media-item:only-child),
+.drawer-cmt-content .comentario-media-wrapper {
+    display: inline-flex;
+    width: auto;
+    max-width: 220px;
+    max-width: min(75%, 220px);
+    min-height: 0;
+    min-width: 0;
+    background: transparent;
+}
+
+body.estilo-cascata .drawer-cmt-content .comentario-media-item:only-child {
+    aspect-ratio: auto;
+    display: inline-flex;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    /* 🛡️ Fallback clássico */
+    max-height: 150px;
+    /* 🚀 Moderno: ~22% da tela útil, teto de 150px estilo drawer IG/YT */
+    max-height: min(20svh, 150px);
+    background: transparent;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+body.estilo-cascata .drawer-cmt-content .comentario-media-item:only-child img,
+.drawer-cmt-content .comentario-media-wrapper img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 150px;
+    max-height: min(22svh, 150px);
+    object-fit: contain; /* mantém proporção original sem cortar memes/prints */
+    border-radius: 10px;
 }
 
 
@@ -287,7 +375,7 @@ body.estilo-cascata .btn-ver-mais { display: none; }
     width: 100%;
     border-radius: 25px 25px 0 0;
     box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
-    z-index: 100001; display: flex; flex-direction: column;
+    z-index: 100001; display:-webkit-flex; display: flex; flex-direction: column;
     contain: layout paint;
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
@@ -322,7 +410,7 @@ body.estilo-cascata .btn-ver-mais { display: none; }
 .drawer-cmt-close { position: absolute; top: 15px; right: 15px; background: rgba(255, 255, 255, 0.05); border: none; color: #888; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; transition: 0.2s; }
 .drawer-cmt-close:hover { background: rgba(255, 100, 100, 0.45); color: #ff6b6b; }
 
-.drawer-cmt-content { flex: 1; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.drawer-cmt-content { flex: 1; overflow: hidden; display: -webkit-flex; display: flex; flex-direction: column; position: relative; }
 .drawer-cmt-content .lista-scrollavel {
     overscroll-behavior-y: contain;
 }
@@ -343,9 +431,10 @@ body.estilo-cascata .btn-ver-mais { display: none; }
     z-index: 20;
     background: transparent;
     padding: 0;
+    padding-top: 6px;
     /* 🛡️ Fallback clássico */
     padding-bottom: 10px;
-    /* 🚀 Moderno com notch/barra de gestos */
+    /* 🚀 Moderno: o próprio navegador ajusta ao abrir/fechar o teclado */
     padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
@@ -373,7 +462,9 @@ body.estilo-cascata .btn-ver-mais { display: none; }
         border-radius: 16px 16px 0 0;
     }
     .drawer-cmt-handle-area {
-        padding: 8px 0;
+    padding-top: 20px;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+
     }
     .drawer-cmt-close {
         top: 6px;
@@ -382,12 +473,21 @@ body.estilo-cascata .btn-ver-mais { display: none; }
         height: 28px;
     }
     .drawer-cmt-content .fixed-input {
-        padding-bottom: 4px;
-        padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: 5px;
+        padding-bottom: calc(5px + env(safe-area-inset-bottom, 0px));
     }
     .drawer-cmt-content .textarea-chat {
         min-height: 36px;
         max-height: 72px;
+    }
+
+
+    /* 📱 Landscape no celular: ainda mais enxuto para sobrar área de leitura */
+    body.estilo-cascata .drawer-cmt-content .comentario-media-item:only-child,
+    body.estilo-cascata .drawer-cmt-content .comentario-media-item:only-child img,
+    .drawer-cmt-content .comentario-media-wrapper img {
+        max-height: 115px;
+        max-height: min(30svh, 115px);
     }
 }
 

@@ -1003,6 +1003,7 @@ body.modo-swipe-ativo .feed-empilhado .spotted-card .feed-anexos-grid:has(.feed-
     grid-template-columns: 2fr 1fr;
     grid-template-rows: 1fr 1fr;
     aspect-ratio: 3 / 2;
+    gap: 4px;
 }
 
 body.modo-swipe-ativo .feed-empilhado .spotted-card .feed-anexos-grid:has(.feed-anexo-item:nth-child(3):last-child) .feed-anexo-item:first-child {

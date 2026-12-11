@@ -481,7 +481,7 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
 
 .bt-empty .bt-btn-empty:hover {
     transform: scale(1.03);
-    box-shadow: 0 6px 25px rgba(255, 188, 0, 0.35);
+    box-shadow: 0 4px 10px rgba(255, 188, 0, 0.35);
 }
 
 .bt-empty .bt-btn-empty:active {

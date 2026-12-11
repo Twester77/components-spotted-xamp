@@ -38,7 +38,7 @@
        ============================================================ */
 
     /* ─── FUNDOS ─── */
-    --bg-page: #0246859d;
+    --bg-page: oklch(39.507% 0.12159 253.361 / 0.616);
     --bg-page-dark: #0d0d0d;
     --bg-card: rgba(26, 26, 35, 0.32);
     --bg-central: oklch(0.7 0 0 / 0.24);
@@ -75,6 +75,7 @@
     --borda-card: rgba(255, 255, 255, 0.15);
     --borda-dourada: rgba(255, 188, 0, 0.2);
     --borda-glow-suave:	rgba(255,188,0,0.10); /* Bordas douradas sutis - 🐚 FAROL – Fase 2 (PEC) */
+    --cor-borda-glow: #70dce4;   /* fallback global*/
 
     /* ─── CORES DE ESTADO ─── */
     --cor-sucesso: #4caf50;
@@ -129,8 +130,8 @@ html, body {
     min-height: 100dvh;
     height: 100vh;
     height: 100dvh;
-    background: #0246859d;                          /* fallback hardcoded */
-    background: var(--bg-page, #0246859d);          /* themeable */
+    background-color: #0246859d;                          /* fallback hardcoded */
+    background-color: var(--bg-page, #0246859d);          /* themeable */
     color: #fffffff8;
     color: var(--texto-primario, oklch(0.96 0 0 / 1));                   
     font-family: 'Inter', -apple-system, BlinkMacSystemFont , Segoe UI, Tahoma, Verdana, system-ui, sans-serif;
@@ -239,8 +240,8 @@ html {
     --texto-terciario: #00aa2a;                 /* verde mais apagado */
     --texto-muted: #008822;                     /* verde escuro */
     --texto-disabled: #005515;                  /* verde bem apagado */
-    --texto-dourado: #70d3e4;                   /* azul-matrix  */
-    --texto-dourado-hover: #ffe066;             /* amarelo-claro pro hover */
+    --texto-dourado: #70dce4;                   /* azul-matrix  */
+    --texto-dourado-hover: #66ffff;             /* azul-ciano claro pro hover */
     --cor-principal-laranja: #00ffcc;           /* hacker: laranja vira ciano-neon */
 
     /* ─── BORDAS (verde translúcido) ─── */

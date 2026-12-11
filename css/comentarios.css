@@ -35,6 +35,7 @@
     padding: 10px 10px 0 10px;
     transition: max-height 0.3s ease-out;
     max-height: 15vh;
+    display: -webkit-flex;
     display: flex;
     flex-direction: column;
     scrollbar-width: none;
@@ -110,6 +111,7 @@
     flex: 1;
     min-width: 0;
     /* essencial para o ellipsis */
+    display: -webkit-flex;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -361,6 +363,7 @@
 .miniatura-info {
     flex: 1;
     min-width: 0;
+    display: -webkit-flex;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -502,6 +505,7 @@
 .lista-comentarios-social {
     container-name: feedComentarios;
     container-type: inline-size;
+    display: -webkit-flex;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -578,6 +582,7 @@
     min-height: 50px;
     box-sizing: border-box;
     position: relative;
+    display: -webkit-flex;
     display: flex;
     flex-direction: column;
     white-space: normal;
@@ -607,6 +612,7 @@
 }
 
 .comentario-linha-proprio {
+    min-width: 0;
     flex-direction: row-reverse;
 }
 
@@ -894,6 +900,7 @@
    NOVA BARRA DE COMENTÁRIOS (ESTILO WHATSAPP/MESSENGER)
    ================================================== */
 .sessao-fofoca-focada {
+    display: -webkit-flex;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -941,6 +948,7 @@
    CONTAINER PRINCIPAL – integrado à pílula
    ================================================== */
 .textarea-container {
+    display:-webkit-flex;
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -1180,12 +1188,12 @@
     bottom: calc(100% + 8px);
     left: 5px;
     right: 0;
+    height: auto;
     max-height: 50vh;
     max-height: 50dvh;
     max-width: 250px;
     width: auto;
-    max-width: 180px;
-    max-width: clamp(120px, 35cqi, 320px);
+    max-width: clamp(120px, 35cqi, 300px);
     background: rgba(0, 0, 0, 0.82);
     /* fica local – preto com alpha específico do chat */
     -webkit-backdrop-filter: blur(1px);
@@ -1345,6 +1353,7 @@ select#vibe-comentario {
 }
 
 .box-post-central {
+    display: -webkit-flex;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1510,6 +1519,7 @@ select#vibe-comentario {
 }
 
 .fenda-estatica-context {
+    display:-webkit-flex;
     display: flex;
     flex-direction: column;
     align-items: center;

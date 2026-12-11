@@ -2109,10 +2109,6 @@ textarea {
     appearance: none;
 }
 
-.input-username-wrapper:focus-within {
-    border-color: #ffb11fe7;                                        /* 🎨 dourado com alpha específico */
-    box-shadow: 0 0 8px rgba(255, 188, 0, 0.2);                     /* 🎨 glow dourado específico */
-}
 
 .input-username-wrapper span {
     color: var(--dourado);                                          /* fallback */

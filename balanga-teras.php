@@ -234,7 +234,9 @@ $stmt_com->close();
             })
             .then(response => response.json())
             .then(data => {
-                if (data.csrf_token) {
+                if (data && typeof data.csrf_token === 'string' && data.csrf_token !== '') {
+                    const csrfById = document.getElementById('csrf_token');
+                    if (csrfById) csrfById.value = data.csrf_token;
                     document.querySelectorAll('input[name="csrf_token"]').forEach(inp => inp.value = data.csrf_token);
                 }
 
@@ -439,6 +441,8 @@ $stmt_com->close();
             .then(response => response.json())
             .then(data => {
                 if (data && typeof data.csrf_token === 'string' && data.csrf_token !== '') {
+                    const csrfById = document.getElementById('csrf_token');
+                    if (csrfById) csrfById.value = data.csrf_token;
                     document.querySelectorAll('input[name="csrf_token"]').forEach(inp => {
                         inp.value = data.csrf_token;
                     });
@@ -701,6 +705,13 @@ $stmt_com->close();
                             })
                             .then(response => response.json())
                             .then(data => {
+                                if (data && typeof data.csrf_token === 'string' && data.csrf_token !== '') {
+                                    const csrfById = document.getElementById('csrf_token');
+                                    if (csrfById) csrfById.value = data.csrf_token;
+                                    document.querySelectorAll('input[name="csrf_token"]').forEach(inp => {
+                                        inp.value = data.csrf_token;
+                                    });
+                                }
                                 if (data.success) {
                                     if (typeof exibirToast === 'function') exibirToast('🗑️ Evento cancelado com sucesso!', 'sucesso');
                                     else alert('Evento cancelado!');
