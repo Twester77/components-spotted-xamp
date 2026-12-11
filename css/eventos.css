@@ -1359,8 +1359,11 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
     max-width: 100%;
     flex-direction: column;
     gap: 10px;
-    overflow: hidden;
+    -webkit-overflow-scrolling: touch;
+    overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain; /* impede o feed de trás de rolar junto */
+    touch-action: pan-y;          /* garante rolagem vertical imediata */ 
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     max-height: 75vh;

@@ -1,6 +1,6 @@
 // sw.js – Service Worker da Fenda
-// 🛡️ VERSÃO v1.8.7 – Atualização das estratégias de cache
-const CACHE_VERSION = 'fenda-v1.8.7';
+// 🛡️ VERSÃO v1.8.8 – Atualização das estratégias de cache e motores TranslateL
+const CACHE_VERSION = 'fenda-v1.8.8';
 const CACHE_STATIC = `${CACHE_VERSION}-static`;
 const CACHE_DYNAMIC = `${CACHE_VERSION}-dynamic`;
 const STATIC_FILES = [
@@ -16,9 +16,8 @@ const STATIC_FILES = [
   'css/swipe.css',
   'css/comentarios.css',
   'js/fenda-main.js',
-  'js/fenda-init.js',
-  'js/fenda-swipe-pc.js',
-  'js/fenda-swipe-mobile.js',
+  'js/translateL-core.js',
+  'js/translateL-voice-controller.js',
   'js/fenda-giphy.js',
   'js/fenda-mencoes.js',
   'uploads/ui/img_avatar1.webp',

@@ -43,7 +43,7 @@
    ================================================================ */
 
 // A FENDA - ENGINE CENTRAL (UI + Áudio + Notificações)
-// Sem swipe – toda a física de cards agora está em fenda-swipe-pc.js e fenda-swipe-mobile.js
+// Sem swipe legado – toda a física de cards agora está em translateL-core.js e translateL-voice-controller.js
 
 window.audioLiberado = false;
 
@@ -893,6 +893,10 @@ function abrirModalPost() {
     // 🐚 CORRENTE – 2026-10-10 (Sprint 2, Bloco 3.3): SwipeEngine.unlock() não
     //    existe mais. O swipe atual vive em fenda-swipe-pc.js / fenda-swipe-mobile.js,
     //    que expõem window.forcarParadaSwipe() — este é o substituto correto.
+    // ✨ DJÊ – 2026-12-11: fenda-swipe-pc/mobile.js foram aposentados em favor de
+    //    translateL-core.js e translateL-voice-controller.js; a checagem typeof
+    //    permanece apenas como guarda defensiva segura.
+
     if (typeof window.forcarParadaSwipe === 'function') {
         window.forcarParadaSwipe();
     }
@@ -1577,6 +1581,8 @@ window.limparBadge = function () {
 
 // ==================== NOTIFICAÇÕES E ALERTAS (COM BADGE + PWA) ====================
 window.atualizarContadorAlertas = function () {
+    if (document.hidden) return;
+
     fetch('includes/contar_alertas.php?cache=' + new Date().getTime())
         .then(res => res.json())
         .then(data => {
@@ -2407,8 +2413,11 @@ document.addEventListener("DOMContentLoaded", function () {
     // CONTADOR DE ALERTAS
     setTimeout(() => {
         window.atualizarContadorAlertas();
-        setInterval(window.atualizarContadorAlertas, 8000);
+        setInterval(window.atualizarContadorAlertas, 45000);
     }, 1000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) window.atualizarContadorAlertas();
+    });
 
     // CONFIGURA POSTS (apenas se NÃO estiver no modo swipe)
     setTimeout(() => {

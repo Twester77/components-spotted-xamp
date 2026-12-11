@@ -180,7 +180,7 @@ if ($stmt->affected_rows >= 0) {
         'success' => true,
         'message' => 'Resposta registrada!',
         'contagens' => $counts,
-        'csrf_token' => $novo_csrf_token
+        'csrf_token' => $_SESSION['csrf_token']
     ]);
 } else {
     http_response_code(500);

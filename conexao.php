@@ -658,7 +658,11 @@ if (empty($_SESSION['usuario_id']) && !empty($_COOKIE['fenda_state_token'])) {
 if (!empty($_SESSION['usuario_id'])) {
     $id_logado = mysqli_real_escape_string($conn, $_SESSION['usuario_id']);
 
-    $stmt_last = $conn->prepare("SELECT ultima_atividade FROM usuarios WHERE id = ?");
+    $stmt_last = $conn->prepare("
+        SELECT COALESCE(TIMESTAMPDIFF(SECOND, ultima_atividade, NOW()), 301) AS diferenca
+        FROM usuarios
+        WHERE id = ?
+    ");
     $stmt_last->bind_param("i", $id_logado);
     $stmt_last->execute();
     $res_last = $stmt_last->get_result();
@@ -666,9 +670,7 @@ if (!empty($_SESSION['usuario_id'])) {
     $stmt_last->close();
 
     if ($row_last) {
-        $ultima = strtotime($row_last['ultima_atividade']);
-        $agora = time();
-        $diferenca = $agora - $ultima;
+        $diferenca = (int)$row_last['diferenca'];
 
         if ($diferenca > 300) {
             mysqli_query($conn, "UPDATE usuarios SET ultima_atividade = NOW() WHERE id = '$id_logado'");

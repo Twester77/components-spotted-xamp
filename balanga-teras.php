@@ -214,7 +214,7 @@ $stmt_com->close();
     // 3. FUNÇÃO GLOBAL DE ENVIO DE RESPOSTA
     // ============================================================
     window.enviarRespostaEvento = function(eventoId, opcao, card) {
-        const csrfToken = document.getElementById('csrf_token')?.value || '';
+        const csrfToken = document.querySelector('#csrf_token, input[name="csrf_token"]')?.value || '';
         if (!csrfToken) {
             console.error('[BALANGA] CSRF token não encontrado.');
             return;
@@ -235,9 +235,9 @@ $stmt_com->close();
             .then(response => response.json())
             .then(data => {
                 if (data && typeof data.csrf_token === 'string' && data.csrf_token !== '') {
-                    const csrfById = document.getElementById('csrf_token');
-                    if (csrfById) csrfById.value = data.csrf_token;
-                    document.querySelectorAll('input[name="csrf_token"]').forEach(inp => inp.value = data.csrf_token);
+                    document.querySelectorAll('#csrf_token, input[name="csrf_token"]').forEach(input => {
+                        input.value = data.csrf_token;
+                    });
                 }
 
                 if (data.success) {
@@ -267,11 +267,14 @@ $stmt_com->close();
                         exibirToast('Resposta registrada! 🎉');
                     }
                 } else {
-                    console.warn('[BALANGA] Erro ao registrar resposta:', data.message);
+                    const message = data.message || 'Erro ao registrar resposta.';
+                    console.warn('[BALANGA] Erro ao registrar resposta:', message);
+                    if (typeof exibirToast === 'function') exibirToast(message);
                 }
             })
             .catch(err => {
-                console.error('[BALANGA] Erro na requisição:', err);
+                console.warn('[BALANGA] Erro na requisição:', err);
+                if (typeof exibirToast === 'function') exibirToast('Erro ao registrar resposta.');
             });
     };
 
@@ -425,7 +428,7 @@ $stmt_com->close();
         btn.disabled = true;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
 
-        const csrfToken = document.getElementById('csrf_token')?.value || '';
+        const csrfToken = document.querySelector('#csrf_token, input[name="csrf_token"]')?.value || '';
         const formData = new FormData();
         formData.append('evento_id', eventoId);
         formData.append('opcao', opcao);
@@ -441,10 +444,8 @@ $stmt_com->close();
             .then(response => response.json())
             .then(data => {
                 if (data && typeof data.csrf_token === 'string' && data.csrf_token !== '') {
-                    const csrfById = document.getElementById('csrf_token');
-                    if (csrfById) csrfById.value = data.csrf_token;
-                    document.querySelectorAll('input[name="csrf_token"]').forEach(inp => {
-                        inp.value = data.csrf_token;
+                    document.querySelectorAll('#csrf_token, input[name="csrf_token"]').forEach(input => {
+                        input.value = data.csrf_token;
                     });
                 }
 

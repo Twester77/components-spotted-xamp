@@ -436,8 +436,8 @@ if (empty($_SESSION['csrf_token'])) {
                     //    pelo backend (novo no sucesso, atual no erro). Assim o
                     //    próximo clique usa o token certo, sem 403 "Token inválido".
                     if (data && typeof data.csrf_token === 'string' && data.csrf_token !== '') {
-                        document.querySelectorAll('input[name="csrf_token"]').forEach(inp => {
-                            inp.value = data.csrf_token;
+                        document.querySelectorAll('#csrf_token, input[name="csrf_token"]').forEach(input => {
+                            input.value = data.csrf_token;
                         });
                     }
 
