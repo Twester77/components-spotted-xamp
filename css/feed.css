@@ -1149,8 +1149,8 @@ span.data-post {
 /* 1. Para 2 ou mais itens (peso: 5 classes - vence o peso 4 do nth-child) */
 .main-perdidos .spotted-card.perdidos-item .card-body .feed-anexos-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(60px, 120px));
-    grid-template-columns: repeat(2, minmax(15cqi, 26cqi));
+    grid-template-columns: repeat(2, minmax(50px, 100px));
+    grid-template-columns: repeat(2, minmax(15cqi, 30cqi));
     grid-template-rows: auto;
     border-radius: 8px;
     grid-gap: 8px;
@@ -1200,6 +1200,7 @@ span.data-post {
     backdrop-filter: none;
     contain: layout paint;
     isolation: isolate;
+    border-radius: 5px;
 }
 
 .feed-anexo-item img {

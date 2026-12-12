@@ -101,8 +101,8 @@
 
 @supports (width: 1cqi) and (height: 1lh) {
     :root {
-        --tamanho-fonte-header: clamp(0.86em, 4cqi, 2rem);
-        --altura-estimada-header: calc((clamp(0.9rem, 4cqi, 2rem) * 1.3) + 2lh + 15px);
+        --tamanho-fonte-header: clamp(0.86em, 3.5cqi, 2rem);
+        --altura-estimada-header: calc((clamp(0.9rem, 3.5cqi, 2rem) * 1.3) + 2lh + 15px);
     }
 }
 

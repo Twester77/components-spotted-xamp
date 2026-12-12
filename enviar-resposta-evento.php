@@ -155,14 +155,8 @@ $stmt->execute();
 if ($stmt->affected_rows >= 0) {
     $stmt->close();
 
-    // ============================================================
-    // 🔥 ROTACIONA O CSRF TOKEN (rolling token) — SÓ AGORA, NO SUCESSO
-    // 🐚 CALMARIA – 2026-10-08 (item #5): movida de cima pra cá.
-    //    Se qualquer validação acima tivesse falhado, o token antigo
-    //    continuaria válido — o front pode tentar de novo sem 403.
-    // ============================================================
-    $novo_csrf_token = bin2hex(random_bytes(32));
-    $_SESSION['csrf_token'] = $novo_csrf_token;
+    // 🐚 IDE Copilot – 2026-12-12: preserva o CSRF estável por sessão.
+    //    A hidratação Vercel restaura o mesmo valor de fenda_state_token.
 
     // Busca contagens atualizadas
     $stmt_count = $conn->prepare("SELECT 
