@@ -379,7 +379,8 @@ body.modo-swipe-ativo .container-load-more {
 }
 
 /* 🔥 ECO-03: Esconde o rodapé global no modo swipe para confinar o foco do leitor de tela */
-body.modo-swipe-ativo .footer-global {
+body.modo-swipe-ativo .footer-global,
+body.modo-tinder-ativo .footer-global {
     display: none ;
 }
 /* ============================================================

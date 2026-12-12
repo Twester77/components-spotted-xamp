@@ -118,6 +118,10 @@
     padding: 0;
 }
 
+body.modo-tinder-ativo .footer-global {
+    display: none;
+}
+
 /* 🔥 CONFIGURAÇÃO BASE DO MODO SWIPE */
 .modo-tinder-ativo .bt-card,
 .modo-tinder-ativo .bt-card * {
@@ -667,13 +671,13 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
    4. CARDS (bt-card) – Estilos base (grid e swipe compartilham)
    ================================================================ */
 .bt-card {
-    background: rgba(21, 21, 29, 0.46);                 /* fallback */
+    background: rgba(21, 21, 29, 0.50);                 /* fallback */
     background: var(--bg-card, var(--bt-fundo-card, #1a1a2e94));  /* 🐚 FAROL – Fase 2 */
     border: 1px solid rgba(255, 255, 255, 0.05);                      /* fallback */
     border: 1px solid var(--borda-sutil);  /* 🐚 FAROL – Fase 2 */
     border-radius: clamp(10px, 1.5vw, 16px);
     padding: 10px;
-    padding: clamp(8px, 1.5vw, 20px);
+    padding: clamp(8px, 1.2vw, 20px);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
     display: flex;
     flex-direction: column;
@@ -894,7 +898,6 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
 }
 
 .bt-btn-resposta {
-    flex: 1;
     min-width: 150px;
     padding: 4px 10px;
     padding: clamp(6px, 0.8vw, 10px) clamp(8px, 1vw, 16px);
@@ -1593,13 +1596,14 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
 
 /* 🔥 Botões de ação (toggle + filtro) – agora sem position: fixed */
 .bt-btn-filtro {
+    display: -webkit-inline-flex;
     display: inline-flex;
     position: fixed;
     align-items: center;
     white-space: nowrap;
     transform: translate3d(-50%, -50%, 0px);
     transform: translate(-50%, -50%);
-    top: 20%;
+    top: 25%;
     left: 50%;
     gap: 8px;
     background: rgba(0, 0, 0, 0.25);                             /* fica local – preto com alpha específico */
@@ -2407,7 +2411,7 @@ body:not(.modo-tinder-ativo) #bt-container-eventos .bt-card {
         max-width: 120px; 
         /* Garante que textos curtos fiquem centralizados se encolherem muito */
         padding: 6px 10px; 
-        font-size: 0.77rem;
+        font-size: 0.84rem;
     }
 
     .bt-detalhes-meta {

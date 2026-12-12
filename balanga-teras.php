@@ -91,10 +91,10 @@ $stmt_com->close();
             <?php endforeach; ?>
         </select>
     </div>
-    <button type="button" id="bt-btn-filtros" class="bt-btn-filtro" onclick="btToggleFiltros()" aria-expanded="false">
+    <button type="button" id="bt-btn-filtros" class="bt-btn-filtro" onclick="btToggleFiltros()" aria-expanded="false" aria-controls="bt-gaveta-filtros">
         <i class="fas fa-filter" aria-hidden="true"></i> FILTRAR EVENTOS
     </button>
-    <div id="bt-gaveta-filtros" class="bt-gaveta-filtros" role="region" aria-label="Painel de Filtros" aria-hidden="true">
+    <div id="bt-gaveta-filtros" class="bt-gaveta-filtros" role="region" aria-label="Painel de Filtros" aria-hidden="true" inert>
         <div class="bt-filtros">
             <a href="balanga-teras.php?status=todos" class="bt-filtro <?= ($status_filtro == 'todos') ? 'ativo' : '' ?>">#TODOS</a>
             <a href="balanga-teras.php?status=agendado" class="bt-filtro <?= ($status_filtro == 'agendado') ? 'ativo' : '' ?>">#AGENDADO</a>
@@ -198,17 +198,51 @@ $stmt_com->close();
     // ============================================================
     // 2. TOGGLE FILTROS
     // ============================================================
-    function btToggleFiltros() {
+    function btSincronizarGavetaFiltros() {
         const gaveta = document.getElementById('bt-gaveta-filtros');
         const btn = document.getElementById('bt-btn-filtros');
-        if (gaveta) {
-            gaveta.classList.toggle('aberto');
-            btn.innerHTML = gaveta.classList.contains('aberto') ?
-                '<i class="fas fa-times"></i> FECHAR FILTROS' :
-                '<i class="fas fa-filter"></i> FILTRAR EVENTOS';
-            btn.setAttribute('aria-expanded', gaveta.classList.contains('aberto'));
-        }
+        if (!gaveta) return;
+
+        const gatilhoVisivel = Boolean(btn && btn.offsetParent !== null);
+        const estaAberta = gaveta.classList.contains('aberto');
+        gaveta.inert = gatilhoVisivel && !estaAberta;
+        gaveta.setAttribute('aria-hidden', estaAberta ? 'false' : 'true');
+        if (btn) btn.setAttribute('aria-expanded', gatilhoVisivel && estaAberta ? 'true' : 'false');
     }
+
+    function btDefinirEstadoGavetaFiltros(estaAberta, restaurarFoco = false) {
+        const gaveta = document.getElementById('bt-gaveta-filtros');
+        const btn = document.getElementById('bt-btn-filtros');
+        if (!gaveta) return;
+
+        gaveta.classList.toggle('aberto', estaAberta);
+        if (btn) {
+            btn.innerHTML = estaAberta ?
+                '<i class="fas fa-times" aria-hidden="true"></i> FECHAR FILTROS' :
+                '<i class="fas fa-filter" aria-hidden="true"></i> FILTRAR EVENTOS';
+        }
+        btSincronizarGavetaFiltros();
+        if (!estaAberta && restaurarFoco && btn && btn.offsetParent !== null) btn.focus();
+    }
+
+    function btToggleFiltros() {
+        const gaveta = document.getElementById('bt-gaveta-filtros');
+        if (!gaveta) return;
+        btDefinirEstadoGavetaFiltros(!gaveta.classList.contains('aberto'));
+    }
+
+    const controlesFiltros = document.querySelector('.bt-controles');
+    if (controlesFiltros) {
+        controlesFiltros.addEventListener('keydown', function(e) {
+            const gaveta = document.getElementById('bt-gaveta-filtros');
+            if (e.key !== 'Escape' || e.defaultPrevented || !gaveta || !gaveta.classList.contains('aberto')) return;
+            e.preventDefault();
+            e.stopPropagation();
+            btDefinirEstadoGavetaFiltros(false, true);
+        });
+    }
+    btSincronizarGavetaFiltros();
+    window.addEventListener('resize', btSincronizarGavetaFiltros);
 
     // ============================================================
     // 3. FUNÇÃO GLOBAL DE ENVIO DE RESPOSTA
@@ -366,7 +400,7 @@ $stmt_com->close();
                         }
                     });
 
-                    if (window.TranslateL) {
+                    if (window.TranslateL && document.body.classList.contains('modo-tinder-ativo')) {
                         TranslateL.rebind(container, presetBalanga);
                     }
 
@@ -460,7 +494,7 @@ $stmt_com->close();
                         });
                         const classeCss = opcao === 'nao_vou' ? 'nao' : opcao;
                         btn.classList.add('ativo-' + classeCss);
-                        btn.innerHTML = '✅ ' + (opcao === 'vou' ? 'Vou' : opcao === 'talvez' ? 'Talvez' : 'Não vou');
+                        btn.innerHTML = '✓ ' + (opcao === 'vou' ? 'Vou' : opcao === 'talvez' ? 'Talvez' : 'Não vou');
                     }
                     if (data.contagens) {
                         const card = btn.closest('.bt-card');
@@ -554,10 +588,15 @@ $stmt_com->close();
             if (!btAcabou && loadWrapper) loadWrapper.style.display = 'block';
             const radar = container.querySelector('.bt-radar');
             if (radar) radar.remove();
+            if (window.TranslateL && typeof window.TranslateL.destroy === 'function') {
+                container.querySelectorAll('[data-id]').forEach(card => window.TranslateL.destroy(card));
+            }
+            if (window._btVoiceCtrl && typeof window._btVoiceCtrl.destroy === 'function') {
+                window._btVoiceCtrl.destroy();
+                window._btVoiceCtrl = null;
+            }
         }
-        if (typeof TranslateL !== 'undefined' && isSwipe) {
-            TranslateL.rebind(container, presetBalanga);
-        }
+        btSincronizarGavetaFiltros();
         if (typeof window.btRecalcularLayout === 'function') window.btRecalcularLayout();
     });
     observerModoTinder.observe(document.body, {
@@ -764,7 +803,7 @@ $stmt_com->close();
     document.addEventListener('DOMContentLoaded', function() {
         btCarregarEventos(true);
 
-        if (window.TranslateLVoiceController && container) {
+        if (window.TranslateLVoiceController && container && document.body.classList.contains('modo-tinder-ativo')) {
             window._btVoiceCtrl = new TranslateLVoiceController({
                 container: container,
                 preset: presetBalanga,
