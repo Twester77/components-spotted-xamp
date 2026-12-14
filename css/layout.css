@@ -1994,13 +1994,14 @@ form[action="confirma-login.php"] input[type="text"] {
     color: #fff;
     color: var(--texto-primario, oklch(100% 0.00011 271.152));
     margin: 25px auto;
-    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+    font-size: 1.1rem;
+    font-size: clamp(1.05rem, 2.5vw, 1.5rem);
 }
 
 /* AJUSTES PARA COMPLEMENTAR O MODO HACKER */
 h2.titulo-home {
-    font-size: 1.8rem;
-    font-size: clamp(1.4rem, 2vw, 2rem);
+    font-size: 1.35rem;
+    font-size: clamp(1.35rem, 2vw, 2.1rem);
     text-align: center;
     margin: 30px auto;
 
@@ -2507,6 +2508,9 @@ textarea {
     border-radius: 8px;
     color: #fff;
     color: oklch(100% 0.00011 271.152);
+    font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.87rem;
+    font-size: clamp(0.82rem, 1.5vw, 1.1rem);
 
 }
 

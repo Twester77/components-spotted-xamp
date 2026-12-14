@@ -43,7 +43,7 @@
    ================================================================ */
 
 // A FENDA - ENGINE CENTRAL (UI + Áudio + Notificações)
-// Sem swipe – toda a física de cards agora está em fenda-swipe-pc.js e fenda-swipe-mobile.js
+// Sem swipe legado – toda a física de cards agora está em translateL-core.js e translateL-voice-controller.js
 
 window.audioLiberado = false;
 
@@ -893,6 +893,10 @@ function abrirModalPost() {
     // 🐚 CORRENTE – 2026-10-10 (Sprint 2, Bloco 3.3): SwipeEngine.unlock() não
     //    existe mais. O swipe atual vive em fenda-swipe-pc.js / fenda-swipe-mobile.js,
     //    que expõem window.forcarParadaSwipe() — este é o substituto correto.
+    // ✨ DJÊ – 2026-12-11: fenda-swipe-pc/mobile.js foram aposentados em favor de
+    //    translateL-core.js e translateL-voice-controller.js; a checagem typeof
+    //    permanece apenas como guarda defensiva segura.
+
     if (typeof window.forcarParadaSwipe === 'function') {
         window.forcarParadaSwipe();
     }
@@ -1172,7 +1176,7 @@ window.abrirGavetaControle = function () {
     };
 })();
 
-(function configurarScanlineTouchAds() {
+(function configurarScanlineTouchNeon() {
     const cardsPorPonteiro = new Map();
     const cardsAnimando = new Set();
     const temporizadores = new WeakMap();
@@ -1198,7 +1202,7 @@ window.abrirGavetaControle = function () {
             || document.body.classList.contains('modo-swipe-ativo')
             || !(event.target instanceof Element)) return;
 
-        const card = event.target.closest('.spotted-card.vibe-ads, .spotted-card.vibe-neon');
+        const card = event.target.closest('.spotted-card.vibe-neon');
         if (!card) return;
         const temporizador = temporizadores.get(card);
         if (temporizador) {
@@ -1577,6 +1581,8 @@ window.limparBadge = function () {
 
 // ==================== NOTIFICAÇÕES E ALERTAS (COM BADGE + PWA) ====================
 window.atualizarContadorAlertas = function () {
+    if (document.hidden) return;
+
     fetch('includes/contar_alertas.php?cache=' + new Date().getTime())
         .then(res => res.json())
         .then(data => {
@@ -2407,8 +2413,11 @@ document.addEventListener("DOMContentLoaded", function () {
     // CONTADOR DE ALERTAS
     setTimeout(() => {
         window.atualizarContadorAlertas();
-        setInterval(window.atualizarContadorAlertas, 8000);
+        setInterval(window.atualizarContadorAlertas, 45000);
     }, 1000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) window.atualizarContadorAlertas();
+    });
 
     // CONFIGURA POSTS (apenas se NÃO estiver no modo swipe)
     setTimeout(() => {
@@ -4589,7 +4598,7 @@ window.abrirLightboxManual = function (src) {
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-label', 'Visualização da imagem');
-    modal.style.cssText = `position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.73); display:flex; justify-content:center; align-items:center; z-index:1000001; cursor:pointer; user-select:none; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); opacity:0; transition:opacity 0.2s ease;`;
+    modal.style.cssText = `position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.65); display:flex; justify-content:center; align-items:center; z-index:1000001; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity:0; transition:opacity 0.2s ease;`;
 
     const img = document.createElement('img');
     img.src = src;

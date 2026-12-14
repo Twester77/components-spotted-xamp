@@ -2,7 +2,7 @@
  * translateL-core.js — Protocolo translateL (Swipe Acessível)
  * ============================================================================
  * Versão:    0.2.3 (Fase 3.3 — Sinônimos Genéricos e getTopManagedCard)
- * Branch:    feature/translateL-v0.2.3
+ * Branch:    feature/translateL-balanga
  * Spec:      docs/arquitetura.md, docs/api.md, docs/acessibilidade.md
  *
  * 🎯 FILOSOFIA:
@@ -18,6 +18,7 @@
  *   - onSwipeCancelled + evento 'translate-l-swipe-cancelled' (bubbles: true)
  *   - accessibility.labels aceita string ou função label(card)
  *   - DEFAULTS.voice.commands ampliado com aliases agnósticos de navegação
+ *   - presets.balanga com comandos de voz dedicados (vou / não vou / talvez)
  * ============================================================================ */
 
 (function (global) {
@@ -718,37 +719,49 @@
             if (!card || card.nodeType !== 1) return;
             var id = card.getAttribute('data-id');
             if (!id) { console.warn('[translateL] card sem data-id.'); return; }
+            var opts = mergeOptions(userOptions);
+            if (opts.modeClass && (!document.body || !document.body.classList.contains(opts.modeClass))) return;
             var existing = contexts.get(card);
             if (existing) { existing.options = mergeOptions(userOptions); return existing; }
-            var opts = mergeOptions(userOptions);
             var ctx = {
                 card: card, id: String(id), options: opts, state: STATE.IDLE,
                 pointerId: null, startX: 0, startY: 0, currentX: 0, currentY: 0,
                 longPressTimer: null, longPressTimeout: null, moveDetected: false,
                 voiceActive: false, voiceHandled: false, voiceTimer: null,
-                recognition: null, fallbackEl: null, rafId: null
+                recognition: null, fallbackEl: null, rafId: null,
+                initialInlineStyles: {
+                    transform: card.style.transform,
+                    transition: card.style.transition,
+                    opacity: card.style.opacity,
+                    pointerEvents: card.style.pointerEvents,
+                    position: card.style.position
+                },
+                translateLActionHandler: null
             };
             contexts.set(card, ctx); managedCards.add(card); allManagedCards.add(card);
             if (opts.injectCoreCSS !== 'never') { ensureCoreEngineCSS(); card.classList.add('translate-l-card'); }
             injectFallback(ctx);
             if (opts.voice.enabled && HAS.speechRecognition) setupVoice(ctx);
 
-            card.addEventListener('translate-l-action', function (e) {
+            ctx.translateLActionHandler = function (e) {
+                var currentCtx = contexts.get(card);
+                if (!currentCtx || currentCtx.state !== STATE.IDLE) return;
+                if (currentCtx.options.modeClass && (!document.body || !document.body.classList.contains(currentCtx.options.modeClass))) return;
                 var action = e.detail.action;
-                if (ctx.state !== STATE.IDLE) return;
                 if (action === 'right') {
-                    runBeforeSwipeHook(ctx, 'right', function () { enterExiting(ctx, 'right', 800, 0, { programmatic: true }); });
+                    runBeforeSwipeHook(currentCtx, 'right', function () { enterExiting(currentCtx, 'right', 800, 0, { programmatic: true }); });
                 } else if (action === 'left') {
-                    runBeforeSwipeHook(ctx, 'left', function () { enterExiting(ctx, 'left', -800, 0, { programmatic: true }); });
+                    runBeforeSwipeHook(currentCtx, 'left', function () { enterExiting(currentCtx, 'left', -800, 0, { programmatic: true }); });
                 } else if (action === 'up') {
-                    runBeforeSwipeHook(ctx, 'up', function () { enterUpAction(ctx, { programmatic: true }); });
+                    runBeforeSwipeHook(currentCtx, 'up', function () { enterUpAction(currentCtx, { programmatic: true }); });
                 } else if (action === 'menu') {
-                    var isOwner = ctx.card.getAttribute('data-owner') === 'true' || ctx.card.dataset.owner === 'true';
-                    safeCall(ctx.options.hooks.onLongPress, ctx.card, ctx.id, isOwner);
+                    var isOwner = currentCtx.card.getAttribute('data-owner') === 'true' || currentCtx.card.dataset.owner === 'true';
+                    safeCall(currentCtx.options.hooks.onLongPress, currentCtx.card, currentCtx.id, isOwner);
                 } else if (action === 'voice') {
-                    toggleVoice(ctx);
+                    toggleVoice(currentCtx);
                 }
-            });
+            };
+            card.addEventListener('translate-l-action', ctx.translateLActionHandler);
 
             var container = card.parentElement;
             if (container && !containerListeners.has(container)) { container.addEventListener('pointerdown', onContainerPointerDown); containerListeners.add(container); }
@@ -761,7 +774,13 @@
             if (ctx.voiceTimer) { clearTimeout(ctx.voiceTimer); ctx.voiceTimer = null; }
             if (ctx.recognition) { try { ctx.recognition.stop(); } catch (e) {} ctx.recognition = null; }
             if (ctx.fallbackEl && ctx.fallbackEl.parentNode) ctx.fallbackEl.parentNode.removeChild(ctx.fallbackEl);
+            if (ctx.translateLActionHandler) card.removeEventListener('translate-l-action', ctx.translateLActionHandler);
             card.classList.remove('translate-l-card', 'translate-l-dragging', 'translate-l-transition', 'translate-l-long-press', 'translate-l-fallback-open');
+            card.style.transform = ctx.initialInlineStyles.transform || '';
+            card.style.transition = ctx.initialInlineStyles.transition || '';
+            card.style.opacity = ctx.initialInlineStyles.opacity || '';
+            card.style.pointerEvents = ctx.initialInlineStyles.pointerEvents || '';
+            card.style.position = ctx.initialInlineStyles.position || '';
             var container = card.parentElement;
             contexts.delete(card); managedCards.delete(card); allManagedCards.delete(card);
             if (container) syncTopCardFocus(container);
@@ -777,7 +796,9 @@
         rebind: function (container, userOptions) {
             if (!container || !container.querySelectorAll) return;
             var cards = container.querySelectorAll('[data-id]'), novos = [];
-            for (var i = 0; i < cards.length; i++) { if (!managedCards.has(cards[i])) { TranslateL.init(cards[i], userOptions); novos.push(cards[i]); } }
+            for (var i = 0; i < cards.length; i++) {
+                if (!managedCards.has(cards[i]) && TranslateL.init(cards[i], userOptions)) novos.push(cards[i]);
+            }
             if (novos.length) { var anyCtx = contexts.get(novos[0]); if (anyCtx) safeCall(anyCtx.options.hooks.onCardsLoaded, novos); }
             syncTopCardFocus(container); return novos;
         },
@@ -874,7 +895,16 @@
                 onCardRemoved: function () { if (typeof window.btAbastecerPilha === 'function') window.btAbastecerPilha(); }
             },
             accessibility: { labels: { right: 'Vou', left: 'Não vou', up: 'Talvez', menu: 'Abrir menu do evento', voice: 'Comandos de voz' } },
-            voice: { enabled: true, lang: 'pt-BR' }
+            voice: {
+                enabled: true,
+                lang: 'pt-BR',
+                commands: {
+                    right: ['vou', 'vou sim', 'eu vou', 'confirmar presenca', 'confirmar presença'],
+                    left: ['nao vou', 'não vou', 'nao posso', 'não posso', 'nao irei', 'não irei'],
+                    up: ['talvez', 'talvez eu va', 'talvez eu vá', 'incerto'],
+                    menu: ['menu', 'opcoes', 'opções', 'acoes', 'ações', 'segurar', 'long press', 'mais opcoes', 'mais opções', 'abrir menu', 'abrir opcoes' , 'abrir opções']
+                }
+            }
         };
         return deepMerge(preset, userOverrides);
     };

@@ -27,6 +27,7 @@
     min-height: 100vh;
     width: 100%;
     flex: 1 0 auto;
+    background-color: rgba(242, 242, 242);
 
     /* O BRANCO GELO DA PÁGINA (SÓLIDO E LIMPO) */
     /* 🎨 EXCEÇÃO DELIBERADA (plano): fundo LOCAL da Central — não usa --bg-page */
@@ -181,6 +182,7 @@
    CONTEÚDO PRINCIPAL (ÁREA DE CADA ABA)
    ---------------------------------------------------------------- */
 .central-conteudo {
+    display:-webkit-flex;
     display: flex;
     flex-direction: column;
     background: rgba(158, 158, 158, 0.239);         /* fallback */
@@ -252,6 +254,7 @@
    SNAP MAGNÉTICO PARA OS CARDS NA CENTRAL
    ============================================================ */
 .central-conteudo .container-feed {
+    display: -webkit-flex;
     display: flex;
     flex-direction: column;
     gap: 25px;
@@ -299,6 +302,7 @@
     margin-bottom: 40px;
     margin-left: auto;
     margin-right: auto;
+    display: -webkit-flex;
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -324,10 +328,12 @@ body:not(.modo-swipe-ativo) .central-conteudo .spotted-card:hover {
 
 /* Garante legibilidade máxima dos textos sobre o card grafite */
 .central-conteudo .user-anonimo {
+    color: #e4e4e4;
     color: oklch(0.92 0 0);                                        /* 🎨 branco levemente esmaecido — específico da Central */
 }
 
 .central-conteudo .post-time {
+    color: #c4c4c4; 
     color: oklch(0.82 0 0);                                        /* 🎨 cinza claro específico da Central */
 }
 
@@ -605,7 +611,9 @@ body:not(.modo-swipe-ativo) .central-conteudo .spotted-card:hover {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
     border: 1px solid rgba(255, 255, 255, 0.05);                    /* fallback */
     border: 1px solid var(--borda-sutil, rgba(255, 255, 255, 0.05)); /* 🌅 FAGULHA – Fase 2 */
+    display: -webkit-flex;
     display: flex;
+    -webkit-flex-direction: column;
     flex-direction: column;
     width: 100%;
 }
@@ -684,7 +692,7 @@ body:not(.modo-swipe-ativo) .central-conteudo .spotted-card:hover {
     max-width: 100%;
     min-height: 100px;
     max-height: 260px;
-    max-height: clamp(100px, 30dvh, 320px);
+    max-height: clamp(100px, 30dvh, 300px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -762,6 +770,7 @@ body:not(.modo-swipe-ativo) .central-conteudo .spotted-card:hover {
 
 /* Lista de depoimentos pendentes */
 .depoimentos-pendentes-list {
+    display: -webkit-flex;
     display: flex;
     flex-direction: column;
     gap: clamp(15px, 2vw, 25px);
@@ -1313,6 +1322,7 @@ body:not(.modo-swipe-ativo) .central-conteudo .spotted-card:hover {
 /* Container da lista */
 .solicitacoes-central-lista {
     display: flex;
+    display: -webkit-flex;
     flex-direction: column;
     grid-area: 8px;
     gap: 10px;

@@ -152,7 +152,7 @@ include 'includes/barra-busca.php';
             .reaction-emoji {
                 font-size: clamp(1.1rem, 3vw, 1.65rem); padding: 4px 2px; text-align: center;
                 border-radius: 16px; cursor: pointer; transition: all 0.15s ease;
-                background: rgba(255, 255, 255, 0.03); border: 2px solid transparent; line-height: 1.4;
+                background: rgba(255, 255, 255, 0.03); border: 1px solid transparent; line-height: 1.4;
             }
             .reaction-emoji:hover { background: rgba(255, 255, 255, 0.10); transform: scale(1.12); }
             .reaction-emoji:focus-visible { outline: 2px solid #ffbc00; background: rgba(255, 188, 0, 0.15); border-color: #ffbc00; }
@@ -177,13 +177,13 @@ include 'includes/barra-busca.php';
             @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-100px) scale(1.3); } }
             @media (max-width: 360px) {
                 .reactions-popup-card { max-width: 300px; padding: 14px 10px 12px 10px; border-radius: 14px; }
-                .reactions-grid { grid-template-columns: repeat(4, 1fr); grid-template-rows: auto auto; gap: 2px; max-width: 260px; margin: 0 auto 12px auto; }
-                .reaction-emoji { font-size: clamp(1rem, 4vw, 1.4rem); padding: 4px 1px; border-radius: 12px; }
+                .reactions-grid { grid-template-columns: repeat(4, 1fr); grid-template-rows: auto auto; gap: 3px; max-width: 260px; margin: 0 auto 12px auto; }
+                .reaction-emoji { font-size: clamp(1rem, 4vw, 1.4rem); padding: 4px 2px; border-radius: 12px; }
                 .reactions-actions .action-btn { font-size: 0.75rem; padding: 5px 8px; margin-top:5px; }
             }
             @media (max-width: 480px) {
                 .reactions-popup-card { padding: 16px 12px 14px 12px; border-radius: 18px; }
-                .reaction-emoji { font-size: clamp(1.1rem, 4vw, 1.6rem); padding: 4px 1px; }
+                .reaction-emoji { font-size: clamp(1.1rem, 4vw, 1.6rem); padding: 4px 2px; }
                 .plus-one-anim { font-size: 1.8rem; }
             }
         `;

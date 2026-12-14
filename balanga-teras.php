@@ -91,10 +91,10 @@ $stmt_com->close();
             <?php endforeach; ?>
         </select>
     </div>
-    <button type="button" id="bt-btn-filtros" class="bt-btn-filtro" onclick="btToggleFiltros()" aria-expanded="false">
+    <button type="button" id="bt-btn-filtros" class="bt-btn-filtro" onclick="btToggleFiltros()" aria-expanded="false" aria-controls="bt-gaveta-filtros">
         <i class="fas fa-filter" aria-hidden="true"></i> FILTRAR EVENTOS
     </button>
-    <div id="bt-gaveta-filtros" class="bt-gaveta-filtros" role="region" aria-label="Painel de Filtros" aria-hidden="true">
+    <div id="bt-gaveta-filtros" class="bt-gaveta-filtros" role="region" aria-label="Painel de Filtros" aria-hidden="true" inert>
         <div class="bt-filtros">
             <a href="balanga-teras.php?status=todos" class="bt-filtro <?= ($status_filtro == 'todos') ? 'ativo' : '' ?>">#TODOS</a>
             <a href="balanga-teras.php?status=agendado" class="bt-filtro <?= ($status_filtro == 'agendado') ? 'ativo' : '' ?>">#AGENDADO</a>
@@ -115,8 +115,9 @@ $stmt_com->close();
     <button id="bt-btn-load-more" class="bt-btn-load-more">Exibir Mais Eventos</button>
 </div>
 
-<!-- Integração Protocolo translateL (Fase 2.3) -->
+<!-- Integração Protocolo translateL (Fase 2.3 + VoiceController) -->
 <script src="<?= asset_versao('js/translateL-core.js') ?>"></script>
+<script src="<?= asset_versao('js/translateL-voice-controller.js') ?>"></script>
 <!-- IDE Copilot | 2026-12-03: Mantem o case do caminho igual ao arquivo rastreado para deploy Linux. -->
 <link rel="stylesheet" href="<?= asset_versao('css/translatel.css') ?>">
 
@@ -197,23 +198,57 @@ $stmt_com->close();
     // ============================================================
     // 2. TOGGLE FILTROS
     // ============================================================
-    function btToggleFiltros() {
+    function btSincronizarGavetaFiltros() {
         const gaveta = document.getElementById('bt-gaveta-filtros');
         const btn = document.getElementById('bt-btn-filtros');
-        if (gaveta) {
-            gaveta.classList.toggle('aberto');
-            btn.innerHTML = gaveta.classList.contains('aberto') ?
-                '<i class="fas fa-times"></i> FECHAR FILTROS' :
-                '<i class="fas fa-filter"></i> FILTRAR EVENTOS';
-            btn.setAttribute('aria-expanded', gaveta.classList.contains('aberto'));
-        }
+        if (!gaveta) return;
+
+        const gatilhoVisivel = Boolean(btn && btn.offsetParent !== null);
+        const estaAberta = gaveta.classList.contains('aberto');
+        gaveta.inert = gatilhoVisivel && !estaAberta;
+        gaveta.setAttribute('aria-hidden', estaAberta ? 'false' : 'true');
+        if (btn) btn.setAttribute('aria-expanded', gatilhoVisivel && estaAberta ? 'true' : 'false');
     }
+
+    function btDefinirEstadoGavetaFiltros(estaAberta, restaurarFoco = false) {
+        const gaveta = document.getElementById('bt-gaveta-filtros');
+        const btn = document.getElementById('bt-btn-filtros');
+        if (!gaveta) return;
+
+        gaveta.classList.toggle('aberto', estaAberta);
+        if (btn) {
+            btn.innerHTML = estaAberta ?
+                '<i class="fas fa-times" aria-hidden="true"></i> FECHAR FILTROS' :
+                '<i class="fas fa-filter" aria-hidden="true"></i> FILTRAR EVENTOS';
+        }
+        btSincronizarGavetaFiltros();
+        if (!estaAberta && restaurarFoco && btn && btn.offsetParent !== null) btn.focus();
+    }
+
+    function btToggleFiltros() {
+        const gaveta = document.getElementById('bt-gaveta-filtros');
+        if (!gaveta) return;
+        btDefinirEstadoGavetaFiltros(!gaveta.classList.contains('aberto'));
+    }
+
+    const controlesFiltros = document.querySelector('.bt-controles');
+    if (controlesFiltros) {
+        controlesFiltros.addEventListener('keydown', function(e) {
+            const gaveta = document.getElementById('bt-gaveta-filtros');
+            if (e.key !== 'Escape' || e.defaultPrevented || !gaveta || !gaveta.classList.contains('aberto')) return;
+            e.preventDefault();
+            e.stopPropagation();
+            btDefinirEstadoGavetaFiltros(false, true);
+        });
+    }
+    btSincronizarGavetaFiltros();
+    window.addEventListener('resize', btSincronizarGavetaFiltros);
 
     // ============================================================
     // 3. FUNÇÃO GLOBAL DE ENVIO DE RESPOSTA
     // ============================================================
     window.enviarRespostaEvento = function(eventoId, opcao, card) {
-        const csrfToken = document.getElementById('csrf_token')?.value || '';
+        const csrfToken = document.querySelector('#csrf_token, input[name="csrf_token"]')?.value || '';
         if (!csrfToken) {
             console.error('[BALANGA] CSRF token não encontrado.');
             return;
@@ -233,8 +268,10 @@ $stmt_com->close();
             })
             .then(response => response.json())
             .then(data => {
-                if (data.csrf_token) {
-                    document.querySelectorAll('input[name="csrf_token"]').forEach(inp => inp.value = data.csrf_token);
+                if (data && typeof data.csrf_token === 'string' && data.csrf_token !== '') {
+                    document.querySelectorAll('#csrf_token, input[name="csrf_token"]').forEach(input => {
+                        input.value = data.csrf_token;
+                    });
                 }
 
                 if (data.success) {
@@ -264,11 +301,14 @@ $stmt_com->close();
                         exibirToast('Resposta registrada! 🎉');
                     }
                 } else {
-                    console.warn('[BALANGA] Erro ao registrar resposta:', data.message);
+                    const message = data.message || 'Erro ao registrar resposta.';
+                    console.warn('[BALANGA] Erro ao registrar resposta:', message);
+                    if (typeof exibirToast === 'function') exibirToast(message);
                 }
             })
             .catch(err => {
-                console.error('[BALANGA] Erro na requisição:', err);
+                console.warn('[BALANGA] Erro na requisição:', err);
+                if (typeof exibirToast === 'function') exibirToast('Erro ao registrar resposta.');
             });
     };
 
@@ -360,7 +400,7 @@ $stmt_com->close();
                         }
                     });
 
-                    if (window.TranslateL) {
+                    if (window.TranslateL && document.body.classList.contains('modo-tinder-ativo')) {
                         TranslateL.rebind(container, presetBalanga);
                     }
 
@@ -422,7 +462,7 @@ $stmt_com->close();
         btn.disabled = true;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
 
-        const csrfToken = document.getElementById('csrf_token')?.value || '';
+        const csrfToken = document.querySelector('#csrf_token, input[name="csrf_token"]')?.value || '';
         const formData = new FormData();
         formData.append('evento_id', eventoId);
         formData.append('opcao', opcao);
@@ -438,8 +478,8 @@ $stmt_com->close();
             .then(response => response.json())
             .then(data => {
                 if (data && typeof data.csrf_token === 'string' && data.csrf_token !== '') {
-                    document.querySelectorAll('input[name="csrf_token"]').forEach(inp => {
-                        inp.value = data.csrf_token;
+                    document.querySelectorAll('#csrf_token, input[name="csrf_token"]').forEach(input => {
+                        input.value = data.csrf_token;
                     });
                 }
 
@@ -454,7 +494,7 @@ $stmt_com->close();
                         });
                         const classeCss = opcao === 'nao_vou' ? 'nao' : opcao;
                         btn.classList.add('ativo-' + classeCss);
-                        btn.innerHTML = '✅ ' + (opcao === 'vou' ? 'Vou' : opcao === 'talvez' ? 'Talvez' : 'Não vou');
+                        btn.innerHTML = '✓ ' + (opcao === 'vou' ? 'Vou' : opcao === 'talvez' ? 'Talvez' : 'Não vou');
                     }
                     if (data.contagens) {
                         const card = btn.closest('.bt-card');
@@ -548,10 +588,15 @@ $stmt_com->close();
             if (!btAcabou && loadWrapper) loadWrapper.style.display = 'block';
             const radar = container.querySelector('.bt-radar');
             if (radar) radar.remove();
+            if (window.TranslateL && typeof window.TranslateL.destroy === 'function') {
+                container.querySelectorAll('[data-id]').forEach(card => window.TranslateL.destroy(card));
+            }
+            if (window._btVoiceCtrl && typeof window._btVoiceCtrl.destroy === 'function') {
+                window._btVoiceCtrl.destroy();
+                window._btVoiceCtrl = null;
+            }
         }
-        if (typeof TranslateL !== 'undefined' && isSwipe) {
-            TranslateL.rebind(container, presetBalanga);
-        }
+        btSincronizarGavetaFiltros();
         if (typeof window.btRecalcularLayout === 'function') window.btRecalcularLayout();
     });
     observerModoTinder.observe(document.body, {
@@ -562,6 +607,7 @@ $stmt_com->close();
     // ============================================================
     // 10. LONG PRESS – MENU DE AÇÕES
     // ============================================================
+    window._modalAberto = false;
     let menuAberto = false;
 
     window.btMostrarMenuAcoes = function(card) {
@@ -570,7 +616,7 @@ $stmt_com->close();
         const isOwner = (criadorId === usuarioId);
 
         if (!eventoId) return;
-        if (menuAberto) return;
+        if (menuAberto || window._modalAberto) return;
         // 🔥 CORREÇÃO: typeof de objeto, não função
         if (window.TranslateL && typeof window.TranslateL.stop === 'function') {
             window.TranslateL.stop(card);
@@ -584,6 +630,9 @@ $stmt_com->close();
 
         const overlay = document.createElement('div');
         overlay.className = 'bt-actions-overlay';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Menu de ações do evento');
         overlay.style.cssText = `
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
@@ -620,8 +669,9 @@ $stmt_com->close();
         document.body.appendChild(overlay);
 
         // 🔥 Desliga o blur dos cards do fundo para performance
-        document.body.classList.add('menu-aberto');
+        document.body.classList.add('menu-aberto', 'modal-aberto');
 
+        window._modalAberto = true;
         menuAberto = true;
 
         // Focus Trap
@@ -634,8 +684,9 @@ $stmt_com->close();
             if (overlayEl && overlayEl.parentNode) overlayEl.remove();
 
             // 🔥 Restaura o blur dos cards
-            document.body.classList.remove('menu-aberto');
+            document.body.classList.remove('menu-aberto', 'modal-aberto');
 
+            window._modalAberto = false;
             menuAberto = false;
             if (card && window.TranslateL) TranslateL.clearLongPress(card);
             document.removeEventListener('keydown', trapFocus);
@@ -694,6 +745,13 @@ $stmt_com->close();
                             })
                             .then(response => response.json())
                             .then(data => {
+                                if (data && typeof data.csrf_token === 'string' && data.csrf_token !== '') {
+                                    const csrfById = document.getElementById('csrf_token');
+                                    if (csrfById) csrfById.value = data.csrf_token;
+                                    document.querySelectorAll('input[name="csrf_token"]').forEach(inp => {
+                                        inp.value = data.csrf_token;
+                                    });
+                                }
                                 if (data.success) {
                                     if (typeof exibirToast === 'function') exibirToast('🗑️ Evento cancelado com sucesso!', 'sucesso');
                                     else alert('Evento cancelado!');
@@ -744,12 +802,29 @@ $stmt_com->close();
 
     document.addEventListener('DOMContentLoaded', function() {
         btCarregarEventos(true);
-        if (window.TranslateL) {
-            TranslateL.init(container, presetBalanga);
+
+        if (window.TranslateLVoiceController && container && document.body.classList.contains('modo-tinder-ativo')) {
+            window._btVoiceCtrl = new TranslateLVoiceController({
+                container: container,
+                preset: presetBalanga,
+                reloadAliases: [
+                    'recarregar', 'atualizar', 'mais', 'mais cards', 'novos cards',
+                    'carregar mais', 'buscar mais', 'recarregar pilha', 'reload',
+                    'dar reload', 'confirmar reload', 'reempilhar', 'encher pilha',
+                    'buscar eventos', 'buscar novos eventos'
+                ],
+                disarmAliases: [
+                    'desativar voz', 'parar navegacao', 'parar navegação',
+                    'parar navegacal', 'parar navegacau',
+                    'desligar microfone', 'fechar microfone'
+                ],
+                inactivityMs: 15000
+            });
+            window._btVoiceCtrl.attach();
         }
     });
 
-    console.log('[BALANGA] Balanga Teras inicializado com sucesso (Fase 2.3 + Acessibilidade Corrigida)!');
+    console.log('[BALANGA] Balanga Teras inicializado com sucesso (Fase 2.3 + VoiceController)!');
 </script>
 
 <?php include 'includes/footer.php'; ?>

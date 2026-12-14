@@ -456,7 +456,7 @@ gap:6px;
    2. PÁGINA INDIVIDUAL DA COMUNIDADE (comunidade.php)
    ================================================== */
 .comunidade-page {
-    max-width: 1000px;
+    max-width: 900px;
     margin: 0 auto;
     padding: 0;
 }
@@ -464,8 +464,9 @@ gap:6px;
 .comunidade-capa {
     position: relative;
     aspect-ratio: 16 / 9;
+    min-height: 0;
     max-width: 75vh;
-    max-width: 75dvh;
+    max-width: 75lvh;
     overflow: hidden;
     border-radius: 8px;
     background: #111;                                               /* fallback */
@@ -2189,12 +2190,14 @@ textarea#descricao{
 }
 
 /* Cada card – sem bordas laterais, apenas superior e inferior, fundo escuro */
-    body:not(.modo-swipe-ativo) .comunidade-page .spotted-card {
+    body:not(.modo-swipe-ativo) .comunidade-page .feed-comunidade .spotted-card {
     background: #272733;                                            /* fallback */
     background: oklch(27.801% 0.02203 284.867);                     /* 🎨 roxo-card específico do comunidades */
     border: none!important;
     border-radius: 8px;
     border-radius: clamp(6px , 1.2vw, 14px);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 600px;
     display: flex;
     justify-content: center;
     padding: 3px;
@@ -2218,14 +2221,25 @@ textarea#descricao{
     display: none;
   }
 
+  body:not(.modo-swipe-ativo) .comunidade-page .feed-comunidade .spotted-card.vibe-light {
+     /*  Fallbacks antigos */
+    background: #f1f1f1;
+    border: 1px solid #fffccf;
+    /*  Visual moderno */
+    background: oklch(from var(--bg-) 0.95 0.04 h);
+    border: 1px solid oklch(from var(--cor-borda-glow) 0.88 0.06 h);
+  }
+
+
 /* Avatar e cabeçalho */
-    body:not(.modo-swipe-ativo) .comunidade-page .spotted-card .user-info-post {
+    body:not(.modo-swipe-ativo) .comunidade-page .feed-comunidade .spotted-card .user-info-post {
     display: flex;
     align-items: center;
     gap: 10px;
+    gap: clamp(8px, 1.5vw, 12px);
     margin-bottom: 6px;
     font-size: 0.8rem;
-    font-size: clamp(0.75rem, 1.3cqi, 1rem);
+    font-size: clamp(0.77rem, 1.3cqi, 1rem);
 
 }
 
@@ -2244,7 +2258,7 @@ textarea#descricao{
     body:not(.modo-swipe-ativo) .comunidade-page .spotted-card .user-mention,
     body:not(.modo-swipe-ativo) .comunidade-page .spotted-card .user-anonimo {
     font-size: 0.85rem;
-    font-size: clamp(0.8rem, 2.23cqi, 1.05rem);
+    font-size: clamp(0.84rem, 2.23cqi, 1.05rem);
     font-weight: 600;
     color: #ffbc00;                                                 /* fallback */
     color: oklch(83.276% 0.17139 82.036);                           /* fallback moderno */
@@ -2253,8 +2267,8 @@ textarea#descricao{
 }
 
     body:not(.modo-swipe-ativo) .comunidade-page .spotted-card .post-time {
-    font-size: 0.75rem;
-    font-size: clamp(0.8rem, 2.25cqi, 1rem);
+    font-size: 0.84rem;
+    font-size: clamp(0.8rem, 2.5cqi, 1rem);
     color: #888;                                                    /* fallback */
     color: oklch(60% 0 0);                                          /* fallback moderno */
     color: var(--texto-muted, oklch(60% 0 0));                      /* 🌅 FAGULHA – Fase 2 */
@@ -2295,9 +2309,9 @@ body:not(.modo-swipe-ativo) .comunidade-page .spotted-card .carrossel-item {
     flex: 0 0 100%;
     scroll-snap-align: start;
     aspect-ratio: auto;
-    min-height: 150px;
-    max-height: 320px;
-    max-height: clamp(120px, 60cqh, 320px);
+    min-height: 120px;
+    max-height: 250px;
+    max-height: clamp(100px, 25cqh, 250px);
     background: #0a0a0a;                                            /* fallback */
     background: var(--bg-page-dark, #0a0a0a);                      /* 🌅 FAGULHA – Fase 2 */
     display: flex;
@@ -2313,7 +2327,7 @@ body:not(.modo-swipe-ativo) .comunidade-page .feed-anexo-item:only-child img {
     aspect-ratio: auto;
     min-height: 180px;
     max-height: 320px;
-    max-height: clamp(220px, 75cqh, 450px);
+    max-height: clamp(180px, 75cqh, 400px);
     object-fit: contain; 
 }
 
@@ -2690,6 +2704,8 @@ body:not(.modo-swipe-ativo) .comunidade-page .spotted-card .reacao-item {
     background: #0a0a0a;                                            /* fallback */
     background: oklch(5% 0 0);                                      /* fallback moderno */
     background: var(--bg-page-dark, oklch(5% 0 0));                 /* 🌅 FAGULHA – Fase 2 */
+    border: 2px solid rgba(255, 255, 255, 0.06);   
+    border: 2px solid var(--borda-sutil, rgba(255, 255, 255, 0.06));                 /* 🌅 FAGULHA – Fase 2 */
     min-height: 100vh;
     min-height: 100dvh;
     height: auto;

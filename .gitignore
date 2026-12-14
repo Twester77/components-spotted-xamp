@@ -9,6 +9,7 @@ vendor/
 lixeira_postagens
 postagens
 planejamento
+docs
 .vercel
 .env*
 !.env.example

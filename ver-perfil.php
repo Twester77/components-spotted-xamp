@@ -83,7 +83,7 @@ $total_seguidores = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as t
         box-shadow: 0 0 8px <?php echo $cor_user; ?>55;
     }
     <?php if ($is_presenca): ?>
-    .avatar-main { box-shadow: 0 0 5px rgba(255, 188, 0, 0.7); }
+    .avatar-main { box-shadow: 0 0 2px rgba(255, 188, 0, 0.7); }
     <?php endif; ?>
 
 </style>
@@ -92,16 +92,15 @@ $total_seguidores = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as t
 
     <input type="hidden" name="csrf_token" id="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
 
-    <!-- HEXÁGONOS (ADS) -->
+    <!-- A decoração ADS fica no perfil, mas o CSS ancora a camada na viewport. -->
     <?php if ($vibe_user === 'vibe-ads'): ?>
-        <div class="hex-bg">
+        <div class="hex-bg perfil-ads-hex-bg" aria-hidden="true" style="--aura-user: <?php echo htmlspecialchars($cor_user, ENT_QUOTES, 'UTF-8'); ?>;">
             <?php
             $total = 30;
             for ($i = 0; $i < $total; $i++):
                 $tipo = ($i % 3 === 0) ? 'dynamic' : 'static';
-                $floatDelay = number_format(mt_rand(0, 80) / 10, 1);
             ?>
-                <div class="hex-item <?php echo $tipo; ?>" style="animation-delay: <?php echo $floatDelay; ?>s; <?php if ($tipo === 'dynamic'): ?> data-index="<?php echo $i; ?>" <?php endif; ?>"></div>
+                <div class="hex-item <?php echo $tipo; ?>"<?php if ($tipo === 'dynamic'): ?> data-index="<?php echo $i; ?>"<?php endif; ?>></div>
             <?php endfor; ?>
         </div>
     <?php endif; ?>
@@ -577,33 +576,36 @@ $total_seguidores = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as t
     // HEXÁGONOS (ADS)
     // ============================================================
     (function() {
-        const container = document.querySelector('.main-perfil-container-publico.vibe-ads');
-        if (!container) return;
-        const hexItems = container.querySelectorAll('.hex-item.dynamic');
+        const hexBackground = document.querySelector('.perfil-ads-hex-bg');
+        if (!hexBackground) return;
+        const hexItems = hexBackground.querySelectorAll('.hex-item.dynamic');
         if (!hexItems.length) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-        const config = { waveInterval: 1600, maxActive: Math.min(12, hexItems.length), minActive: 4, activeHexes: new Set() };
+        const activeCount = Math.min(7, hexItems.length);
+        const waveInterval = 900;
+        let waveStart = 0;
+        let waveTimer;
 
-        function toggleHex(index, state) {
-            const hex = hexItems[index];
-            if (hex) state ? hex.classList.add('active') : hex.classList.remove('active');
+        for (let index = 0; index < activeCount; index++) {
+            hexItems[index].classList.add('active');
         }
 
         function wave() {
-            const toRemove = Math.floor(config.activeHexes.size * 0.6);
-            Array.from(config.activeHexes).slice(0, toRemove).forEach(idx => {
-                toggleHex(idx, false); config.activeHexes.delete(idx);
-            });
-            const available = [];
-            for (let i = 0; i < hexItems.length; i++) if (!config.activeHexes.has(i)) available.push(i);
-            const shuffled = available.sort(() => Math.random() - 0.5);
-            const targetCount = Math.floor(Math.random() * (config.maxActive - config.minActive + 1)) + config.minActive;
-            shuffled.slice(0, Math.min(targetCount, shuffled.length)).forEach(idx => {
-                toggleHex(idx, true); config.activeHexes.add(idx);
-            });
-            setTimeout(wave, config.waveInterval + (Math.random() * 800) - 400);
+            if (document.hidden) return;
+
+            hexItems[waveStart].classList.remove('active');
+            hexItems[(waveStart + activeCount) % hexItems.length].classList.add('active');
+            waveStart = (waveStart + 1) % hexItems.length;
+            waveTimer = window.setTimeout(wave, waveInterval);
         }
-        setTimeout(wave, 500);
+
+        document.addEventListener('visibilitychange', () => {
+            window.clearTimeout(waveTimer);
+            if (!document.hidden) wave();
+        });
+
+        wave();
     })();
 
     // ============================================================
