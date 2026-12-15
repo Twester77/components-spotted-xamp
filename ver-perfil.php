@@ -15,15 +15,32 @@ if (empty($_SESSION['csrf_token'])) {
 
 // 🚨 CURTO-CIRCUITO DE SEGURANÇA MÁXIMA
 if (!isset($_GET['user'])) {
+    // IDE Copilot — 2026-12-14: mantém apenas feedback escalar e codificado ao redirecionar o perfil público.
+    $parametros_feedback = [];
+    foreach (['sucesso', 'erro'] as $chave_feedback) {
+        if (isset($_GET[$chave_feedback]) && is_string($_GET[$chave_feedback])) {
+            $parametros_feedback[$chave_feedback] = $_GET[$chave_feedback];
+        }
+    }
+    $query_feedback = $parametros_feedback
+        ? '&' . http_build_query($parametros_feedback, '', '&', PHP_QUERY_RFC3986)
+        : '';
+
     if (isset($_SESSION['usuario_id'])) {
-        $meu_id_fallback = $_SESSION['usuario_id'];
+        $meu_id_fallback = (int)$_SESSION['usuario_id'];
         $busca_nome = mysqli_query($conn, "SELECT username FROM usuarios WHERE id = '$meu_id_fallback'");
         if ($busca_nome && $dados_nome = mysqli_fetch_assoc($busca_nome)) {
-            header("Location: ver-perfil.php?user=" . $dados_nome['username']);
+            $destino_perfil = http_build_query(
+                array_merge(['user' => (string)$dados_nome['username']], $parametros_feedback),
+                '',
+                '&',
+                PHP_QUERY_RFC3986
+            );
+            header("Location: ver-perfil.php?" . $destino_perfil);
             exit();
         }
     }
-    header("Location: feed.php");
+    header("Location: feed.php" . ($query_feedback !== '' ? '?' . substr($query_feedback, 1) : ''));
     exit();
 }
 

@@ -1359,11 +1359,39 @@ function inicializarPreferenciasAPartirDoDOM() {
 
 // ==================== NOTIFICAÇÕES E ALERTAS ====================
 // ==================== TOAST SIMPLES (sem redirecionamento) ====================
+// IDE Copilot — 2026-12-14: centraliza anúncios acessíveis dos feedbacks sem modificar seus estilos visuais.
+const liveAnnouncementTimers = new WeakMap();
+function anunciarLiveGlobal(mensagem, tipo = 'info') {
+    const idRegiao = tipo === 'erro' || tipo === 'error'
+        ? 'notificacao-alerta-global'
+        : 'notificacao-status-global';
+    const regiao = document.getElementById(idRegiao);
+    if (!regiao) return;
+
+    const textoLimpo = String(mensagem == null ? '' : mensagem)
+        .replace(/[\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{1F000}-\u{1FAFF}\u{FE0E}\u{FE0F}\u{200D}\u{20E3}]/gu, ' ')
+        .replace(/[•·▪▫◆◇★☆✓✔✗✘]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    if (!textoLimpo) return;
+
+    const timerAnterior = liveAnnouncementTimers.get(regiao);
+    if (timerAnterior) window.clearTimeout(timerAnterior);
+    regiao.textContent = '';
+
+    const timer = window.setTimeout(() => {
+        if (document.body.contains(regiao)) regiao.textContent = textoLimpo;
+        liveAnnouncementTimers.delete(regiao);
+    }, 30);
+    liveAnnouncementTimers.set(regiao, timer);
+}
+
 // 🐚 IARA – 2026-09-24 (auditoria v5.0)
 //    - Trocado innerHTML por textContent (defesa contra XSS).
 //      A mensagem pode vir de notificação de outro usuário ou de
 //      resposta do servidor — nunca deve ser interpretada como HTML.
 window.exibirToast = function (mensagem, tipo = 'info') {
+    anunciarLiveGlobal(mensagem, tipo);
     // 🐚 CORRENTE – 2026-10-10 (Sprint 2, Bloco 3.5): a função aceitava só 1
     //    parâmetro, mas era chamada em toda a base como exibirToast(msg, 'sucesso')
     //    ou exibirToast(msg, 'erro'). O 2º parâmetro era ignorado, então TODO
@@ -1580,6 +1608,9 @@ window.limparBadge = function () {
 };
 
 // ==================== NOTIFICAÇÕES E ALERTAS (COM BADGE + PWA) ====================
+// IDE Copilot — 2026-12-14: ignora a primeira leitura e limita anúncios de polling a um por minuto.
+let alertasPollingAnterior = null;
+let ultimoAnuncioAlertasPolling = 0;
 window.atualizarContadorAlertas = function () {
     if (document.hidden) return;
 
@@ -1588,15 +1619,42 @@ window.atualizarContadorAlertas = function () {
         .then(data => {
             const badge = document.getElementById('badge-alertas');
             if (!badge || data.total === undefined) return;
+            const totalAlertas = Number(data.total);
+            if (!Number.isFinite(totalAlertas) || totalAlertas < 0) return;
+            const totalNaoLidas = Math.floor(totalAlertas);
 
             // Atualiza o badge visual (sempre)
-            window.atualizarBadgingPWA(data.total);
-            badge.innerText = data.total;
-            badge.style.display = data.total > 0 ? 'flex' : 'none';
+            window.atualizarBadgingPWA(totalNaoLidas);
+            badge.innerText = String(totalNaoLidas);
+            badge.style.display = totalNaoLidas > 0 ? 'flex' : 'none';
+
+            const triggerNotificacoes = document.querySelector('.notificacao-trigger');
+            if (triggerNotificacoes) {
+                const ariaLabel = totalNaoLidas === 0
+                    ? 'Notificações, nenhuma não lida'
+                    : (totalNaoLidas === 1
+                        ? 'Notificações, 1 não lida'
+                        : `Notificações, ${totalNaoLidas} não lidas`);
+                triggerNotificacoes.setAttribute('aria-label', ariaLabel);
+            }
+
+            const agora = Date.now();
+            if (
+                alertasPollingAnterior !== null
+                && totalNaoLidas > alertasPollingAnterior
+                && agora - ultimoAnuncioAlertasPolling >= 60000
+            ) {
+                const mensagemNovaNotificacao = totalNaoLidas === 1
+                    ? 'Você tem 1 nova notificação'
+                    : `Você tem ${totalNaoLidas} notificações não lidas`;
+                anunciarLiveGlobal(mensagemNovaNotificacao, 'info');
+                ultimoAnuncioAlertasPolling = agora;
+            }
+            alertasPollingAnterior = totalNaoLidas;
 
             // Verifica se há notificação nova
             let ultimoAviso = parseInt(sessionStorage.getItem('fenda_ultimo_aviso')) || 0;
-            if (data.total > ultimoAviso && data.ultima) {
+            if (totalNaoLidas > ultimoAviso && data.ultima) {
 
                 // 🔥 IARA – 2026-09-25
                 // Se o usuário está VENDO o post da notificação, não dispara
@@ -1606,7 +1664,7 @@ window.atualizarContadorAlertas = function () {
 
                 if (postVendo > 0 && notifPostId > 0 && postVendo === notifPostId) {
                     console.log('[RADAR] Silenciando notificação do post sendo visto:', notifPostId);
-                    sessionStorage.setItem('fenda_ultimo_aviso', data.total);
+                    sessionStorage.setItem('fenda_ultimo_aviso', totalNaoLidas);
                     return;
                 }
 
@@ -1660,7 +1718,7 @@ window.atualizarContadorAlertas = function () {
                 }
             }
 
-            sessionStorage.setItem('fenda_ultimo_aviso', data.total);
+            sessionStorage.setItem('fenda_ultimo_aviso', totalNaoLidas);
         })
         .catch(err => console.warn("[RADAR] Erro:", err));
 };
@@ -4327,6 +4385,7 @@ document.addEventListener('click', function (e) {
 
 // ==================== BALÃO DE FEEDBACK GLOBAL ====================
 window.exibirBalaoFenda = function (mensagem, tipo, elementoRef, duracao = 2500) {
+    anunciarLiveGlobal(mensagem, tipo);
     // Remove balão antigo (evita empilhamento)
     const balaoAntigo = document.querySelector('.balao-fenda');
     if (balaoAntigo) balaoAntigo.remove();
@@ -4854,6 +4913,7 @@ window.deslogarUsuario = async function () {
 // Centralizado aqui para ser acessível por qualquer script, incluindo o Drawer.
 window.exibirBalao = function (mensagem, tipo, elementoRef, duracao = 2500) {
     try {
+        anunciarLiveGlobal(mensagem, tipo);
         const balaoAntigo = document.querySelector('.balao-fenda');
         if (balaoAntigo) balaoAntigo.remove();
 

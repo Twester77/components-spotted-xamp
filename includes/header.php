@@ -193,23 +193,29 @@ $classes_finais = trim($ativar_modo_app ? "$classe_pref $classe_tema $classe_est
 
                     <!-- 🔥 ECO-04: Sino de Notificações acessível por teclado e leitor de tela -->
                     <div class="notificacao-wrapper">
+                        <?php
+                        $total_n = 0;
+                        if (isset($conn)) {
+                            $stmt_count_header = $conn->prepare("SELECT COUNT(*) as total FROM notificacoes WHERE usuario_id = ? AND lida = 0");
+                            $stmt_count_header->bind_param("i", $u_id);
+                            $stmt_count_header->execute();
+                            $res_header_notif = $stmt_count_header->get_result()->fetch_assoc();
+                            $total_n = (int)($res_header_notif['total'] ?? 0);
+                        }
+
+                        // IDE Copilot — 2026-12-14: informa a contagem inicial de não lidas ao leitor de tela.
+                        $aria_notificacoes = $total_n === 0
+                            ? 'Notificações, nenhuma não lida'
+                            : ($total_n === 1
+                                ? 'Notificações, 1 não lida'
+                                : "Notificações, {$total_n} não lidas");
+                        ?>
                         <button type="button" class="notificacao-trigger" 
                                 onclick="toggleJanelaNotificacoes()" 
-                                aria-label="Suas Notificações" 
+                                aria-label="<?php echo htmlspecialchars($aria_notificacoes, ENT_QUOTES, 'UTF-8'); ?>"
                                 aria-expanded="false" 
                                 aria-controls="dropdown-notificacoes">
                             <i class="fa-solid fa-bell" aria-hidden="true"></i>
-
-                            <?php
-                            $total_n = 0;
-                            if (isset($conn)) {
-                                $stmt_count_header = $conn->prepare("SELECT COUNT(*) as total FROM notificacoes WHERE usuario_id = ? AND lida = 0");
-                                $stmt_count_header->bind_param("i", $u_id);
-                                $stmt_count_header->execute();
-                                $res_header_notif = $stmt_count_header->get_result()->fetch_assoc();
-                                $total_n = $res_header_notif['total'] ?? 0;
-                            }
-                            ?>
 
                             <span id="badge-alertas" class="badge-alertas" style="<?php echo ($total_n > 0) ? '' : 'display:none;'; ?>">
                                 <?php echo $total_n; ?>
@@ -305,7 +311,11 @@ $classes_finais = trim($ativar_modo_app ? "$classe_pref $classe_tema $classe_est
                     toastGlobal.style.opacity = '0';
                     setTimeout(() => toastGlobal.remove(), 500);
                 }
-                window.history.replaceState({}, document.title, window.location.pathname + window.location.search.replace(/[?&](erro|sucesso)=[^&*]/g, ''));
+                // IDE Copilot — 2026-12-14: remove apenas parâmetros de feedback, preservando query restante e hash.
+                const url = new URL(window.location.href);
+                url.searchParams.delete('erro');
+                url.searchParams.delete('sucesso');
+                window.history.replaceState({}, '', url.pathname + url.search + url.hash);
             }, 4000);
         </script>
     <?php endif; ?>

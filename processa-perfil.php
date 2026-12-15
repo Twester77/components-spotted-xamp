@@ -6,12 +6,68 @@ include_once __DIR__ . '/fenda_debug.php';
 
 fenda_log('🔵 INÍCIO processa-perfil.php');
 
-$url_origem = isset($_SERVER['HTTP_REFERER']) ? strtok($_SERVER['HTTP_REFERER'], '?') : 'perfil.php';
+// IDE Copilot — 2026-12-14: limita redirects ao caminho PHP local e preserva somente contexto público permitido.
+$url_origem = 'feed.php';
+$parametros_origem = [];
+$referer = $_SERVER['HTTP_REFERER'] ?? '';
+$referer_partes = is_string($referer) && $referer !== '' ? parse_url($referer) : false;
+$host_header = $_SERVER['HTTP_HOST'] ?? '';
+$host_partes = is_string($host_header) && $host_header !== '' ? parse_url('//' . $host_header) : false;
+
+if (is_array($referer_partes) && is_array($host_partes)) {
+    $esquema_referer = strtolower($referer_partes['scheme'] ?? '');
+    $host_referer = strtolower($referer_partes['host'] ?? '');
+    $host_atual = strtolower($host_partes['host'] ?? '');
+    $esquema_valido = $esquema_referer === '' || in_array($esquema_referer, ['http', 'https'], true);
+    $host_valido = $host_referer === '' || ($host_atual !== '' && $host_referer === $host_atual);
+    $porta_valida = !isset($referer_partes['port'])
+        || !isset($host_partes['port'])
+        || (int)$referer_partes['port'] === (int)$host_partes['port'];
+    $caminho_referer = $referer_partes['path'] ?? '';
+
+    if (
+        $esquema_valido
+        && $host_valido
+        && $porta_valida
+        && is_string($caminho_referer)
+        && $caminho_referer !== ''
+    ) {
+        $pagina_origem = basename($caminho_referer);
+        if (preg_match('/^[a-zA-Z0-9_-]+\.php$/D', $pagina_origem) && is_file(__DIR__ . DIRECTORY_SEPARATOR . $pagina_origem)) {
+            $url_origem = $pagina_origem;
+            $query_referer = [];
+            parse_str($referer_partes['query'] ?? '', $query_referer);
+            foreach (['user', 'modo'] as $chave_permitida) {
+                if (
+                    isset($query_referer[$chave_permitida])
+                    && is_string($query_referer[$chave_permitida])
+                    && strlen($query_referer[$chave_permitida]) <= 200
+                ) {
+                    $parametros_origem[$chave_permitida] = $query_referer[$chave_permitida];
+                }
+            }
+        }
+    }
+}
+
+$redirecionar = static function ($chave_status = null, $valor_status = null) use ($url_origem, $parametros_origem) {
+    $parametros = $parametros_origem;
+    unset($parametros['sucesso'], $parametros['erro']);
+    if (in_array($chave_status, ['sucesso', 'erro'], true) && is_string($valor_status)) {
+        $parametros[$chave_status] = $valor_status;
+    }
+
+    $destino = $url_origem;
+    if ($parametros) {
+        $destino .= '?' . http_build_query($parametros, '', '&', PHP_QUERY_RFC3986);
+    }
+    header('Location: ' . $destino);
+    exit();
+};
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     fenda_log('🔴 REDIRECIONANDO para ' . $url_origem . ' (método não POST)');
-    header("Location: $url_origem");
-    exit();
+    $redirecionar();
 }
 
 if (!isset($_SESSION['usuario_id'])) {
@@ -20,6 +76,7 @@ if (!isset($_SESSION['usuario_id'])) {
     exit();
 }
 
+// IDE Copilot — 2026-12-14: o alvo das consultas e do UPDATE vem exclusivamente da sessão, nunca do GET/POST.
 $usuario_id = $_SESSION['usuario_id'];
 fenda_log('🔵 Usuário ID ' . $usuario_id . ' processando perfil');
 
@@ -30,15 +87,13 @@ $novo_username = strip_tags($_POST['username'] ?? '');
 
 if (preg_match('/\s/', $novo_username)) {
     fenda_log('🔴 REDIRECIONANDO para ' . $url_origem . '?erro=username_espaco');
-    header("Location: " . $url_origem . "?erro=username_espaco");
-    exit();
+    $redirecionar('erro', 'username_espaco');
 }
 
 $novo_username = strtolower(preg_replace('/[^a-zA-Z0-9\._]/', '', $novo_username));
 if (empty($novo_username) || strlen($novo_username) < 5) {
     fenda_log('🔴 REDIRECIONANDO para ' . $url_origem . '?erro=username_curto');
-    header("Location: " . $url_origem . "?erro=username_curto");
-    exit();
+    $redirecionar('erro', 'username_curto');
 }
 
 $sql_check = "SELECT id FROM usuarios WHERE username = ? AND id != ?";
@@ -50,8 +105,7 @@ if ($stmt_check) {
     if (mysqli_stmt_num_rows($stmt_check) > 0) {
         mysqli_stmt_close($stmt_check);
         fenda_log('🔴 REDIRECIONANDO para ' . $url_origem . '?erro=username_duplicado');
-        header("Location: " . $url_origem . "?erro=username_duplicado");
-        exit();
+        $redirecionar('erro', 'username_duplicado');
     }
     mysqli_stmt_close($stmt_check);
 }
@@ -193,8 +247,7 @@ try {
 
     $_SESSION['usuario_nome'] = $novo_nome;
     fenda_log('🟢 Perfil atualizado com sucesso para usuário ' . $usuario_id);
-    header("Location: " . $url_origem . "?sucesso=1");
-    exit();
+    $redirecionar('sucesso', '1');
 
 } catch (Exception $e) {
     fenda_log('🔴 ERRO no UPDATE: ' . $e->getMessage());
@@ -202,6 +255,5 @@ try {
         deleteFromB2($caminho, $usuario_id);
         fenda_log('🔴 [ROLLBACK] Arquivo removido do B2: ' . $caminho);
     }
-    header("Location: " . $url_origem . "?erro=update_falhou");
-    exit();
+    $redirecionar('erro', 'update_falhou');
 }

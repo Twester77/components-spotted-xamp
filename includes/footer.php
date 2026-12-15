@@ -73,6 +73,8 @@ if (!in_array($pagina_atual, $paginas_comunidade)) {
 ?>
 
 <div id="notificacao-status-global" class="sr-only" aria-live="polite" role="status" aria-atomic="true"></div>
+<!-- IDE Copilot — 2026-12-14: live region assertiva global para anunciar erros sem alterar a apresentação visual. -->
+<div id="notificacao-alerta-global" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
 
 <?php if (isset($_SESSION['usuario_id'])): ?>
     <button type="button" class="fab-postar" onclick="abrirModalPost()" title="Sussurrar para a Fenda" aria-label="Sussurrar para a Fenda (Criar nova publicação)">

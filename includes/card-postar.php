@@ -202,7 +202,34 @@ $modo_atributo = $modo_inline ? 'inline' : 'modal';
         // ============================================================
         // 🔥 FUNÇÃO DO BALÃO DE FALA (contextual)
         // ============================================================
+        const liveAnnouncementTimers = new WeakMap();
         function exibirBalao(mensagem, tipo, elementoRef, duracao = 2500) {
+            // IDE Copilot — 2026-12-14: reutiliza o anúncio global quando disponível; mantém fallback acessível isolado.
+            if (typeof window.exibirBalao === 'function') {
+                window.exibirBalao(mensagem, tipo, elementoRef, duracao);
+                return;
+            }
+
+            const regiaoId = tipo === 'erro' || tipo === 'error'
+                ? 'notificacao-alerta-global'
+                : 'notificacao-status-global';
+            const regiao = document.getElementById(regiaoId);
+            if (regiao) {
+                const textoLimpo = String(mensagem == null ? '' : mensagem)
+                    .replace(/[\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{1F000}-\u{1FAFF}\u{FE0E}\u{FE0F}\u{200D}\u{20E3}]/gu, ' ')
+                    .replace(/[•·▪▫◆◇★☆✓✔✗✘]/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                const timerAnterior = liveAnnouncementTimers.get(regiao);
+                if (timerAnterior) window.clearTimeout(timerAnterior);
+                regiao.textContent = '';
+                const timer = window.setTimeout(() => {
+                    if (document.body.contains(regiao)) regiao.textContent = textoLimpo;
+                    liveAnnouncementTimers.delete(regiao);
+                }, 30);
+                liveAnnouncementTimers.set(regiao, timer);
+            }
+
             const balaoAntigo = document.querySelector('.balao-fenda');
             if (balaoAntigo) balaoAntigo.remove();
 
