@@ -161,6 +161,7 @@ window.abrirToolbar = function () {
 
     _toolbarKeyHandler = (e) => {
         if (_ignorarEventoTecladoGlobal(e)) return;
+        if (window.isDrawerComentariosOcupandoTela?.()) return;
         if (e.key === 'Escape' && !e.defaultPrevented) {
             e.preventDefault();
             e.stopPropagation();
@@ -344,14 +345,14 @@ function _ativarTravaPerfilDrawer(drawer) {
         _removerTravaPerfilDrawer();
     }
 
-    const haModalSuperiorAberto = () => {
+   const haModalSuperiorAberto = () => {
         const dialogConfirm = document.getElementById('dialog-confirmacao');
         const lightboxManual = document.getElementById('modal-lightbox-fenda');
         const lightboxUniversal = document.getElementById('lightbox-modal');
         return Boolean(
-            (dialogConfirm && dialogConfirm.open) ||
-            lightboxManual ||
-            (lightboxUniversal && lightboxUniversal.style.display !== 'none')
+            _isElementoVisivelMain(dialogConfirm) ||
+            _isElementoVisivelMain(lightboxManual) ||
+            _isElementoVisivelMain(lightboxUniversal)
         );
     };
 
@@ -542,10 +543,10 @@ function _ativarTravaSidebar(sidebar) {
         const modalSair = document.getElementById('modal-sair-fenda');
         return Boolean(
             (perfilDrawer && perfilDrawer.classList.contains('ativa')) ||
-            (dialogConfirm && dialogConfirm.open) ||
-            lightboxManual ||
-            (lightboxUniversal && lightboxUniversal.style.display !== 'none') ||
-            (modalSair && modalSair.style.display !== 'none')
+            _isElementoVisivelMain(dialogConfirm) ||
+            _isElementoVisivelMain(lightboxManual) ||
+            _isElementoVisivelMain(lightboxUniversal) ||
+            _isElementoVisivelMain(modalSair)
         );
     };
 
@@ -679,6 +680,14 @@ window.fecharSidebarFenda = function ({ restaurarFoco = true } = {}) {
 
 let _filtrosKeyHandler = null;
 
+function _isElementoVisivelMain(el) {
+    if (!el || el.hidden || el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    if (el instanceof HTMLDialogElement) return Boolean(el.open);
+    return el.getClientRects().length > 0;
+}
+
 function _haCamadaSuperiorAosFiltros() {
     const sidebar = document.getElementById('sidebar-fenda');
     const perfilDrawer = document.getElementById('perfil-drawer');
@@ -692,12 +701,13 @@ function _haCamadaSuperiorAosFiltros() {
     return Boolean(
         (sidebar && sidebar.classList.contains('ativa')) ||
         (perfilDrawer && perfilDrawer.classList.contains('ativa')) ||
+        window.isDrawerComentariosOcupandoTela?.() ||
         (nexus && nexus.classList.contains('aberto')) ||
-        (dialogConfirm && dialogConfirm.open) ||
-        lightboxManual ||
-        (lightboxUniversal && lightboxUniversal.style.display !== 'none') ||
-        (modalSair && modalSair.style.display === 'flex') ||
-        (modalPostar && modalPostar.style.display === 'flex')
+        _isElementoVisivelMain(dialogConfirm) ||
+        _isElementoVisivelMain(lightboxManual) ||
+        _isElementoVisivelMain(lightboxUniversal) ||
+        _isElementoVisivelMain(modalSair) ||
+        _isElementoVisivelMain(modalPostar)
     );
 }
 
@@ -824,10 +834,10 @@ function _haModalSuperiorAoPost() {
     const lightboxUniversal = document.getElementById('lightbox-modal');
     const dialogConfirm = document.getElementById('dialog-confirmacao');
     return Boolean(
-        giphy ||
-        lightboxManual ||
-        (lightboxUniversal && lightboxUniversal.style.display !== 'none') ||
-        (dialogConfirm && dialogConfirm.open)
+        _isElementoVisivelMain(giphy) ||
+        _isElementoVisivelMain(lightboxManual) ||
+        _isElementoVisivelMain(lightboxUniversal) ||
+        _isElementoVisivelMain(dialogConfirm)
     );
 }
 
@@ -2707,6 +2717,7 @@ function toggleNexus() {
 
     _nexusKeyHandler = (e) => {
         if (_ignorarEventoTecladoGlobal(e)) return;
+        if (window.isDrawerComentariosOcupandoTela?.()) return;
         if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();

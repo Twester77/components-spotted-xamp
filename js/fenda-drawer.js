@@ -9,18 +9,143 @@
 //      do translateL por cima da gaveta; cede prioridade a camadas superiores
 //      (dialog-confirmacao, lightboxes, menu ⋯ e modal Giphy) e devolve o foco
 //      ao gatilho original (_drawerTriggerElement) ao fechar.
+// ✨ DJÊ – 2026-12-16 (isolamento TalkBack + blindagem 350ms + restauração de scroll):
+//    - Aplica inert + aria-hidden="true" nos irmãos de fundo do document.body
+//      enquanto #drawer-cmt-panel está aberto, restaurando o estado original ao fechar.
+//    - Controla _drawerFechamentoTimer, _drawerInstanciaId e remoção explícita de
+//      painéis anteriores para evitar corrida ou nós órfãos em reabertura rápida.
+//    - Preserva o estado anterior de body.style.overflow / modal-aberto e expõe
+//      isDrawerComentariosOcupandoTela() para coordenar Escape com fenda-main.js.
 
 let _drawerTecladoHandler = null;
 let _drawerTriggerElement = null;
 let _removerTravaDrawerComentarios = null;
+let _drawerFechamentoTimer = null;
+let _drawerInstanciaId = 0;
+
+let _drawerTravouScroll = false;
+let _drawerOverflowAnterior = null;
+let _drawerTinhaModalAberto = false;
+
+const _estadoInertFundoDrawer = new WeakMap();
+const _estadoAriaHiddenFundoDrawer = new WeakMap();
+
+const _IDS_PRESERVADOS_DRAWER = new Set([
+    'drawer-cmt-panel',
+    'drawer-cmt-backdrop',
+    'notificacao-status-global',
+    'notificacao-alerta-global',
+    'dialog-confirmacao',
+    'lightbox-modal',
+    'modal-lightbox-fenda',
+    'modal-giphy-fenda',
+    'modal-giphy',
+    'giphy-modal',
+    'toast-fenda-global'
+]);
+
+const _CLASSES_PRESERVADAS_DRAWER = [
+    'comentario-ellipsis-menu',
+    'balao-fenda',
+    'notificacao-popup',
+    'ellipsis-overlay',
+    'toast-fenda'
+];
+
+function _isElementoVisivelDrawer(el) {
+    if (!el || el.hidden || el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    if (el instanceof HTMLDialogElement) return Boolean(el.open);
+    return el.getClientRects().length > 0;
+}
+
+window.isDrawerComentariosOcupandoTela = function() {
+    const panel = document.getElementById('drawer-cmt-panel');
+    if (!panel) return false;
+    return panel.classList.contains('ativo') || panel.dataset.fechando === 'true';
+};
+
+function _haOutraCamadaModalAbertaDrawer() {
+    const dialogConfirm = document.getElementById('dialog-confirmacao');
+    if (dialogConfirm && dialogConfirm.open) return true;
+
+    const idsModais = [
+        'lightbox-modal',
+        'modal-lightbox-fenda',
+        'modal-giphy-fenda',
+        'modal-giphy',
+        'giphy-modal',
+        'modal-postar-fenda',
+        'modal-sair-fenda'
+    ];
+    if (idsModais.some((id) => _isElementoVisivelDrawer(document.getElementById(id)))) {
+        return true;
+    }
+
+    const sidebar = document.getElementById('sidebar-fenda');
+    const perfilDrawer = document.getElementById('perfil-drawer');
+    return Boolean(
+        (sidebar && sidebar.classList.contains('ativa') && _isElementoVisivelDrawer(sidebar)) ||
+        (perfilDrawer && perfilDrawer.classList.contains('ativa') && _isElementoVisivelDrawer(perfilDrawer))
+    );
+}
+
+function _restaurarScrollBodyDrawer() {
+    if (!_drawerTravouScroll) return;
+
+    if (!_haOutraCamadaModalAbertaDrawer()) {
+        document.body.style.overflow = _drawerOverflowAnterior ?? '';
+        if (!_drawerTinhaModalAberto) {
+            document.body.classList.remove('modal-aberto');
+        }
+    }
+
+    _drawerTravouScroll = false;
+    _drawerOverflowAnterior = null;
+    _drawerTinhaModalAberto = false;
+}
+
+function _devePreservarNoFundoDrawer(el) {
+    if (!el || el.nodeType !== 1) return true;
+    if (el.id && _IDS_PRESERVADOS_DRAWER.has(el.id)) return true;
+    return _CLASSES_PRESERVADAS_DRAWER.some((cls) => el.classList.contains(cls));
+}
+
+function _setFundoDrawerInerte(ativo) {
+    Array.from(document.body.children).forEach((el) => {
+        if (_devePreservarNoFundoDrawer(el)) return;
+
+        if (ativo) {
+            if (!_estadoInertFundoDrawer.has(el)) {
+                _estadoInertFundoDrawer.set(el, Boolean(el.inert));
+            }
+            if (!_estadoAriaHiddenFundoDrawer.has(el)) {
+                _estadoAriaHiddenFundoDrawer.set(el, el.getAttribute('aria-hidden'));
+            }
+            el.inert = true;
+            el.setAttribute('aria-hidden', 'true');
+        } else {
+            if (_estadoInertFundoDrawer.has(el)) {
+                el.inert = _estadoInertFundoDrawer.get(el);
+                _estadoInertFundoDrawer.delete(el);
+            }
+            if (_estadoAriaHiddenFundoDrawer.has(el)) {
+                const ariaAnterior = _estadoAriaHiddenFundoDrawer.get(el);
+                if (ariaAnterior === null) {
+                    el.removeAttribute('aria-hidden');
+                } else {
+                    el.setAttribute('aria-hidden', ariaAnterior);
+                }
+                _estadoAriaHiddenFundoDrawer.delete(el);
+            }
+        }
+    });
+}
 
 function _obterFocaveisDrawerComentarios(panel) {
     const seletor = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    return Array.from(panel.querySelectorAll(seletor)).filter((el) => {
-        if (el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
-        const style = window.getComputedStyle(el);
-        return style.display !== 'none' && style.visibility !== 'hidden';
-    });
+    return Array.from(panel.querySelectorAll(seletor)).filter((el) => _isElementoVisivelDrawer(el));
 }
 
 function _ativarTravaDrawerComentarios(panel) {
@@ -33,13 +158,13 @@ function _ativarTravaDrawerComentarios(panel) {
         const lightboxManual = document.getElementById('modal-lightbox-fenda');
         const lightboxUniversal = document.getElementById('lightbox-modal');
         const menuComentario = document.querySelector('.comentario-ellipsis-menu');
-        const giphyModal = document.querySelector('#modal-giphy.ativo, #giphy-modal.ativo, #modal-giphy[style*="flex"], #modal-giphy[style*="block"], #giphy-modal[style*="flex"], #giphy-modal[style*="block"]');
+        const giphyModal = document.querySelector('#modal-giphy-fenda, #modal-giphy, #giphy-modal');
         return Boolean(
-            (dialogConfirm && dialogConfirm.open) ||
-            lightboxManual ||
-            (lightboxUniversal && lightboxUniversal.style.display !== 'none') ||
-            menuComentario ||
-            giphyModal
+            _isElementoVisivelDrawer(dialogConfirm) ||
+            _isElementoVisivelDrawer(lightboxManual) ||
+            _isElementoVisivelDrawer(lightboxUniversal) ||
+            _isElementoVisivelDrawer(menuComentario) ||
+            _isElementoVisivelDrawer(giphyModal)
         );
     };
 
@@ -97,19 +222,32 @@ function _ativarTravaDrawerComentarios(panel) {
 
 window.abrirDrawerComentarios = function(postId) {
     if (!postId) return;
-    _drawerTriggerElement = document.activeElement; // 🔥 ECO-03: Salva o gatilho para devolver o foco
+
+    const instanciaAtual = ++_drawerInstanciaId;
+    if (_drawerFechamentoTimer) {
+        clearTimeout(_drawerFechamentoTimer);
+        _drawerFechamentoTimer = null;
+    }
+
+    const panelEmFechamento = document.getElementById('drawer-cmt-panel');
+    if (!panelEmFechamento || panelEmFechamento.dataset.fechando !== 'true') {
+        _drawerTriggerElement = document.activeElement; // 🔥 ECO-03: Salva o gatilho para devolver o foco
+    }
 
     if (typeof window.HeaderManager?.limpar === 'function') {
         window.HeaderManager.limpar();
     }
-    
+
+    if (!_drawerTravouScroll) {
+        _drawerOverflowAnterior = document.body.style.overflow;
+        _drawerTinhaModalAberto = document.body.classList.contains('modal-aberto');
+        _drawerTravouScroll = true;
+    }
     document.body.style.overflow = 'hidden';
     document.body.classList.add('modal-aberto');
 
-    const backdropAntigo = document.getElementById('drawer-cmt-backdrop');
-    const panelAntigo = document.getElementById('drawer-cmt-panel');
-    if (backdropAntigo) backdropAntigo.remove();
-    if (panelAntigo) panelAntigo.remove();
+    // Garante remoção explícita de qualquer instância anterior/em fechamento para evitar nós órfãos
+    document.querySelectorAll('#drawer-cmt-backdrop, #drawer-cmt-panel').forEach((el) => el.remove());
 
     if (_drawerTecladoHandler && window.visualViewport) {
         window.visualViewport.removeEventListener('resize', _drawerTecladoHandler);
@@ -120,12 +258,14 @@ window.abrirDrawerComentarios = function(postId) {
     const backdrop = document.createElement('div');
     backdrop.id = 'drawer-cmt-backdrop';
     backdrop.className = 'drawer-cmt-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
     backdrop.onclick = window.fecharDrawerComentarios;
     document.body.appendChild(backdrop);
 
     const panel = document.createElement('div');
     panel.id = 'drawer-cmt-panel';
     panel.className = 'drawer-cmt-panel';
+    panel.dataset.instancia = String(instanciaAtual);
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-label', 'Comentários');
@@ -215,11 +355,13 @@ window.abrirDrawerComentarios = function(postId) {
     }
 
     requestAnimationFrame(() => {
+        if (instanciaAtual !== _drawerInstanciaId || !document.body.contains(panel)) return;
         backdrop.classList.add('ativo');
         panel.classList.add('ativo');
-        _ativarTravaDrawerComentarios(panel);
         const btnFechar = panel.querySelector('.drawer-cmt-close');
         if (btnFechar) btnFechar.focus();
+        _setFundoDrawerInerte(true);
+        _ativarTravaDrawerComentarios(panel);
     });
 
     fetch(`comentarios-drawer.php?id=${postId}&_=${Date.now()}`)
@@ -230,6 +372,7 @@ window.abrirDrawerComentarios = function(postId) {
             return res.text();
         })
         .then(html => {
+            if (instanciaAtual !== _drawerInstanciaId || !document.body.contains(panel)) return;
             const contentArea = document.getElementById('drawer-cmt-content');
             if (!contentArea) return;
             
@@ -261,6 +404,7 @@ window.abrirDrawerComentarios = function(postId) {
             }
         })
         .catch(err => {
+            if (instanciaAtual !== _drawerInstanciaId || !document.body.contains(panel)) return;
             console.error('[DRAWER] Erro no fetch:', err);
             const contentArea = document.getElementById('drawer-cmt-content');
             if (contentArea) {
@@ -279,6 +423,10 @@ window.fecharDrawerComentarios = function() {
     const backdrop = document.getElementById('drawer-cmt-backdrop');
     const panel = document.getElementById('drawer-cmt-panel');
 
+    if (panel && panel.dataset.fechando === 'true') {
+        return;
+    }
+
     if (typeof _removerTravaDrawerComentarios === 'function') {
         _removerTravaDrawerComentarios();
     }
@@ -290,6 +438,9 @@ window.fecharDrawerComentarios = function() {
     }
 
     if (backdrop && panel) {
+        const instanciaFechamento = _drawerInstanciaId;
+        panel.dataset.fechando = 'true';
+
         const footer = panel.querySelector('.fixed-input');
         panel.style.transition = '';
         if (footer) footer.style.transition = '';
@@ -297,12 +448,19 @@ window.fecharDrawerComentarios = function() {
         panel.style.removeProperty('--drawer-footer-y');
         panel.classList.remove('ativo');
         backdrop.classList.remove('ativo');
-        
-        setTimeout(() => {
+
+        if (_drawerFechamentoTimer) {
+            clearTimeout(_drawerFechamentoTimer);
+        }
+
+        _drawerFechamentoTimer = setTimeout(() => {
+            _drawerFechamentoTimer = null;
+            if (instanciaFechamento !== _drawerInstanciaId) return;
+
             backdrop.remove();
             panel.remove();
-            document.body.style.overflow = '';
-            document.body.classList.remove('modal-aberto');
+            _restaurarScrollBodyDrawer();
+            _setFundoDrawerInerte(false);
             
             // 🔥 ECO-03: Devolve o foco ao elemento que abriu o drawer
             if (_drawerTriggerElement && document.body.contains(_drawerTriggerElement) && typeof _drawerTriggerElement.focus === 'function') {
@@ -310,6 +468,10 @@ window.fecharDrawerComentarios = function() {
             }
             _drawerTriggerElement = null;
         }, 350);
+    } else {
+        _restaurarScrollBodyDrawer();
+        _setFundoDrawerInerte(false);
+        _drawerTriggerElement = null;
     }
 };
 

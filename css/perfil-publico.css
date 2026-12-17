@@ -1590,11 +1590,11 @@ body.modal-aberto .main-perfil-container-publico *::after {
 
 @keyframes static-pulse-opacity {
     from {
-        opacity: 0.25;
+        opacity: 0.2;
     }
 
     to {
-        opacity: 0.45;
+        opacity: 0.7;
     }
 }
 
@@ -1611,7 +1611,7 @@ body.modal-aberto .main-perfil-container-publico *::after {
     grid-auto-rows: minmax(56px, 1fr);
     gap: 15px;
     padding: 0;
-    opacity: 0.7;
+    opacity: 0.65;
 }
 
 .perfil-ads-hex-bg::before {
@@ -1654,7 +1654,7 @@ body.modal-aberto .main-perfil-container-publico *::after {
     /* 🎨 identidade visual da vibe ADS */
     border: 1px solid var(--aura-user, #70cde4);
     /* 🎨 dinâmica via PHP — preservada */
-    opacity: 0.2;
+    opacity: 0.25;
     transform: scale(0.85);
     transition: transform 0.25s ease, opacity 0.25s ease;
 }
@@ -1665,7 +1665,7 @@ body.modal-aberto .main-perfil-container-publico *::after {
     border-color: var(--aura-user, #70cde4);
     /* 🎨 dinâmica via PHP — preservada */
     transform: scale(1.0);
-    opacity: 0.8;
+    opacity: 0.7;
 }
 
 @media (prefers-reduced-motion: reduce) {
